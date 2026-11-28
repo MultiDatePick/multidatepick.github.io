@@ -2070,10 +2070,10 @@
             <div class="container">
                 <div class="section-header">
                     <h2>Konfigurationen für Projekte und Gantt-Diagramme</h2>
-                    <p>Konfigurationen, die in der <a href="/de/salesforce-gantt-diagramm.html">Gantt-Ansicht</a> starten: Aufgaben als Balken vom Beginn bis zum Ende, gruppiert nach Phasen oder Projekten, mit Meilensteinen, Fortschritt in Prozent und den Aufgaben, auf die jede wartet. Fünf davon lesen ein Objekt für Projektaufgaben, das Sie in wenigen Minuten anlegen; die Kampagnen-Konfiguration kommt mit Standardfeldern aus.</p>
+                    <p>Konfigurationen, die in der <a href="/de/salesforce-gantt-diagramm.html">Gantt-Ansicht</a> starten: Aufgaben als Balken vom Beginn bis zum Ende, gruppiert nach Phasen oder Projekten, mit Meilensteinen, Fortschritt in Prozent und den Aufgaben, auf die jede wartet. Sechs davon lesen ein Objekt für Projektaufgaben, das Sie in wenigen Minuten anlegen; die Kampagnen-Konfiguration kommt mit Standardfeldern aus.</p>
                 </div>
                 <div class="config-note" style="max-width:920px;margin:0 auto 22px;">
-                    <strong>Ein Objekt für fünf Konfigurationen.</strong> Projektplan, Produkteinführung, Projektportfolio, Eventplanung und Bauzeitenplan lesen alle dasselbe Objekt <code>Project_Task__c</code>. Legen Sie es also einmal an und ergänzen Sie, was die jeweilige Karte braucht. Sie erfassen Aufgaben schon in einem eigenen Objekt? Der Import ordnet jedes Feld nach seiner Aufgabe einem Ihrer Felder zu, und die Leiste <b>Fehlt ein Feld?</b> im Assistenten öffnet den Object Manager für das richtige Objekt.</div>
+                    <strong>Ein Objekt für sechs Konfigurationen.</strong> Projektplan, Produkteinführung, Projektportfolio, Eventplanung und beide Bau-Konfigurationen lesen dasselbe Objekt <code>Project_Task__c</code>. Legen Sie es also einmal an und ergänzen Sie, was die jeweilige Karte braucht. Sie erfassen Aufgaben schon in einem eigenen Objekt? Der Import ordnet jedes Feld nach seiner Aufgabe einem Ihrer Felder zu, und die Leiste <b>Fehlt ein Feld?</b> im Assistenten öffnet den Object Manager für das richtige Objekt.</div>
                 <div class="config-grid">
                     <!-- G1 -->
                     <div class="config-card" id="project-plan-gantt" data-config-file="Project_Plan_Gantt.json" data-shape="per-range" data-q1="dates">
@@ -2261,6 +2261,41 @@
                         </div>
                         <div class="config-views">
                             <strong>Ansichten:</strong> <span class="vbadge vbadge-gantt vbadge-default">Gantt-Diagramm (Standard)</span> <span class="vbadge vbadge-timeline">Zeitachse</span> <span class="cv-meta">Zeitachsenfenster 14 Tage, Max. Ressourcenzeilen: alle</span>
+                        </div>
+                        <div class="config-btn-group">
+                            <button class="btn btn-primary btn-sm btn-copy-json">Für den Einrichtungsassistenten kopieren</button>
+                        </div>
+                    </div>
+                    <!-- G7 -->
+                    <div class="config-card" id="construction-change-order-plan" data-config-file="Construction_Change_Order_Plan.json" data-shape="per-range" data-q1="dates">
+                        <span class="config-badge badge-booking">Resource Booking</span>
+                        <h3>Bauzeitenplan mit Nachträgen</h3>
+                        <p class="config-desc">Die Bauleitung führt eine Baustelle von ihrer Datensatzseite aus und behält jede Fassung des Bauzeitenplans: den Vertragsterminplan und danach jeden genehmigten Nachtrag. Mit „Vergleichen mit“ steht der heutige Plan neben jeder dieser Fassungen, so dass die Baubesprechung mit dem Bauherrn beide Zahlen sieht: Tage Verzug gegenüber dem Vertrag und Tage Verzug gegenüber dem, was genehmigt wurde.</p>
+                        <div class="config-note">
+                            <strong>Ergänzt <a href="#construction-job-schedule">Bauzeitenplan</a>.</strong> Dieselben Aufgaben, Kolonnen und Schließtage: Die Disposition sieht jede Baustelle auf einer App-Seite, und die Bauleitung jeder Baustelle verwaltet hier ihre Basispläne. Eine Kolonne, die an dem Tag schon auf einer anderen Baustelle ist, wird in beiden abgelehnt.</div>
+                        <div class="config-needs">
+                            <span class="kp-h">Was sie braucht</span>
+                            <p>Die Felder aus dem Bauzeitenplan, dazu zwei Datumsfelder für den geplanten Beginn und das geplante Ende sowie das Objekt Aufgabenverknüpfung aus <a href="#product-launch-plan">Plan für die Produkteinführung</a>, damit eine Aufgabe auf mehrere Gewerke warten kann. Die Basispläne selbst brauchen nichts: MultiDatePick speichert jede benannte Kopie in einem eigenen Objekt.</p>
+                        </div>
+                        <div class="config-props">
+                            <span class="kp-h">Wichtige Einstellungen</span>
+                            <ul>
+                                <li><b>Named baselines (Benannte Basispläne)</b> an: „Basisplan festlegen“ speichert eine benannte Kopie der Termine aller Aufgaben, bis zu 20 je Baustelle <code class="api">Gantt_Baselines__c</code></li>
+                                <li><b>Planned dates (baseline) / Geplante Termine (Basisplan)</b> Planned_Start__c, Planned_End__c, die jüngste Kopie <code class="api">Gantt_Baseline_Start_Field__c</code></li>
+                                <li><b>Gantt Columns (Gantt-Spalten)</b> Zuständig, Ende, Abweichung, Puffer, Erledigt, Wartet auf <code class="api">ganttColumns</code></li>
+                                <li><b>Link object (Verknüpfungsobjekt)</b> Task_Link__c mit Typ und Verzögerung in Arbeitstagen <code class="api">Gantt_Link_Object__c</code></li>
+                                <li><b>Gantt Dependency Mode (Gantt-Abhängigkeitsmodus)</b> push: Eine verschobene Aufgabe verschiebt die darauf wartenden Aufgaben mit <code class="api">ganttDependencyMode</code></li>
+                                <li><b>Status für eine erledigte Aufgabe</b> Done: 100 % erledigt setzt ihn, und er setzt 100 % <code class="api">Gantt_Done_Status__c</code></li>
+                                <li><b>Arbeitslast</b> an: die Auslastung jeder Kolonne über alle Baustellen hinweg <code class="api">Gantt_Workload__c</code></li>
+                                <li><b>Resource Object API Name (API-Name des Ressourcenobjekts)</b> Resource__c (Kolonnen), Kapazität 1 <code class="api">resourceObjectApiName</code></li>
+                                <li><b>Conflict Behavior (Wenn eine Zeit belegt ist)</b> block <code class="api">conflictBehavior</code></li>
+                                <li><b>Blocked Dates Object (Liste geschlossener Tage)</b> Office_Closure__c, ein freier Tag einer Kolonne oder aller <code class="api">blockedDatesSourceObject</code></li>
+                                <li><b>This Record Only (Nur Buchungen dieses Datensatzes)</b> die Aufgaben dieser Baustelle <code class="api">recordBookingsOnly</code></li>
+                                <li><b>Record Details Pop-up (Pop-up für Datensatzdetails)</b> Name, Kolonne, Phase, Status, Prozent erledigt, Meilenstein und Notizen für „Aufgabe hinzufügen“ <code class="api">recordForm</code></li>
+                            </ul>
+                        </div>
+                        <div class="config-views">
+                            <strong>Ansichten:</strong> <span class="vbadge vbadge-gantt vbadge-default">Gantt-Diagramm (Standard)</span> <span class="vbadge vbadge-timeline">Zeitachse</span> <span class="cv-meta">Zeitachsenfenster 14 Tage, nur Kolonnen mit Aufgaben</span>
                         </div>
                         <div class="config-btn-group">
                             <button class="btn btn-primary btn-sm btn-copy-json">Für den Einrichtungsassistenten kopieren</button>

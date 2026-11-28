@@ -2070,10 +2070,10 @@
             <div class="container">
                 <div class="section-header">
                     <h2>Configurações de Projetos e Gantt</h2>
-                    <p>Configurações que abrem na <a href="/pt-br/grafico-de-gantt-salesforce.html">visualização de Gantt</a>: tarefas como barras do início ao término, agrupadas em fases ou projetos, com marcos, percentual concluído e as tarefas que cada uma aguarda. Cinco usam um objeto Tarefa de Projeto que você cria em poucos minutos; a de campanhas usa só campos padrão.</p>
+                    <p>Configurações que abrem na <a href="/pt-br/grafico-de-gantt-salesforce.html">visualização de Gantt</a>: tarefas como barras do início ao término, agrupadas em fases ou projetos, com marcos, percentual concluído e as tarefas que cada uma aguarda. Seis usam um objeto Tarefa de Projeto que você cria em poucos minutos; a de campanhas usa só campos padrão.</p>
                 </div>
                 <div class="config-note" style="max-width:920px;margin:0 auto 22px;">
-                    <strong>Um objeto para cinco configurações.</strong> Cronograma de Projeto, Lançamento de Produto, Portfólio de Projetos, Planejamento de Eventos e Obras leem o mesmo objeto <code>Project_Task__c</code>, então crie-o uma vez e adicione o que cada cartão precisa. Já acompanha tarefas num objeto seu? A importação associa cada campo aos seus pela função, e a barra <b>Falta um campo?</b> do assistente abre o Object Manager (Gerenciador de objetos) no objeto certo.</div>
+                    <strong>Um objeto para seis configurações.</strong> Cronograma de Projeto, Lançamento de Produto, Portfólio de Projetos, Planejamento de Eventos e as duas configurações de obra leem o mesmo objeto <code>Project_Task__c</code>, então crie-o uma vez e adicione o que cada cartão precisa. Já acompanha tarefas num objeto seu? A importação associa cada campo aos seus pela função, e a barra <b>Falta um campo?</b> do assistente abre o Object Manager (Gerenciador de objetos) no objeto certo.</div>
                 <div class="config-grid">
                     <!-- G1 -->
                     <div class="config-card" id="project-plan-gantt" data-config-file="Project_Plan_Gantt.json" data-shape="per-range" data-q1="dates">
@@ -2261,6 +2261,41 @@
                         </div>
                         <div class="config-views">
                             <strong>Visualizações:</strong> <span class="vbadge vbadge-gantt vbadge-default">Gantt (padrão)</span> <span class="vbadge vbadge-timeline">Linha do tempo</span> <span class="cv-meta">Janela da linha do tempo: 14 dias, todos os recursos na visualização</span>
+                        </div>
+                        <div class="config-btn-group">
+                            <button class="btn btn-primary btn-sm btn-copy-json">Copiar para o Assistente de Configuração</button>
+                        </div>
+                    </div>
+                    <!-- G7 -->
+                    <div class="config-card" id="construction-change-order-plan" data-config-file="Construction_Change_Order_Plan.json" data-shape="per-range" data-q1="dates">
+                        <span class="config-badge badge-booking">Resource Booking</span>
+                        <h3>Cronograma de Obra com Aditivos</h3>
+                        <p class="config-desc">O gerente da obra conduz uma obra pela página de registro dela e guarda cada versão do cronograma: o do contrato e depois cada aditivo aprovado. Comparar com mostra o plano de hoje ao lado de qualquer um deles, e a reunião com o cliente vê os dois números: dias de atraso em relação ao contrato e dias de atraso em relação ao que foi aprovado.</p>
+                        <div class="config-note">
+                            <strong>Funciona junto com <a href="#construction-job-schedule">Cronograma de Obras</a>.</strong> As mesmas tarefas, equipes e fechamentos: o planejador vê todas as obras numa página de aplicativo, e o gerente de cada obra guarda aqui as linhas de base dela. Uma equipe que já está em outra obra naquele dia é recusada nas duas.</div>
+                        <div class="config-needs">
+                            <span class="kp-h">O que é preciso</span>
+                            <p>Os campos do Cronograma de Obras com dois campos de data para o início e o término previstos, mais o objeto Vínculo de Tarefa do <a href="#product-launch-plan">Plano de Lançamento de Produto</a>, para que uma tarefa possa aguardar várias frentes de trabalho. As linhas de base em si não precisam de nada: o MultiDatePick guarda cada cópia com nome num objeto próprio.</p>
+                        </div>
+                        <div class="config-props">
+                            <span class="kp-h">Configurações principais</span>
+                            <ul>
+                                <li><b>Named baselines (Linhas de base com nome)</b> ativado: Definir linha de base salva uma cópia com nome das datas de todas as tarefas, até 20 por obra <code class="api">Gantt_Baselines__c</code></li>
+                                <li><b>Planned dates (baseline) (Datas previstas, linha de base)</b> Planned_Start__c, Planned_End__c, a cópia mais recente <code class="api">Gantt_Baseline_Start_Field__c</code></li>
+                                <li><b>Gantt Columns (Colunas do Gantt)</b> Responsável, Término, Variação, Folga, Concluído, Aguarda <code class="api">ganttColumns</code></li>
+                                <li><b>Link object (Objeto de vínculo)</b> Task_Link__c com tipo e defasagem em dias úteis <code class="api">Gantt_Link_Object__c</code></li>
+                                <li><b>Gantt Dependency Mode (Modo de dependência do Gantt)</b> push: uma tarefa movida leva junto as tarefas que aguardam por ela <code class="api">ganttDependencyMode</code></li>
+                                <li><b>Status de uma tarefa concluída</b> Done: 100% concluído define o status, e o status define 100% <code class="api">Gantt_Done_Status__c</code></li>
+                                <li><b>Carga de trabalho</b> ativada: a carga de cada equipe em todas as obras <code class="api">Gantt_Workload__c</code></li>
+                                <li><b>Resource Object API Name (Nome da API do Objeto de Recurso)</b> Resource__c (equipes), capacidade 1 <code class="api">resourceObjectApiName</code></li>
+                                <li><b>Conflict Behavior (Quando o horário está ocupado)</b> block <code class="api">conflictBehavior</code></li>
+                                <li><b>Blocked Dates Object (Lista de dias fechados)</b> Office_Closure__c, a folga de uma equipe ou de todos <code class="api">blockedDatesSourceObject</code></li>
+                                <li><b>This Record Only (Só as reservas deste registro)</b> as tarefas desta obra <code class="api">recordBookingsOnly</code></li>
+                                <li><b>Record Details Pop-up (Janela de detalhes do registro)</b> nome, equipe, fase, status, percentual concluído, marco e observações para Adicionar tarefa <code class="api">recordForm</code></li>
+                            </ul>
+                        </div>
+                        <div class="config-views">
+                            <strong>Visualizações:</strong> <span class="vbadge vbadge-gantt vbadge-default">Gantt (padrão)</span> <span class="vbadge vbadge-timeline">Linha do tempo</span> <span class="cv-meta">Janela da linha do tempo: 14 dias, só equipes com tarefas</span>
                         </div>
                         <div class="config-btn-group">
                             <button class="btn btn-primary btn-sm btn-copy-json">Copiar para o Assistente de Configuração</button>

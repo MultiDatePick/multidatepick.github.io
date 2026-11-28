@@ -2070,10 +2070,10 @@
             <div class="container">
                 <div class="section-header">
                     <h2>Configurations Projets et Gantt</h2>
-                    <p>Des configurations qui s'ouvrent sur la <a href="/fr/diagramme-gantt-salesforce.html">vue Gantt</a> : les tâches en barres, de leur début à leur fin, regroupées par phase ou par projet, avec les jalons, le pourcentage terminé et les tâches que chacune attend. Cinq d'entre elles lisent un objet Tâche de projet que vous créez en quelques minutes ; celle des campagnes n'utilise que des champs standard.</p>
+                    <p>Des configurations qui s'ouvrent sur la <a href="/fr/diagramme-gantt-salesforce.html">vue Gantt</a> : les tâches en barres, de leur début à leur fin, regroupées par phase ou par projet, avec les jalons, le pourcentage terminé et les tâches que chacune attend. Six d'entre elles lisent un objet Tâche de projet que vous créez en quelques minutes ; celle des campagnes n'utilise que des champs standard.</p>
                 </div>
                 <div class="config-note" style="max-width:920px;margin:0 auto 22px;">
-                    <strong>Un objet pour cinq configurations.</strong> Plan de projet, Lancement produit, Portefeuille de projets, Rétroplanning d'événement et Planning de chantier lisent tous le même objet <code>Project_Task__c</code> : créez-le une fois, puis ajoutez ce dont chaque carte a besoin. Vous suivez déjà vos tâches dans votre propre objet ? L'import associe chaque champ aux vôtres selon son rôle, et la barre <b>Il manque un champ ?</b> de l'assistant ouvre Object Manager sur le bon objet.</div>
+                    <strong>Un objet pour six configurations.</strong> Plan de projet, Lancement produit, Portefeuille de projets, Rétroplanning d'événement et les deux configurations de chantier lisent le même objet <code>Project_Task__c</code> : créez-le une fois, puis ajoutez ce dont chaque carte a besoin. Vous suivez déjà vos tâches dans votre propre objet ? L'import associe chaque champ aux vôtres selon son rôle, et la barre <b>Il manque un champ ?</b> de l'assistant ouvre Object Manager sur le bon objet.</div>
                 <div class="config-grid">
                     <!-- G1 -->
                     <div class="config-card" id="project-plan-gantt" data-config-file="Project_Plan_Gantt.json" data-shape="per-range" data-q1="dates">
@@ -2261,6 +2261,41 @@
                         </div>
                         <div class="config-views">
                             <strong>Vues :</strong> <span class="vbadge vbadge-gantt vbadge-default">Gantt (par défaut)</span> <span class="vbadge vbadge-timeline">Chronologie</span> <span class="cv-meta">Fenêtre de Timeline 14 jours, Max View Resources : toutes</span>
+                        </div>
+                        <div class="config-btn-group">
+                            <button class="btn btn-primary btn-sm btn-copy-json">Copier pour l'assistant</button>
+                        </div>
+                    </div>
+                    <!-- G7 -->
+                    <div class="config-card" id="construction-change-order-plan" data-config-file="Construction_Change_Order_Plan.json" data-shape="per-range" data-q1="dates">
+                        <span class="config-badge badge-booking">Resource Booking</span>
+                        <h3>Planning de chantier avec avenants</h3>
+                        <p class="config-desc">Le conducteur de travaux pilote un chantier depuis sa page d'enregistrement et garde chaque version du planning : celui du marché, puis chaque avenant validé. Comparer avec place le planning du jour face à n'importe laquelle, et la réunion de chantier voit les deux chiffres : les jours de retard par rapport au marché, et ceux par rapport à ce qui a été validé.</p>
+                        <div class="config-note">
+                            <strong>À associer à <a href="#construction-job-schedule">Planning de chantier</a>.</strong> Mêmes tâches, mêmes équipes, mêmes fermetures : le planificateur voit tous les chantiers sur une page d'application, et le conducteur de travaux de chaque chantier y garde ses références. Une équipe déjà sur un autre chantier ce jour-là est refusée dans les deux.</div>
+                        <div class="config-needs">
+                            <span class="kp-h">Ce qu'il faut</span>
+                            <p>Les champs de Planning de chantier avec deux champs date pour le début et la fin prévus, plus l'objet Lien de tâche de <a href="#product-launch-plan">Plan de lancement produit</a>, pour qu'une tâche puisse attendre plusieurs corps de métier. Les références elles-mêmes ne demandent rien : MultiDatePick garde chaque copie nommée dans son propre objet.</p>
+                        </div>
+                        <div class="config-props">
+                            <span class="kp-h">Paramètres clés</span>
+                            <ul>
+                                <li><b>Named baselines (Références nommées)</b> activé : Définir la référence enregistre une copie nommée des dates de toutes les tâches, jusqu'à 20 par chantier <code class="api">Gantt_Baselines__c</code></li>
+                                <li><b>Planned dates (baseline) / Dates prévues (référence)</b> Planned_Start__c, Planned_End__c, la copie la plus récente <code class="api">Gantt_Baseline_Start_Field__c</code></li>
+                                <li><b>Gantt Columns (Colonnes du Gantt)</b> Responsable, Fin, Écart, Marge, Terminé, Attend <code class="api">ganttColumns</code></li>
+                                <li><b>Link object (Objet de lien)</b> Task_Link__c avec type et décalage en jours ouvrés <code class="api">Gantt_Link_Object__c</code></li>
+                                <li><b>Gantt Dependency Mode (Quand une tâche est déplacée)</b> push : une tâche déplacée entraîne les tâches qui l'attendent <code class="api">ganttDependencyMode</code></li>
+                                <li><b>Statut d'une tâche terminée</b> Done : 100 % terminé le pose, et lui pose 100 % <code class="api">Gantt_Done_Status__c</code></li>
+                                <li><b>Charge de travail</b> activée : la charge de chaque équipe sur l'ensemble des chantiers <code class="api">Gantt_Workload__c</code></li>
+                                <li><b>Resource Object API Name (Nom d'API de l'objet ressource)</b> Resource__c (équipes), capacité 1 <code class="api">resourceObjectApiName</code></li>
+                                <li><b>Conflict Behavior</b> (Quand un horaire est pris) block <code class="api">conflictBehavior</code></li>
+                                <li><b>Blocked Dates Object</b> Office_Closure__c, le jour de repos d'une équipe ou de tous <code class="api">blockedDatesSourceObject</code></li>
+                                <li><b>This Record Only (Réservations de cet enregistrement uniquement)</b> les tâches de ce chantier <code class="api">recordBookingsOnly</code></li>
+                                <li><b>Record Details Pop-up (Fenêtre de détails de l'enregistrement)</b> nom, équipe, phase, statut, pourcentage terminé, jalon et notes pour Ajouter une tâche <code class="api">recordForm</code></li>
+                            </ul>
+                        </div>
+                        <div class="config-views">
+                            <strong>Vues :</strong> <span class="vbadge vbadge-gantt vbadge-default">Gantt (par défaut)</span> <span class="vbadge vbadge-timeline">Chronologie</span> <span class="cv-meta">Fenêtre de Timeline 14 jours, uniquement les équipes ayant des tâches</span>
                         </div>
                         <div class="config-btn-group">
                             <button class="btn btn-primary btn-sm btn-copy-json">Copier pour l'assistant</button>

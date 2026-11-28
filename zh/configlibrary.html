@@ -2070,10 +2070,10 @@
             <div class="container">
                 <div class="section-header">
                     <h2>项目与甘特图配置</h2>
-                    <p>默认打开<a href="/zh/salesforce-gantt-chart.html">甘特图视图</a>的配置：每个任务显示为一根从开始到结束的横条，按阶段或项目分组，并显示里程碑、完成百分比以及每个任务所等待的任务。其中五个读取一个几分钟就能建好的“项目任务”对象；营销活动那一个只用标准字段。</p>
+                    <p>默认打开<a href="/zh/salesforce-gantt-chart.html">甘特图视图</a>的配置：每个任务显示为一根从开始到结束的横条，按阶段或项目分组，并显示里程碑、完成百分比以及每个任务所等待的任务。其中六个读取一个几分钟就能建好的“项目任务”对象；营销活动那一个只用标准字段。</p>
                 </div>
                 <div class="config-note" style="max-width:920px;margin:0 auto 22px;">
-                    <strong>一个对象，五个配置。</strong>项目计划、产品发布、项目组合、活动筹备和施工进度这五个配置都读取同一个 <code>Project_Task__c</code> 对象，因此只需建一次，再按每张卡片的需要添加内容即可。已经在自己的对象中跟踪任务？导入时会按用途把每个字段对应到您的字段，向导中的<b>缺少字段？</b>提示栏会直接在对应对象上打开 Object Manager。</div>
+                    <strong>一个对象，六个配置。</strong>项目计划、产品发布、项目组合、活动筹备以及两个施工配置都读取同一个 <code>Project_Task__c</code> 对象，因此只需建一次，再按每张卡片的需要添加内容即可。已经在自己的对象中跟踪任务？导入时会按用途把每个字段对应到您的字段，向导中的<b>缺少字段？</b>提示栏会直接在对应对象上打开 Object Manager。</div>
                 <div class="config-grid">
                     <!-- G1 -->
                     <div class="config-card" id="project-plan-gantt" data-config-file="Project_Plan_Gantt.json" data-shape="per-range" data-q1="dates">
@@ -2261,6 +2261,41 @@
                         </div>
                         <div class="config-views">
                             <strong>视图：</strong> <span class="vbadge vbadge-gantt vbadge-default">甘特图（默认）</span> <span class="vbadge vbadge-timeline">时间轴</span> <span class="cv-meta">时间轴窗口 14 天，视图中最大资源数：全部</span>
+                        </div>
+                        <div class="config-btn-group">
+                            <button class="btn btn-primary btn-sm btn-copy-json">复制供设置向导使用</button>
+                        </div>
+                    </div>
+                    <!-- G7 -->
+                    <div class="config-card" id="construction-change-order-plan" data-config-file="Construction_Change_Order_Plan.json" data-shape="per-range" data-q1="dates">
+                        <span class="config-badge badge-booking">Resource Booking</span>
+                        <h3>含变更单的施工进度计划</h3>
+                        <p class="config-desc">施工项目经理在一个工程的记录页面上管理这个工程，并保留进度计划的每一个版本：合同进度计划，以及之后每一份获批的变更单。用“比较对象”可以把今天的计划和其中任何一个版本对比，所以和业主开会时两个数字都能拿出来：相对合同延误了几天，相对已批准的计划又延误了几天。</p>
+                        <div class="config-note">
+                            <strong>与 <a href="#construction-job-schedule">施工项目进度表</a> 搭配使用。</strong>任务、施工队和停工日都相同：排程员在一个应用页面上查看所有工程，每个工程的项目经理在这里管理自己的基线。当天已经在另一个工程上的施工队，在两个配置中都会被拒绝。</div>
+                        <div class="config-needs">
+                            <span class="kp-h">所需内容</span>
+                            <p>施工项目进度表的字段，再加两个日期字段表示计划开始和计划结束，以及<a href="#product-launch-plan">产品发布计划</a>里的任务链接对象，这样一个任务可以等待多个工种。基线本身什么都不用准备：MultiDatePick 会把每份命名副本保存在自己的对象中。</p>
+                        </div>
+                        <div class="config-props">
+                            <span class="kp-h">关键设置</span>
+                            <ul>
+                                <li><b>Named baselines (命名基线)</b> 开启：“设置基线”会把所有任务的日期保存为一份命名副本，每个工程最多 20 份 <code class="api">Gantt_Baselines__c</code></li>
+                                <li><b>Planned dates (baseline) (计划日期，即基线)</b> Planned_Start__c、Planned_End__c，即最新的副本 <code class="api">Gantt_Baseline_Start_Field__c</code></li>
+                                <li><b>Gantt Columns (甘特图列)</b> 负责人、结束、偏差、浮动时间、进度、等待 <code class="api">ganttColumns</code></li>
+                                <li><b>Link object (链接对象)</b> Task_Link__c，带类型和按工作日计的滞后 <code class="api">Gantt_Link_Object__c</code></li>
+                                <li><b>Gantt Dependency Mode (甘特图依赖模式)</b> push：移动一个任务时，等待它的任务会随之移动 <code class="api">ganttDependencyMode</code></li>
+                                <li><b>已完成任务的状态</b> Done：完成 100% 时设为此状态，设为此状态时完成 100% <code class="api">Gantt_Done_Status__c</code></li>
+                                <li><b>工作负荷</b> 开启：每个施工队在所有工程中的负荷 <code class="api">Gantt_Workload__c</code></li>
+                                <li><b>Resource Object API Name</b> Resource__c（施工队），容量 1 <code class="api">resourceObjectApiName</code></li>
+                                <li><b>Conflict Behavior</b> block <code class="api">conflictBehavior</code></li>
+                                <li><b>Blocked Dates Object</b> Office_Closure__c，某个施工队或所有人的休息日 <code class="api">blockedDatesSourceObject</code></li>
+                                <li><b>This Record Only (仅此记录)</b> 只显示此工程的任务 <code class="api">recordBookingsOnly</code></li>
+                                <li><b>Record Details Pop-up (记录详情弹窗)</b> “添加任务”时填写的名称、施工队、阶段、状态、完成百分比、里程碑和备注 <code class="api">recordForm</code></li>
+                            </ul>
+                        </div>
+                        <div class="config-views">
+                            <strong>视图：</strong> <span class="vbadge vbadge-gantt vbadge-default">甘特图（默认）</span> <span class="vbadge vbadge-timeline">时间轴</span> <span class="cv-meta">时间轴窗口 14 天，仅显示有任务的施工队</span>
                         </div>
                         <div class="config-btn-group">
                             <button class="btn btn-primary btn-sm btn-copy-json">复制供设置向导使用</button>

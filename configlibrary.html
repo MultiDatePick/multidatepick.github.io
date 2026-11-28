@@ -2212,10 +2212,10 @@
             <div class="container">
                 <div class="section-header">
                     <h2>Projects and Gantt Configurations</h2>
-                    <p>Configs that open on the <a href="/salesforce-gantt-chart.html">Gantt view</a>: tasks as bars from start to end, grouped into phases or projects, with milestones, percent done and the tasks each one waits on. Five read a Project Task object you add in a few minutes; the campaign one uses standard fields only.</p>
+                    <p>Configs that open on the <a href="/salesforce-gantt-chart.html">Gantt view</a>: tasks as bars from start to end, grouped into phases or projects, with milestones, percent done and the tasks each one waits on. Six read a Project Task object you add in a few minutes; the campaign one uses standard fields only.</p>
                 </div>
                 <div class="config-note" style="max-width:920px;margin:0 auto 22px;">
-                    <strong>One object for five configs.</strong> Project Plan, Product Launch, Project Portfolio, Event Planning and Construction all read the same <code>Project_Task__c</code> object, so build it once and add what each card needs. Already track tasks in your own object? The import matches each field to yours by its job, and the wizard's <b>Missing a field?</b> bar opens Object Manager on the right object.
+                    <strong>One object for six configs.</strong> Project Plan, Product Launch, Project Portfolio, Event Planning and both Construction configs read the same <code>Project_Task__c</code> object, so build it once and add what each card needs. Already track tasks in your own object? The import matches each field to yours by its job, and the wizard's <b>Missing a field?</b> bar opens Object Manager on the right object.
                 </div>
                 <div class="config-grid">
                     <!-- G1 -->
@@ -2418,6 +2418,45 @@
                             <span class="vbadge vbadge-gantt vbadge-default">Gantt (default)</span>
                             <span class="vbadge vbadge-timeline">Timeline</span>
                             <span class="cv-meta">Timeline Window 14 days, Max View Resources: all</span>
+                        </div>
+                        <div class="config-btn-group">
+                            <button class="btn btn-primary btn-sm btn-copy-json">Copy for Setup Wizard</button>
+                        </div>
+                    </div>
+                    <!-- G7 -->
+                    <div class="config-card" id="construction-change-order-plan" data-config-file="Construction_Change_Order_Plan.json" data-shape="per-range" data-q1="dates">
+                        <span class="config-badge badge-booking">Resource Booking</span>
+                        <h3>Construction Change Order Plan</h3>
+                        <p class="config-desc">A builder's project manager runs one job from its record page and keeps every version of the schedule: the contract, then each approved change order. Compare with shows today's plan against any of them, so the owner meeting sees both numbers: days late against the contract, and days late against what was approved.</p>
+                        <div class="config-note">
+                            <strong>Pairs with <a href="#construction-job-schedule">Construction Job Schedule</a>.</strong> Same tasks, crews and closures: the scheduler sees every job on one App page, and each job's manager keeps its baselines here. A crew already on another job that day is refused on both.
+                        </div>
+                        <div class="config-needs">
+                            <span class="kp-h">What it needs</span>
+                            <p>The Construction Job Schedule fields with two Date fields for the planned start and end, plus the Task Link object from <a href="#product-launch-plan">Product Launch Plan</a>, so a task can wait on several trades. The baselines themselves need nothing: MultiDatePick keeps each named copy in its own object.</p>
+                        </div>
+                        <div class="config-props">
+                            <span class="kp-h">Key settings</span>
+                            <ul>
+                                <li><b>Named baselines</b> on: Set baseline saves a named copy of every task's dates, up to 20 per job <code class="api">Gantt_Baselines__c</code></li>
+                                <li><b>Planned dates (baseline)</b> Planned_Start__c, Planned_End__c, the latest copy <code class="api">Gantt_Baseline_Start_Field__c</code></li>
+                                <li><b>Gantt Columns</b> Owner, End, Variance, Slack, Progress, Waits on <code class="api">ganttColumns</code></li>
+                                <li><b>Link object</b> Task_Link__c with type and lag in working days <code class="api">Gantt_Link_Object__c</code></li>
+                                <li><b>Gantt Dependency Mode</b> push: a moved task moves the tasks waiting on it <code class="api">ganttDependencyMode</code></li>
+                                <li><b>Status for a finished task</b> Done: 100% done sets it, and it sets 100% <code class="api">Gantt_Done_Status__c</code></li>
+                                <li><b>Workload</b> on: each crew's load across every job <code class="api">Gantt_Workload__c</code></li>
+                                <li><b>Resource Object API Name</b> Resource__c (crews), Capacity 1 <code class="api">resourceObjectApiName</code></li>
+                                <li><b>Conflict Behavior</b> block <code class="api">conflictBehavior</code></li>
+                                <li><b>Blocked Dates Object</b> Office_Closure__c, a crew's day off or everyone's <code class="api">blockedDatesSourceObject</code></li>
+                                <li><b>This Record Only</b> this job's tasks <code class="api">recordBookingsOnly</code></li>
+                                <li><b>Record Details Pop-up</b> name, crew, phase, status, percent done, milestone and notes for Add task <code class="api">recordForm</code></li>
+                            </ul>
+                        </div>
+                        <div class="config-views">
+                            <strong>Views:</strong>
+                            <span class="vbadge vbadge-gantt vbadge-default">Gantt (default)</span>
+                            <span class="vbadge vbadge-timeline">Timeline</span>
+                            <span class="cv-meta">Timeline Window 14 days, only crews with tasks</span>
                         </div>
                         <div class="config-btn-group">
                             <button class="btn btn-primary btn-sm btn-copy-json">Copy for Setup Wizard</button>

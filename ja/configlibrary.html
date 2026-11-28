@@ -2070,10 +2070,10 @@
             <div class="container">
                 <div class="section-header">
                     <h2>プロジェクトとガントチャートの設定</h2>
-                    <p><a href="/ja/salesforce-gantt-chart.html">ガントビュー</a>で開く設定です。タスクを開始から終了までのバーで表示し、フェーズやプロジェクトにまとめて、マイルストーン、完了率、各タスクの待ち先を示します。5 つは数分で作成できる「プロジェクトタスク」オブジェクトを読み込み、キャンペーン用の 1 つは標準項目だけを使います。</p>
+                    <p><a href="/ja/salesforce-gantt-chart.html">ガントビュー</a>で開く設定です。タスクを開始から終了までのバーで表示し、フェーズやプロジェクトにまとめて、マイルストーン、完了率、各タスクの待ち先を示します。6 つは数分で作成できる「プロジェクトタスク」オブジェクトを読み込み、キャンペーン用の 1 つは標準項目だけを使います。</p>
                 </div>
                 <div class="config-note" style="max-width:920px;margin:0 auto 22px;">
-                    <strong>1 つのオブジェクトで 5 つの設定に対応。</strong>プロジェクト計画、製品ローンチ、プロジェクトポートフォリオ、イベント準備、建設工事の 5 つは、どれも同じ <code>Project_Task__c</code> オブジェクトを読み込みます。オブジェクトは一度作れば、あとは各カードで必要なものを追加するだけです。すでに独自のオブジェクトでタスクを管理していますか? インポートでは各項目を役割ごとに自社の項目に対応付けられ、ウィザードの<b>項目が見つかりませんか?</b>のバーから、該当するオブジェクトの Object Manager（オブジェクトマネージャー）を開けます。</div>
+                    <strong>1 つのオブジェクトで 6 つの設定に対応。</strong>プロジェクト計画、製品ローンチ、プロジェクトポートフォリオ、イベント準備、建設工事の 2 つの設定は、どれも同じ <code>Project_Task__c</code> オブジェクトを読み込みます。オブジェクトは一度作れば、あとは各カードで必要なものを追加するだけです。すでに独自のオブジェクトでタスクを管理していますか? インポートでは各項目を役割ごとに自社の項目に対応付けられ、ウィザードの<b>項目が見つかりませんか?</b>のバーから、該当するオブジェクトの Object Manager（オブジェクトマネージャー）を開けます。</div>
                 <div class="config-grid">
                     <!-- G1 -->
                     <div class="config-card" id="project-plan-gantt" data-config-file="Project_Plan_Gantt.json" data-shape="per-range" data-q1="dates">
@@ -2261,6 +2261,41 @@
                         </div>
                         <div class="config-views">
                             <strong>表示:</strong> <span class="vbadge vbadge-gantt vbadge-default">ガント (デフォルト)</span> <span class="vbadge vbadge-timeline">タイムライン</span> <span class="cv-meta">Timeline の表示期間 14 日、Max View Resources: すべて</span>
+                        </div>
+                        <div class="config-btn-group">
+                            <button class="btn btn-primary btn-sm btn-copy-json">セットアップウィザード用にコピー</button>
+                        </div>
+                    </div>
+                    <!-- G7 -->
+                    <div class="config-card" id="construction-change-order-plan" data-config-file="Construction_Change_Order_Plan.json" data-shape="per-range" data-q1="dates">
+                        <span class="config-badge badge-booking">Resource Booking</span>
+                        <h3>設計変更を管理する建設工程表</h3>
+                        <p class="config-desc">現場の工事責任者が、1 つの現場をそのレコードページから管理し、工程表のすべての版を残します。契約時の工程表と、承認された設計変更ごとの工程表です。「比較対象」で今日の計画をどの版とも比べられるので、施主との打ち合わせでは、契約に対する遅れの日数と、承認済みの計画に対する遅れの日数の両方を示せます。</p>
+                        <div class="config-note">
+                            <strong><a href="#construction-job-schedule">建設工事の工程表</a> と組み合わせて使います。</strong>タスク、作業班、休業日は共通です。工程管理担当者はすべての現場を 1 つのアプリケーションページで確認し、各現場の工事責任者はここでベースラインを管理します。その日すでに別の現場に入っている作業班は、どちらの設定でも拒否されます。</div>
+                        <div class="config-needs">
+                            <span class="kp-h">必要なもの</span>
+                            <p>建設工事の工程表の項目に、計画開始日と計画終了日の日付項目 2 つと、<a href="#product-launch-plan">製品ローンチ計画</a>のタスクリンクオブジェクトを加えます。これで 1 つのタスクが複数の工種を待てます。ベースライン自体の準備は不要です。名前付きの各コピーは MultiDatePick が専用のオブジェクトに保存します。</p>
+                        </div>
+                        <div class="config-props">
+                            <span class="kp-h">主な設定</span>
+                            <ul>
+                                <li><b>Named baselines (名前付きベースライン)</b> オン：「ベースラインを設定」で全タスクの日付を名前付きのコピーとして保存。1 現場あたり最大 20 件 <code class="api">Gantt_Baselines__c</code></li>
+                                <li><b>Planned dates (baseline) (ベースラインの計画日)</b> Planned_Start__c、Planned_End__c。最新のコピー <code class="api">Gantt_Baseline_Start_Field__c</code></li>
+                                <li><b>Gantt Columns (ガントの列)</b> 担当、終了、差異、余裕日数、完了、待ち先 <code class="api">ganttColumns</code></li>
+                                <li><b>Link object (リンクオブジェクト)</b> Task_Link__c、種別と営業日単位のラグ付き <code class="api">Gantt_Link_Object__c</code></li>
+                                <li><b>Gantt Dependency Mode (ガントの依存関係モード)</b> push：タスクを移動すると、それを待つタスクも一緒に移動します <code class="api">ganttDependencyMode</code></li>
+                                <li><b>完了したタスクの状況</b> Done：完了率 100% でこの状況になり、この状況にすると完了率 100% になります <code class="api">Gantt_Done_Status__c</code></li>
+                                <li><b>作業負荷</b> オン：すべての現場をまたいだ各作業班の負荷 <code class="api">Gantt_Workload__c</code></li>
+                                <li><b>Resource Object API Name</b> Resource__c (作業班)、定員 1 <code class="api">resourceObjectApiName</code></li>
+                                <li><b>Conflict Behavior</b> block <code class="api">conflictBehavior</code></li>
+                                <li><b>Blocked Dates Object</b> Office_Closure__c、作業班ごとの休み、または全員の休み <code class="api">blockedDatesSourceObject</code></li>
+                                <li><b>This Record Only (このレコードの予約のみ)</b> この現場のタスク <code class="api">recordBookingsOnly</code></li>
+                                <li><b>Record Details Pop-up (レコード詳細のポップアップ)</b> 「タスクを追加」で入力する名前、作業班、フェーズ、状況、完了率、マイルストーン、メモ <code class="api">recordForm</code></li>
+                            </ul>
+                        </div>
+                        <div class="config-views">
+                            <strong>表示:</strong> <span class="vbadge vbadge-gantt vbadge-default">ガント (デフォルト)</span> <span class="vbadge vbadge-timeline">タイムライン</span> <span class="cv-meta">Timeline の表示期間 14 日、タスクがある作業班のみ</span>
                         </div>
                         <div class="config-btn-group">
                             <button class="btn btn-primary btn-sm btn-copy-json">セットアップウィザード用にコピー</button>

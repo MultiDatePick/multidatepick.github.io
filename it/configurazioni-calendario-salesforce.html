@@ -2070,10 +2070,10 @@
             <div class="container">
                 <div class="section-header">
                     <h2>Configurazioni Progetti e Gantt</h2>
-                    <p>Configurazioni che si aprono sulla <a href="/it/diagramma-gantt-salesforce.html">vista Gantt</a>: attività come barre dall'inizio alla fine, raggruppate in fasi o progetti, con traguardi, percentuale completata e le attività che ognuna attende. Cinque leggono un oggetto Attività di progetto che crei in pochi minuti; quella per le campagne usa solo campi standard.</p>
+                    <p>Configurazioni che si aprono sulla <a href="/it/diagramma-gantt-salesforce.html">vista Gantt</a>: attività come barre dall'inizio alla fine, raggruppate in fasi o progetti, con traguardi, percentuale completata e le attività che ognuna attende. Sei leggono un oggetto Attività di progetto che crei in pochi minuti; quella per le campagne usa solo campi standard.</p>
                 </div>
                 <div class="config-note" style="max-width:920px;margin:0 auto 22px;">
-                    <strong>Un oggetto per cinque configurazioni.</strong> Piano di progetto, Lancio prodotto, Portafoglio progetti, Conto alla rovescia per eventi e Cronoprogramma del cantiere leggono tutti lo stesso oggetto <code>Project_Task__c</code>: crealo una volta e aggiungi ciò che serve a ogni scheda. Tieni già traccia delle attività in un tuo oggetto? L'importazione abbina ogni campo ai tuoi in base al suo ruolo, e la barra <b>Manca un campo?</b> della configurazione guidata apre Object Manager sull'oggetto giusto.</div>
+                    <strong>Un oggetto per sei configurazioni.</strong> Piano di progetto, Lancio prodotto, Portafoglio progetti, Conto alla rovescia per eventi e le due configurazioni per il cantiere leggono tutti lo stesso oggetto <code>Project_Task__c</code>: crealo una volta e aggiungi ciò che serve a ogni scheda. Tieni già traccia delle attività in un tuo oggetto? L'importazione abbina ogni campo ai tuoi in base al suo ruolo, e la barra <b>Manca un campo?</b> della configurazione guidata apre Object Manager sull'oggetto giusto.</div>
                 <div class="config-grid">
                     <!-- G1 -->
                     <div class="config-card" id="project-plan-gantt" data-config-file="Project_Plan_Gantt.json" data-shape="per-range" data-q1="dates">
@@ -2261,6 +2261,41 @@
                         </div>
                         <div class="config-views">
                             <strong>Viste:</strong> <span class="vbadge vbadge-gantt vbadge-default">Gantt (predefinita)</span> <span class="vbadge vbadge-timeline">Cronologia</span> <span class="cv-meta">Finestra cronologia 14 giorni, tutte le risorse</span>
+                        </div>
+                        <div class="config-btn-group">
+                            <button class="btn btn-primary btn-sm btn-copy-json">Copia per la configurazione guidata</button>
+                        </div>
+                    </div>
+                    <!-- G7 -->
+                    <div class="config-card" id="construction-change-order-plan" data-config-file="Construction_Change_Order_Plan.json" data-shape="per-range" data-q1="dates">
+                        <span class="config-badge badge-booking">Resource Booking</span>
+                        <h3>Cronoprogramma del cantiere con varianti</h3>
+                        <p class="config-desc">Il direttore di cantiere segue un cantiere dalla sua pagina record e conserva ogni versione del cronoprogramma: quello del contratto, poi ogni variante approvata. Confronta con mette il piano di oggi a fianco di una qualsiasi di queste, così alla riunione con il committente si vedono entrambi i numeri: i giorni di ritardo rispetto al contratto e quelli rispetto a quanto approvato.</p>
+                        <div class="config-note">
+                            <strong>Da abbinare a <a href="#construction-job-schedule">Cronoprogramma del cantiere</a>.</strong> Stesse attività, squadre e chiusure: il pianificatore vede tutti i cantieri in una pagina app, e il direttore di ogni cantiere tiene qui le sue baseline. Una squadra già impegnata in un altro cantiere quel giorno viene rifiutata in entrambi.</div>
+                        <div class="config-needs">
+                            <span class="kp-h">Cosa serve</span>
+                            <p>I campi di Cronoprogramma del cantiere con due campi data per inizio e fine previsti, più l'oggetto Collegamento attività di <a href="#product-launch-plan">Piano di lancio prodotto</a>, così un'attività può attendere più lavorazioni. Le baseline in sé non richiedono nulla: MultiDatePick conserva ogni copia con nome in un proprio oggetto.</p>
+                        </div>
+                        <div class="config-props">
+                            <span class="kp-h">Impostazioni principali</span>
+                            <ul>
+                                <li><b>Named baselines (Baseline con nome)</b> attivo: Imposta baseline salva una copia con nome delle date di tutte le attività, fino a 20 per cantiere <code class="api">Gantt_Baselines__c</code></li>
+                                <li><b>Planned dates (baseline) (Date previste, baseline)</b> Planned_Start__c, Planned_End__c, la copia più recente <code class="api">Gantt_Baseline_Start_Field__c</code></li>
+                                <li><b>Gantt Columns (Colonne del Gantt)</b> Responsabile, Fine, Scostamento, Margine, Completato, Attende <code class="api">ganttColumns</code></li>
+                                <li><b>Link object (Oggetto di collegamento)</b> Task_Link__c con tipo e sfasamento in giorni lavorativi <code class="api">Gantt_Link_Object__c</code></li>
+                                <li><b>Gantt Dependency Mode (Quando un'attività si sposta)</b> push: un'attività spostata sposta anche le attività che la attendono <code class="api">ganttDependencyMode</code></li>
+                                <li><b>Stato di un'attività finita</b> Done: il 100% completato lo imposta, e lui imposta il 100% <code class="api">Gantt_Done_Status__c</code></li>
+                                <li><b>Carico di lavoro</b> attivo: il carico di ogni squadra su tutti i cantieri <code class="api">Gantt_Workload__c</code></li>
+                                <li><b>Resource Object API Name (Nome API dell'oggetto risorsa)</b> Resource__c (squadre), capacità 1 <code class="api">resourceObjectApiName</code></li>
+                                <li><b>Conflict Behavior</b> block <code class="api">conflictBehavior</code></li>
+                                <li><b>Blocked Dates Object</b> Office_Closure__c, il giorno di riposo di una squadra o di tutti <code class="api">blockedDatesSourceObject</code></li>
+                                <li><b>This Record Only (Solo le prenotazioni di questo record)</b> le attività di questo cantiere <code class="api">recordBookingsOnly</code></li>
+                                <li><b>Record Details Pop-up (Finestra dei dettagli del record)</b> nome, squadra, fase, stato, percentuale completata, traguardo e note per Aggiungi attività <code class="api">recordForm</code></li>
+                            </ul>
+                        </div>
+                        <div class="config-views">
+                            <strong>Viste:</strong> <span class="vbadge vbadge-gantt vbadge-default">Gantt (predefinita)</span> <span class="vbadge vbadge-timeline">Cronologia</span> <span class="cv-meta">Finestra cronologia 14 giorni, solo le squadre con attività</span>
                         </div>
                         <div class="config-btn-group">
                             <button class="btn btn-primary btn-sm btn-copy-json">Copia per la configurazione guidata</button>
