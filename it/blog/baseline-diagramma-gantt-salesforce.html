@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baseline Gantt in Salesforce: salva e confronta più piani</title>
+    <meta name="description" content="Imposta una baseline sul diagramma di Gantt Salesforce, conserva fino a 20 baseline con nome per piano e confronta le date di oggi, senza codice.">
+    <link rel="canonical" href="https://multidatepick.com/it/blog/baseline-diagramma-gantt-salesforce.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Baselines post: same look as the critical path, Timeline and Utilization posts. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .tl-wide { width: min(1080px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+        .tl-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 8px; }
+        .tl-feat { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); position: relative; } .tl-feat::before { content:""; position:absolute; left:0; top:20px; width:4px; height:22px; border-radius:0 3px 3px 0; background:#F97316; }
+        .tl-feat h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .tl-feat p { margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.55; }
+        .tl-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .tl-use { display: flex; gap: 12px; align-items: flex-start; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px 14px 20px; position: relative; } .tl-use::before { content:""; position:absolute; left:0; top:15px; width:4px; height:22px; border-radius:0 3px 3px 0; background:var(--c); }
+        .tl-use strong { display: block; color: #0F2D52; margin-bottom: 2px; }
+        .tl-use span { color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .tl-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .tl-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .tl-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .cp-steps { counter-reset: cp; list-style: none; padding: 0; margin: 18px 0; }
+        .cp-steps li { counter-increment: cp; position: relative; padding: 2px 0 14px 46px; color: #374151; line-height: 1.6; }
+        .cp-steps li::before { content: counter(cp); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #F97316; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .cp-steps li strong { color: #0F2D52; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        .sc-shot.ts-narrow { max-width: 720px; margin-left: auto; margin-right: auto; }
+        .tl-feats.cp-four { grid-template-columns: repeat(2, 1fr); }
+        .section ul li { margin: 6px 0; line-height: 1.6; color: #374151; }
+        @media (max-width: 860px) { .tl-feats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 640px) {
+            .tl-feats, .tl-uses, .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="Baseline Gantt in Salesforce: salva e confronta più piani">
+    <meta property="og:description" content="Imposta una baseline sul diagramma di Gantt Salesforce, conserva fino a 20 baseline con nome per piano e confronta le date di oggi, senza codice.">
+    <meta property="og:image" content="https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines.png">
+    <meta property="og:url" content="https://multidatepick.com/it/blog/baseline-diagramma-gantt-salesforce.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="it_IT">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Baseline Gantt in Salesforce: salva e confronta più piani">
+    <meta name="twitter:description" content="Imposta una baseline sul diagramma di Gantt Salesforce, conserva fino a 20 baseline con nome per piano e confronta le date di oggi, senza codice.">
+    <meta name="twitter:image" content="https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/basisplan-salesforce-gantt-diagramm.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/lineas-base-diagrama-de-gantt-salesforce.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/baseline-diagramme-gantt-salesforce.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/baseline-diagramma-gantt-salesforce.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/linha-de-base-salesforce-grafico-de-gantt.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-gantt-chart-baselines.html">
+    <!-- /i18n:alternates -->
+</head>
+
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Preferenze cookie" hidden>
+        <p>Usiamo cookie statistici solo con il tuo consenso. <span class="mdp-cc-wide">Nulla viene venduto o usato per la pubblicità.</span> <a href="/it/informativa-privacy.html">Informativa sulla privacy</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">Personalizza</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">Rifiuta tutto</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">Accetta tutto</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Impostazioni cookie</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="Chiudi">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">Scegli cosa può salvare questo sito nel tuo browser. Puoi cambiare idea quando vuoi da Impostazioni cookie, in fondo a ogni pagina.</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">Necessari al funzionamento del sito</span> <span class="mdp-cc-desc">Ricordano solo la tua scelta sui cookie.</span> <span class="mdp-cc-always">Sempre attivi</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">Statistiche</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics conta le visite e le pagine viste per aiutarci a migliorare il sito.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">Da dove arrivi</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">Ricorda il link o la campagna che ti ha portato qui la prima volta e lo invia con i nostri moduli.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">Rifiuta tutto</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">Salva preferenze</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">Presto disponibile su Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="Chiudi banner" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/it/" class="logo"><img src="/images/logo.png" alt="Logo MultiDatePick: componente calendario a più date e prenotazione risorse per Salesforce" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="Apri/chiudi menu di navigazione"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Prodotto <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/calendario-prenotazioni-salesforce.html">Prenota sale e persone</a></li>
+                        <li><a href="/it/selettore-date-multiple-salesforce.html">Scegli più date</a></li>
+                        <li><a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">Scegli date e orari</a></li>
+                        <li><a href="/it/diagramma-gantt-salesforce.html">Pianifica con il diagramma di Gantt</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Sette viste calendario</a></li>
+                        <li><a href="/it/configurazioni-calendario-salesforce.html">Config Library</a></li>
+                        <li><a href="/it/affidabilita-e-sicurezza.html">Affidabilità e sicurezza</a></li>
+                        <li><a href="/it/accessibilita-vpat.html">Accessibilità (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Soluzioni <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/calendario-salesforce.html">Calendario Salesforce</a></li>
+                        <li><a href="/it/prenotazione-sale-riunioni-salesforce.html">Prenotazione sale riunioni</a></li>
+                        <li><a href="/it/calendario-salesforce-staffing-recruiting.html">Staffing e recruiting</a></li>
+                        <li><a href="/it/calendario-timesheet-salesforce.html">Timesheet</a></li>
+                        <li><a href="/it/blog/date-multiple-campagne-salesforce.html">Calendario delle campagne</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">Pubblica amministrazione / Section 508</a></li>
+                        <li><a href="/it/pianificazione-corsi-salesforce.html">Pianificazione di lezioni e corsi</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce-experience-cloud.html">Prenotazioni su Experience Cloud</a></li>
+                        <li><a href="/it/alternativa-salesforce-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/it/prezzi.html">Prezzi</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Documentazione <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/blog/calendario-salesforce-no-code.html">Configurazione no-code</a></li>
+                        <li><a href="/it/per-iniziare.html">Per iniziare</a></li>
+                        <li><a href="/it/guida-utente.html">Guida utente</a></li>
+                        <li><a href="/it/guida-flussi-su-schermo-salesforce.html">Guida ai flussi su schermo</a></li>
+                        <li><a href="/it/pagine-app-home-experience.html">Pagine app, iniziali ed Experience</a></li>
+                        <li><a href="/it/risoluzione-problemi.html">Risoluzione dei problemi</a></li>
+                        <li><a href="/it/domande-frequenti.html">FAQ</a></li>
+                    </ul>
+                </li>
+                <li><a href="/it/blog/">Blog</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/it/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">Prova la demo live</a></li>
+                <li><a href="/it/avvisami-al-lancio.html" class="nav-cta">Avvisami al lancio</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BlogPosting",
+                "headline": "Baseline del diagramma di Gantt Salesforce: salva e confronta più piani",
+                "description": "Imposta una baseline sul diagramma di Gantt Salesforce, conserva fino a 20 baseline con nome per piano e confronta le date di oggi, senza codice.",
+                "datePublished": "2026-11-28",
+                "dateModified": "2026-11-28",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/it/blog/baseline-diagramma-gantt-salesforce.html",
+                "image": "https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines.png",
+                "keywords": "baseline diagramma di Gantt Salesforce, baseline Gantt Salesforce, più baseline piano di progetto Salesforce, linea di base progetto Salesforce, impostare baseline Salesforce, Gantt previsto vs effettivo",
+                "inLanguage": "it"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Cos'è una baseline in un diagramma di Gantt?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Una baseline (o linea di base) è una copia salvata delle date di un progetto in un certo momento, di solito quando il piano viene approvato. Il diagramma di Gantt disegna poi il piano salvato sotto le barre di oggi, così vedi quali attività sono slittate, di quanti giorni lavorativi e quanto il progetto è in ritardo sulla fine prevista."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Un diagramma di Gantt Salesforce può avere più di una baseline?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Sì. In MultiDatePick ogni clic su Imposta baseline salva le date di tutte le attività con un nome a tua scelta, e un piano di progetto conserva fino a 20 baseline con nome. L'elenco Confronta con nella barra degli strumenti del Gantt sceglie il riferimento del diagramma: le date previste o una qualsiasi baseline salvata, dalla più recente."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Come si imposta una baseline in Salesforce?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Apri il piano di progetto nella vista Gantt di MultiDatePick e premi Imposta baseline. Dai un nome alla baseline (Baseline e la data di oggi sono già compilati) e le date attuali di ogni attività vengono salvate con quel nome. Se hai configurato i campi delle date previste, Imposta baseline li compila anche, come prima. Un solo clic su Annulla ultima annulla tutto."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Confrontare con una baseline modifica le mie attività?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "No. Confronta con cambia solo il riferimento con cui si misurano le barre del piano, l'andamento, In ritardo di e le colonne del piano, e solo per la tua sessione. Nessun record cambia. Rinomina baseline ed Elimina baseline modificano solo la copia salvata, e un'attività mantiene sempre le sue date."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Servono campi di date previste per usare le baseline?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "No. Le baseline con nome vengono salvate in un oggetto di MultiDatePick, quindi Imposta baseline funziona anche su un oggetto attività senza alcun campo di date previste. Se invece mappi i campi Gantt Planned Start e End, Date previste resta il confronto predefinito del diagramma e ogni baseline con nome è una scelta in più in Confronta con."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Chi può salvare, rinominare ed eliminare le baseline?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Chi può modificare le attività del piano e ha accesso all'oggetto baseline di MultiDatePick, incluso nei set di autorizzazioni di MultiDatePick. Chi può solo leggere il piano può comunque scegliere qualsiasi baseline in Confronta con, ma non vede Imposta baseline, Rinomina baseline né Elimina baseline. I visitatori di un sito Experience Cloud non vedono mai le baseline."
+                        }
+                    }
+                ],
+                "inLanguage": "it"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines-compare.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines-compare-poster.png",
+                "caption": "Baseline del diagramma di Gantt Salesforce, animato: Confronta con passa da Date previste a Piano originale e Dopo modifica ambito, e barre del piano e In ritardo di cambiano ogni volta",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/blog/salesforce-gantt-baseline-compare-with.png",
+                "caption": "Elenco Confronta con aperto su un diagramma di Gantt Salesforce: Date previste, poi le baseline salvate Dopo modifica ambito e Piano originale, ognuna con il giorno del salvataggio",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/blog/salesforce-gantt-multiple-baselines-variance.png",
+                "caption": "Diagramma di Gantt Salesforce confrontato con la baseline Piano originale: barra del piano sotto ogni attività di Apertura filiale di Plano, giorni slittati, colonna Scostamento e In ritardo di sul progetto",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Baseline del diagramma di Gantt Salesforce: salva e confronta più piani</h1>
+                <p class="subtitle">Salva una baseline con nome ogni volta che il piano cambia, conservane fino a 20 per progetto e confronta le date di oggi con una qualsiasi di esse su un diagramma di Gantt Salesforce, senza codice.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">Pubblicato il 28 novembre 2026 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">“Come si imposta una baseline in Salesforce?” “Posso conservare il piano originale e quello rivisto dopo una richiesta di modifica?” “Quanto siamo slittati dall'avvio del progetto?” Un piano cambia molte volte prima che il progetto finisca. Un solo piano salvato risponde a una di queste domande. Le altre hanno bisogno del piano com'era a ogni svolta.</p>
+
+                <p>MultiDatePick porta un <strong>diagramma di Gantt su qualsiasi oggetto Salesforce</strong> e conserva <strong>baseline con nome</strong> per ogni piano di progetto. Premi <strong>Imposta baseline</strong>, dagli un nome come <em>Piano originale</em> e le date di ogni attività vengono salvate con quel nome. In seguito, <strong>Confronta con</strong> nella barra degli strumenti misura il diagramma rispetto alle date previste o a qualsiasi baseline salvata. <strong>Niente Apex, nessuna app di progetto aggiuntiva.</strong></p>
+
+                <figure class="sc-shot">
+                    <img src="/images/blog/salesforce-gantt-chart-baselines-compare-poster.png" data-gif="/images/blog/salesforce-gantt-chart-baselines-compare.webp" alt="Baseline del diagramma di Gantt Salesforce, animato: Confronta con passa da Date previste a Piano originale e Dopo modifica ambito, e barre del piano e In ritardo di cambiano ogni volta" loading="lazy" decoding="async" width="1280" height="800" data-zoomable>
+                    <figcaption>Un piano, tre metri di paragone: cambia Confronta con e le barre del piano, i giorni slittati e In ritardo di si adeguano.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Cos'è una baseline e perché una sola non basta</h2>
+                <p>Una <strong>baseline</strong> è una copia salvata delle date di un progetto in un certo momento, di solito il giorno in cui il piano viene approvato. Il diagramma di Gantt disegna quel piano salvato come una sottile barra sotto ogni attività, così lo slittamento si vede a colpo d'occhio: un'attività che finisce due giorni lavorativi dopo il previsto mostra <em>+2 giorni</em>, e un progetto che va oltre la fine prevista dice di quanto, <em>In ritardo di 2 giorni lavorativi</em>.</p>
+                <p>I progetti reali vengono ripianificati. Un cliente amplia l'ambito, un permesso arriva in ritardo, una fase si divide in due. Sovrascrivi l'unica baseline e la promessa iniziale sparisce; tieni solo l'originale e ogni report dopo la richiesta di modifica sembra in ritardo. <strong>Più baseline</strong> conservano ogni versione, e ognuna risponde a una domanda diversa:</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">Confronta con</th><th>La domanda a cui risponde</th></tr></thead>
+                    <tbody>
+                    <tr><td>Piano originale</td><td>Quanto siamo lontani da ciò che abbiamo promesso all'avvio?</td></tr>
+                    <tr><td>Dopo modifica ambito</td><td>Da quando il nuovo ambito è stato approvato, siamo slittati?</td></tr>
+                    <tr><td>Date previste</td><td>Oggi siamo in linea con il piano salvato nei campi delle date previste dell'attività?</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">Cosa fanno le baseline con nome</h2>
+                <div class="tl-feats">
+                    <div class="tl-feat"><h3>Un nome per ogni baseline</h3><p>Imposta baseline chiede un nome, con <em>Baseline 28 nov 2026</em> già compilato. Chiamala Piano iniziale, Versione 2 o Dopo modifica ambito.</p></div>
+                    <div class="tl-feat"><h3>Fino a 20 per piano</h3><p>Un Gantt sulla pagina record di un progetto conserva le baseline di quel progetto. Un Gantt su una pagina elenco conserva un unico elenco per tutto il diagramma.</p></div>
+                    <div class="tl-feat"><h3>Confronta con una qualsiasi</h3><p>L'elenco nella barra degli strumenti mostra Date previste e ogni baseline salvata, dalla più recente, ognuna con il giorno del salvataggio.</p></div>
+                    <div class="tl-feat"><h3>Ogni misura si adegua</h3><p>Barre del piano, giorni slittati, andamento, In ritardo di, la scheda In ritardo sul piano e le colonne Inizio previsto, Fine prevista e Scostamento.</p></div>
+                    <div class="tl-feat"><h3>Il confronto non modifica alcun record</h3><p>Scegliere una baseline cambia solo il riferimento del diagramma. Le tue attività mantengono le loro date.</p></div>
+                    <div class="tl-feat"><h3>Un solo Annulla</h3><p>Annulla ultima ritira in un solo passaggio la baseline salvata e le date previste che ha compilato.</p></div>
+                </div>
+
+                <h2 style="margin-top:44px;">Come impostare una baseline in Salesforce</h2>
+                <p>Il <a href="/it/diagramma-gantt-salesforce.html">diagramma di Gantt per Salesforce</a> di MultiDatePick legge i tuoi record di attività, su qualsiasi oggetto standard o personalizzato. Per salvare una baseline basta un pulsante:</p>
+                <ol class="cp-steps">
+                    <li><strong>Apri il piano.</strong> Apri il Gantt sulla pagina record di un progetto, o su una pagina che elenca tutti i progetti.</li>
+                    <li><strong>Premi Imposta baseline.</strong> La richiesta di conferma indica quante attività salva.</li>
+                    <li><strong>Dagli un nome.</strong> Tieni <em>Baseline 28 nov 2026</em> o scrivi un nome tuo, fino a 80 caratteri. Un piano non ha mai due baseline con lo stesso nome.</li>
+                    <li><strong>Fatto.</strong> Ogni attività disegnata sul diagramma entra nella baseline, traguardi compresi, e la baseline compare subito nell'elenco Confronta con. Un solo clic su Annulla ultima la ritira.</li>
+                </ol>
+                <p>Usi già i <strong>campi delle date previste</strong>? Allora Imposta baseline fa entrambe le cose insieme: compila i campi di inizio e fine previsti come ha sempre fatto e salva accanto a loro la baseline con nome. Nessun campo di date previste? Imposta baseline funziona lo stesso e salva da sola la baseline con nome, quindi l'oggetto attività non ha bisogno di nuovi campi.</p>
+
+                <h2 style="margin-top:44px;">Confronta il piano con qualsiasi baseline</h2>
+                <p>Quando un piano ha una baseline salvata, <strong>Confronta con</strong> compare nella barra degli strumenti del Gantt. Elenca prima <strong>Date previste</strong>, se i campi delle date previste sono configurati, poi ogni baseline salvata, dalla più recente, come <em>Piano originale (2 nov)</em>. Date previste resta la scelta predefinita, quindi un diagramma appare esattamente come prima finché qualcuno non sceglie una baseline.</p>
+                <figure class="sc-shot">
+                    <img src="/images/blog/salesforce-gantt-baseline-compare-with.png" alt="Elenco Confronta con aperto su un diagramma di Gantt Salesforce: Date previste, poi le baseline salvate Dopo modifica ambito e Piano originale, ognuna con il giorno del salvataggio" loading="lazy" width="1600" height="900" data-zoomable>
+                    <figcaption>Confronta con elenca le date previste e ogni baseline salvata, dalla più recente.</figcaption>
+                </figure>
+                <p>La tua scelta resta valida mentre lavori, e vale solo per te: scegliere una baseline non modifica alcun record, quindi un collega che guarda lo stesso piano continua a vedere il proprio confronto.</p>
+
+                <h2 style="margin-top:44px;">Cosa cambia quando passi a un'altra baseline</h2>
+                <p>Tutto ciò che misura il piano segue la scelta:</p>
+                <ul>
+                    <li><strong>Barre del piano.</strong> Con <strong>Mostra piano</strong> attivo, la sottile barra sotto ogni attività mostra le sue date in quella baseline, con <em>+2 giorni</em> dove è slittata.</li>
+                    <li><strong>Andamento del progetto e In ritardo di.</strong> Un progetto che va oltre la fine della baseline dice di quanto, <em>In ritardo di 3 giorni lavorativi</em>, e il suo andamento tiene conto di quello slittamento.</li>
+                    <li><strong>Anche la scheda In ritardo sul piano</strong> conta rispetto alla baseline scelta.</li>
+                    <li><strong>Colonne del piano.</strong> Aggiungi <code>{PlannedStart}</code>, <code>{PlannedEnd}</code> e <code>{Variance}</code> alle colonne del Gantt per elencare le date della baseline e lo slittamento di ogni attività accanto al suo nome.</li>
+                </ul>
+                <figure class="sc-shot">
+                    <img src="/images/blog/salesforce-gantt-multiple-baselines-variance.png" alt="Diagramma di Gantt Salesforce confrontato con la baseline Piano originale: barra del piano sotto ogni attività di Apertura filiale di Plano, giorni slittati, colonna Scostamento e In ritardo di sul progetto" loading="lazy" width="1600" height="900" data-zoomable>
+                    <figcaption>Confronto con Piano originale: barre del piano, colonna Scostamento e In ritardo di misurano tutti rispetto all'avvio.</figcaption>
+                </figure>
+                <p>Un'attività aggiunta dopo il salvataggio di una baseline non ha date in quella baseline, quindi in quel confronto non mostra alcuna barra del piano. Ed è giusto così: non faceva parte di quel piano.</p>
+
+                <h2 style="margin-top:44px;">Rinominare ed eliminare una baseline</h2>
+                <p>Con una baseline salvata selezionata, <strong>Rinomina baseline</strong> ed <strong>Elimina baseline</strong> compaiono accanto all'elenco. Elimina chiede prima conferma e dice esattamente cosa succede: <em>Le attività mantengono le loro date. Viene rimossa solo questa copia salvata.</em> Nessuno dei due modifica mai un'attività.</p>
+                <p>Le baseline restano nella tua organizzazione, come record dell'oggetto <strong>Baseline Gantt MDP</strong> di MultiDatePick, uno per attività per baseline, secondo le impostazioni di condivisione della tua organizzazione. Chi può modificare le attività del piano salva, rinomina ed elimina le baseline; i set di autorizzazioni di MultiDatePick includono l'oggetto. Chi può solo leggere il piano sceglie comunque qualsiasi baseline in Confronta con, ma non vede i pulsanti che la modificano. I visitatori di un sito Experience Cloud non vedono mai le baseline.</p>
+
+                <h2 style="margin-top:44px;">Chi usa più baseline</h2>
+                <div class="tl-uses">
+                    <div class="tl-use" style="--c:#0176D3;"><div><strong>Onboarding dei clienti</strong><span>Tieni le date promesse alla firma accanto al piano rivisto dopo che il cliente aggiunge altri account.</span></div></div>
+                    <div class="tl-use" style="--c:#F97316;"><div><strong>Partner di implementazione</strong><span>Salva una baseline per ogni contratto di lavoro (SOW) e una per ogni richiesta di modifica, e mostra a ogni cliente entrambe.</span></div></div>
+                    <div class="tl-use" style="--c:#16A34A;"><div><strong>Aperture e allestimenti</strong><span>Una nuova filiale o un nuovo ufficio: il piano originale, poi il piano dopo che il permesso è arrivato in ritardo.</span></div></div>
+                    <div class="tl-use" style="--c:#9333EA;"><div><strong>Lanci di prodotto</strong><span>Il piano iniziale a confronto con quello rivisto dopo il feedback della beta, così la revisione del lancio mostra entrambi gli slittamenti.</span></div></div>
+                    <div class="tl-use" style="--c:#DC2626;"><div><strong>Compliance e audit</strong><span>Salva il piano all'inizio di ogni verifica e scopri quale fase di test si è allungata.</span></div></div>
+                    <div class="tl-use" style="--c:#0891B2;"><div><strong>Revisioni mensili del PMO</strong><span>Salva una baseline il primo di ogni mese e confronta questo mese con uno qualsiasi dei precedenti.</span></div></div>
+                </div>
+
+                <h2 style="margin-top:44px;">Le impostazioni che lo definiscono</h2>
+                <p>Ognuna è un campo nel riquadro Gantt della configurazione guidata:</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:28%;">Impostazione</th><th>Cosa fa per le baseline</th><th style="width:24%;">Nome API</th></tr></thead>
+                    <tbody>
+                    <tr><td>Baseline con nome</td><td>Attivo per impostazione predefinita. Imposta baseline chiede un nome e salva con quel nome le date di ogni attività, fino a 20 per piano, e Confronta con sceglie le date previste o qualsiasi baseline salvata. Disattivato: Imposta baseline compila solo i campi delle date previste.</td><td><code>Gantt_Baselines__c</code></td></tr>
+                    <tr><td>Gantt Planned Start and End</td><td>Facoltativo. Due campi data con il piano: diventano la scelta Date previste e il confronto predefinito del diagramma.</td><td><code>ganttBaselineStartField</code>, <code>ganttBaselineEndField</code></td></tr>
+                    <tr><td>Gantt Columns</td><td>Aggiungi <code>{PlannedStart}</code>, <code>{PlannedEnd}</code> e <code>{Variance}</code> per le date del piano confrontato e lo slittamento di ogni attività.</td><td><code>ganttColumns</code></td></tr>
+                    <tr><td>Gantt Skip Weekends</td><td>Attivo per impostazione predefinita: i giorni slittati e In ritardo di contano solo i giorni lavorativi.</td><td><code>ganttSkipWeekends</code></td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <div class="sc-note">
+                    <strong>Le baseline sono solo una parte del piano.</strong> La stessa vista Gantt offre collegamenti tra attività con sfasamento, <a href="/it/blog/percorso-critico-diagramma-gantt-salesforce.html">il percorso critico e il margine</a>, l'andamento dei progetti, valori modificabili direttamente nel diagramma e una vista Carico di lavoro su chi è sovraccarico. <a href="/it/diagramma-gantt-salesforce.html">Scopri tutte le funzionalità del Gantt</a>, o come si confronta nel <a href="/it/blog/miglior-diagramma-gantt-salesforce.html">miglior diagramma di Gantt per Salesforce</a>.</div>
+
+                <h2 style="margin-top:44px;">Domande frequenti</h2>
+                <div class="tl-faq">
+                    <details><summary>Cos'è una baseline in un diagramma di Gantt?</summary><p>Una baseline (o linea di base) è una copia salvata delle date di un progetto in un certo momento, di solito quando il piano viene approvato. Il diagramma di Gantt disegna poi il piano salvato sotto le barre di oggi, così vedi quali attività sono slittate, di quanti giorni lavorativi e quanto il progetto è in ritardo sulla fine prevista.</p></details>
+                    <details><summary>Un diagramma di Gantt Salesforce può avere più di una baseline?</summary><p>Sì. In MultiDatePick ogni clic su Imposta baseline salva le date di tutte le attività con un nome a tua scelta, e un piano di progetto conserva fino a 20 baseline con nome. L'elenco Confronta con nella barra degli strumenti del Gantt sceglie il riferimento del diagramma: le date previste o una qualsiasi baseline salvata, dalla più recente.</p></details>
+                    <details><summary>Come si imposta una baseline in Salesforce?</summary><p>Apri il piano di progetto nella vista Gantt di MultiDatePick e premi Imposta baseline. Dai un nome alla baseline (Baseline e la data di oggi sono già compilati) e le date attuali di ogni attività vengono salvate con quel nome. Se hai configurato i campi delle date previste, Imposta baseline li compila anche, come prima. Un solo clic su Annulla ultima annulla tutto.</p></details>
+                    <details><summary>Confrontare con una baseline modifica le mie attività?</summary><p>No. Confronta con cambia solo il riferimento con cui si misurano le barre del piano, l'andamento, In ritardo di e le colonne del piano, e solo per la tua sessione. Nessun record cambia. Rinomina baseline ed Elimina baseline modificano solo la copia salvata, e un'attività mantiene sempre le sue date.</p></details>
+                    <details><summary>Servono campi di date previste per usare le baseline?</summary><p>No. Le baseline con nome vengono salvate in un oggetto di MultiDatePick, quindi Imposta baseline funziona anche su un oggetto attività senza alcun campo di date previste. Se invece mappi i campi Gantt Planned Start e End, Date previste resta il confronto predefinito del diagramma e ogni baseline con nome è una scelta in più in Confronta con.</p></details>
+                    <details><summary>Chi può salvare, rinominare ed eliminare le baseline?</summary><p>Chi può modificare le attività del piano e ha accesso all'oggetto baseline di MultiDatePick, incluso nei set di autorizzazioni di MultiDatePick. Chi può solo leggere il piano può comunque scegliere qualsiasi baseline in Confronta con, ma non vede Imposta baseline, Rinomina baseline né Elimina baseline. I visitatori di un sito Experience Cloud non vedono mai le baseline.</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>Conserva ogni versione del piano.</h2>
+                    <p>Guarda il diagramma di Gantt nella demo live, o ricevi un avviso il giorno in cui MultiDatePick arriva su AppExchange.</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/it/projects?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-gantt-chart-baselines" class="btn btn-demo" target="_blank" rel="noopener">Prova la demo live</a> <a href="/it/avvisami-al-lancio.html" class="btn btn-primary">Avvisami al lancio</a> <a href="/it/diagramma-gantt-salesforce.html" class="btn btn-secondary">Diagramma di Gantt Salesforce</a>
+                    </div>
+                    <ul class="check-list"><li>$25/utente/mese, tutte le funzionalità</li><li>Prova gratuita di 30 giorni, senza carta</li><li>Senza Apex</li><li>Si configura con pochi clic</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">Vuoi sapere quando arrivano nuove funzionalità? <a href="#updates">Ricevi le novità via email</a>. Cinque all'anno, nient'altro.</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>Letture correlate</h3>
+                    <ul>
+                        <li><a href="/it/diagramma-gantt-salesforce.html">Il diagramma di Gantt Salesforce: tutte le funzionalità</a></li>
+                        <li><a href="/it/blog/percorso-critico-diagramma-gantt-salesforce.html">Il percorso critico in Salesforce, con il margine</a></li>
+                        <li><a href="/it/blog/miglior-diagramma-gantt-salesforce.html">Il miglior diagramma di Gantt per Salesforce, a confronto</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Sette viste calendario, Gantt compreso</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-no-code.html">Il calendario Salesforce no-code</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">Ricevi le novità di MultiDatePick</h2>
+                <p>Cinque email all'anno. Solo le nuove funzionalità, nient'altro.</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/it/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="it" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>Non compilare questo campo<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">La tua email di lavoro</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="nome@azienda.it"> <button type="submit" class="ub-btn">Iscriviti</button>
+                </div>
+                <p class="ub-fine"><a href="/it/informativa-privacy.html#email-updates">Puoi annullare l'iscrizione quando vuoi</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/it/" class="logo">
+                        <img src="/images/logo.png" alt="Logo MultiDatePick: componente calendario a più date e prenotazione risorse per Salesforce" width="180" height="45">
+                    </a>
+                    <p>Prenotazioni, calendari e diagrammi di Gantt su qualsiasi oggetto Salesforce. Senza codice.</p>
+                </div>
+                <div class="footer-links">
+                    <h2>Prodotto</h2>
+                    <ul>
+                        <li><a href="/it/calendario-prenotazioni-salesforce.html">Prenota sale e persone</a></li>
+                        <li><a href="/it/selettore-date-multiple-salesforce.html">Scegli più date</a></li>
+                        <li><a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">Scegli date e orari</a></li>
+                        <li><a href="/it/diagramma-gantt-salesforce.html">Pianifica con il diagramma di Gantt</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Sette viste calendario</a></li>
+                        <li><a href="/it/configurazioni-calendario-salesforce.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Soluzioni</h2>
+                    <ul>
+                        <li><a href="/it/calendario-salesforce.html">Calendario Salesforce</a></li>
+                        <li><a href="/it/prenotazione-sale-riunioni-salesforce.html">Prenotazione sale riunioni</a></li>
+                        <li><a href="/it/calendario-salesforce-staffing-recruiting.html">Staffing e recruiting</a></li>
+                        <li><a href="/it/calendario-timesheet-salesforce.html">Timesheet</a></li>
+                        <li><a href="/it/blog/date-multiple-campagne-salesforce.html">Calendario delle campagne</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">Pubblica amministrazione / Section 508</a></li>
+                        <li><a href="/it/pianificazione-corsi-salesforce.html">Pianificazione di lezioni e corsi</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce-experience-cloud.html">Prenotazioni su Experience Cloud</a></li>
+                        <li><a href="/it/alternativa-salesforce-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Documentazione</h2>
+                    <ul>
+                        <li><a href="/it/per-iniziare.html">Per iniziare</a></li>
+                        <li><a href="/it/guida-utente.html">Guida utente</a></li>
+                        <li><a href="/it/guida-flussi-su-schermo-salesforce.html">Guida ai flussi su schermo</a></li>
+                        <li><a href="/it/pagine-app-home-experience.html">Pagine app, iniziali ed Experience</a></li>
+                        <li><a href="/it/risoluzione-problemi.html">Risoluzione dei problemi</a></li>
+                        <li><a href="/it/domande-frequenti.html">FAQ</a></li>
+                    </ul>
+                    <h2>Per sviluppatori</h2>
+                    <ul>
+                        <li><a href="/it/guida-sviluppatori-calendario-salesforce.html">Guida per sviluppatori</a></li>
+                        <li><a href="/it/distribuire-flusso-vs-code.html">Distribuire un flusso (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Azienda</h2>
+                    <ul>
+                        <li><a href="/it/prezzi.html">Prezzi</a></li>
+                        <li><a href="/it/blog/">Blog</a></li>
+                        <li><a href="/it/affidabilita-e-sicurezza.html">Affidabilità e sicurezza</a></li>
+                        <li><a href="/it/accessibilita-vpat.html">Accessibilità</a></li>
+                        <li><a href="/it/avvisami-al-lancio.html">Avvisami al lancio</a></li>
+                        <li><a href="/it/configurazione-gratuita-calendario-salesforce.html">Configurazione gratuita su misura</a></li>
+                        <li><a href="/it/programma-partner-salesforce.html">Partner Salesforce</a></li>
+                        <li><a href="mailto:support@multidatepick.com">Supporto</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. Tutti i diritti riservati.</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/it/informativa-privacy.html">Informativa sulla privacy</a><a href="/it/informativa-privacy.html#cookie-settings" data-mdp-consent="open">Impostazioni cookie</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+<!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="Lingua" translate="no"><ul><li><a href="/blog/salesforce-gantt-chart-baselines.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/basisplan-salesforce-gantt-diagramm.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/lineas-base-diagrama-de-gantt-salesforce.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/baseline-diagramme-gantt-salesforce.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/baseline-diagramma-gantt-salesforce.html" hreflang="it" lang="it" aria-current="page">Italiano</a></li><li><a href="/pt-br/blog/linha-de-base-salesforce-grafico-de-gantt.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-gantt-chart-baselines.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/salesforce-gantt-chart-baselines.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/salesforce-gantt-chart-baselines.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">Ingrandisci immagine</p><p data-k="expand-diagram">Ingrandisci diagramma</p><p data-k="close">Chiudi</p><p data-k="prev-image">Immagine precedente</p><p data-k="next-image">Immagine successiva</p><p data-k="image-viewer">Visualizzatore di immagini</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>

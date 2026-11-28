@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce ガントチャートのベースライン: 複数の計画を比較</title>
+    <meta name="description" content="Salesforce のガントチャートでベースラインを設定し、プロジェクト計画ごとに最大 20 個の名前付きベースラインを保存。今日の日付とどれでもノーコードで比較できます。">
+    <link rel="canonical" href="https://multidatepick.com/ja/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Baselines post: same look as the critical path, Timeline and Utilization posts. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .tl-wide { width: min(1080px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+        .tl-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 8px; }
+        .tl-feat { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); position: relative; } .tl-feat::before { content:""; position:absolute; left:0; top:20px; width:4px; height:22px; border-radius:0 3px 3px 0; background:#F97316; }
+        .tl-feat h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .tl-feat p { margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.55; }
+        .tl-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .tl-use { display: flex; gap: 12px; align-items: flex-start; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px 14px 20px; position: relative; } .tl-use::before { content:""; position:absolute; left:0; top:15px; width:4px; height:22px; border-radius:0 3px 3px 0; background:var(--c); }
+        .tl-use strong { display: block; color: #0F2D52; margin-bottom: 2px; }
+        .tl-use span { color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .tl-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .tl-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .tl-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .cp-steps { counter-reset: cp; list-style: none; padding: 0; margin: 18px 0; }
+        .cp-steps li { counter-increment: cp; position: relative; padding: 2px 0 14px 46px; color: #374151; line-height: 1.6; }
+        .cp-steps li::before { content: counter(cp); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #F97316; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .cp-steps li strong { color: #0F2D52; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        .sc-shot.ts-narrow { max-width: 720px; margin-left: auto; margin-right: auto; }
+        .tl-feats.cp-four { grid-template-columns: repeat(2, 1fr); }
+        .section ul li { margin: 6px 0; line-height: 1.6; color: #374151; }
+        @media (max-width: 860px) { .tl-feats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 640px) {
+            .tl-feats, .tl-uses, .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="Salesforce ガントチャートのベースライン: 複数の計画を比較">
+    <meta property="og:description" content="Salesforce のガントチャートでベースラインを設定し、プロジェクト計画ごとに最大 20 個の名前付きベースラインを保存。今日の日付とどれでもノーコードで比較できます。">
+    <meta property="og:image" content="https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines.png">
+    <meta property="og:url" content="https://multidatepick.com/ja/blog/salesforce-gantt-chart-baselines.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Salesforce ガントチャートのベースライン: 複数の計画を比較">
+    <meta name="twitter:description" content="Salesforce のガントチャートでベースラインを設定し、プロジェクト計画ごとに最大 20 個の名前付きベースラインを保存。今日の日付とどれでもノーコードで比較できます。">
+    <meta name="twitter:image" content="https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/basisplan-salesforce-gantt-diagramm.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/lineas-base-diagrama-de-gantt-salesforce.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/baseline-diagramme-gantt-salesforce.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/baseline-diagramma-gantt-salesforce.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/linha-de-base-salesforce-grafico-de-gantt.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-gantt-chart-baselines.html">
+    <!-- /i18n:alternates -->
+</head>
+
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Cookieの選択" hidden>
+        <p>同意いただいた場合のみ、アクセス解析にCookieを使用します。<span class="mdp-cc-wide">データの販売や広告利用は一切ありません。</span> <a href="/ja/privacy.html">プライバシーポリシー</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">設定</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">すべて拒否</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">すべて許可</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Cookie設定</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="閉じる">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">このサイトがブラウザに保存してよい内容を選んでください。各ページ下部の「Cookie設定」からいつでも変更できます。</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">サイトの動作に必要</span> <span class="mdp-cc-desc">Cookieの選択内容だけを記憶します。</span> <span class="mdp-cc-always">常に有効</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">アクセス解析</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">サイト改善のため、Google Analyticsで訪問数と閲覧ページを集計します。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">流入元</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">最初にこのサイトへ来るきっかけになったリンクやキャンペーンを記憶し、フォーム送信時に一緒に送ります。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">すべて拒否</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">選択を保存</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">Salesforce AppExchange で近日公開 <button class="banner-close" id="bannerClose" aria-label="バナーを閉じる" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/ja/" class="logo"><img src="/images/logo.png" alt="MultiDatePick ロゴ: Salesforce の複数日付カレンダー・リソース予約コンポーネント" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="ナビゲーションの切り替え"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">製品 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/ja/salesforce-booking-calendar.html">会議室や人を予約</a></li>
+                        <li><a href="/ja/multidatepickdates.html">複数の日付を選ぶ</a></li>
+                        <li><a href="/ja/multidatepickdatetime.html">日付と時刻を選ぶ</a></li>
+                        <li><a href="/ja/salesforce-gantt-chart.html">ガントチャートで計画</a></li>
+                        <li><a href="/ja/blog/salesforce-calendar-views.html">7 つのカレンダー表示</a></li>
+                        <li><a href="/ja/configlibrary.html">Config Library</a></li>
+                        <li><a href="/ja/trust.html">信頼性とセキュリティ</a></li>
+                        <li><a href="/ja/accessibility.html">アクセシビリティ (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">ソリューション <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/ja/salesforce-calendar.html">Salesforce カレンダー</a></li>
+                        <li><a href="/ja/salesforce-conference-room-booking-calendar.html">会議室予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-staffing-recruiting.html">人材派遣・採用</a></li>
+                        <li><a href="/ja/salesforce-timesheet-calendar.html">タイムシート</a></li>
+                        <li><a href="/ja/blog/salesforce-campaign-multiple-dates.html">キャンペーンカレンダー</a></li>
+                        <li><a href="/ja/blog/salesforce-section-508-government-calendar.html">官公庁 / Section 508</a></li>
+                        <li><a href="/ja/salesforce-class-scheduling.html">クラス・講座スケジュール</a></li>
+                        <li><a href="/ja/salesforce-calendar-experience-cloud-booking.html">Experience Cloud での予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-vs-lightning-scheduler.html">Lightning Scheduler との比較</a></li>
+                    </ul>
+                </li>
+                <li><a href="/ja/pricing.html">料金</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">ドキュメント <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/ja/blog/no-code-salesforce-calendar.html">ノーコード設定</a></li>
+                        <li><a href="/ja/gettingstarted.html">はじめに</a></li>
+                        <li><a href="/ja/user-guide.html">ユーザーガイド</a></li>
+                        <li><a href="/ja/flowcheatsheet.html">画面フロー (Screen Flow) ガイド</a></li>
+                        <li><a href="/ja/home-app-experience.html">アプリケーション・ホーム・Experience ページ</a></li>
+                        <li><a href="/ja/troubleshooting.html">トラブルシューティング</a></li>
+                        <li><a href="/ja/faq.html">よくある質問</a></li>
+                    </ul>
+                </li>
+                <li><a href="/ja/blog/">ブログ</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/ja/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">ライブデモを試す</a></li>
+                <li><a href="/ja/notify-me-at-launch.html" class="nav-cta">公開時に通知を受け取る</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BlogPosting",
+                "headline": "Salesforce ガントチャートのベースライン: 複数の計画を保存して比較",
+                "description": "Salesforce のガントチャートでベースラインを設定し、プロジェクト計画ごとに最大 20 個の名前付きベースラインを保存。今日の日付とどれでもノーコードで比較できます。",
+                "datePublished": "2026-11-28",
+                "dateModified": "2026-11-28",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/ja/blog/salesforce-gantt-chart-baselines.html",
+                "image": "https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines.png",
+                "keywords": "Salesforce ガントチャート ベースライン, ガントチャート ベースライン とは, 複数 ベースライン プロジェクト計画, Salesforce プロジェクト管理 ベースライン, ベースライン 設定 Salesforce, 計画 実績 比較 ガントチャート, 予実管理 ガントチャート",
+                "inLanguage": "ja"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "ガントチャートのベースラインとは?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "ベースラインとは、ある時点のプロジェクトの日付を保存したコピーで、通常は計画が合意されたときに保存します。ガントチャートは保存した計画を今日のバーの下に表示するので、どのタスクが何営業日遅れたか、プロジェクトが計画した終了日からどれだけ遅れているかがわかります。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Salesforce のガントチャートでベースラインを複数持てますか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "はい。MultiDatePick では「ベースラインを設定」を押すたびに、すべてのタスクの日付が指定した名前で保存され、1 つのプロジェクト計画に最大 20 個の名前付きベースラインを保存できます。ガントのツールバーの「比較対象」リストで、チャートの比較基準を計画日か保存済みのベースラインから選べます (新しい順)。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Salesforce でベースラインを設定するには?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "MultiDatePick のガントビューでプロジェクト計画を開き、「ベースラインを設定」を押します。ベースラインに名前を付けると (「ベースライン」と今日の日付があらかじめ入っています)、すべてのタスクの現在の日付がその名前で保存されます。計画日の項目を設定している場合は、これまでどおりその項目にも日付が入ります。「元に戻す」を 1 回押せば取り消せます。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "ベースラインと比較するとタスクは変更されますか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "いいえ。「比較対象」が変えるのは、計画バー、健全性、遅れ、計画の列の比較基準だけで、それもあなたのセッション内だけです。レコードは変更されません。「ベースラインの名前を変更」と「ベースラインを削除」が変えるのも保存されたコピーだけで、タスクの日付は常にそのままです。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "ベースラインを使うのに計画日の項目は必要ですか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "いいえ。名前付きベースラインは MultiDatePick 独自のオブジェクトに保存されるため、計画日の項目がまったくないタスクオブジェクトでも「ベースラインを設定」を使えます。Gantt Planned Start と End の項目をマッピングしている場合は、「計画日」がチャートの初期設定の比較基準のままで、名前付きベースラインは「比較対象」の選択肢として加わります。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "ベースラインを保存、名前変更、削除できるのは誰ですか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "計画のタスクを編集でき、MultiDatePick のベースラインオブジェクトにアクセスできるユーザーです。このオブジェクトは MultiDatePick の権限セットに含まれています。計画を参照するだけのユーザーも「比較対象」で任意のベースラインを選べますが、「ベースラインを設定」「ベースラインの名前を変更」「ベースラインを削除」は表示されません。Experience Cloud サイトの訪問者にはベースラインは表示されません。"
+                        }
+                    }
+                ],
+                "inLanguage": "ja"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines-compare.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/blog/salesforce-gantt-chart-baselines-compare-poster.png",
+                "caption": "Salesforce ガントチャートのベースライン (アニメーション): 「比較対象」を計画日から「当初の計画」「スコープ変更後」へ切り替えると、そのたびに計画バーと遅れが変わる",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/blog/salesforce-gantt-baseline-compare-with.png",
+                "caption": "Salesforce ガントチャートの「比較対象」リストを開いた状態: 計画日、保存済みのベースライン「スコープ変更後」と「当初の計画」、それぞれの保存日",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/blog/salesforce-gantt-multiple-baselines-variance.png",
+                "caption": "ベースライン「当初の計画」と比較した Salesforce ガントチャート: プラノ支店開設の各タスクの下に計画バー、遅れた日数、差異列、プロジェクトの遅れ",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Salesforce ガントチャートのベースライン: 複数の計画を保存して比較</h1>
+                <p class="subtitle">計画が変わるたびに名前付きベースラインを保存し、プロジェクトごとに最大 20 個まで保持。Salesforce のガントチャートで今日の日付とどれでもノーコードで比較できます。</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">公開日 2026 年 11 月 28 日 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">「Salesforce でベースラインを設定するには?」「当初の計画と、変更依頼のあとの再計画を両方残せる?」「キックオフからどれだけ遅れた?」プロジェクトが終わるまでに、計画は何度も変わります。保存した計画が 1 つだけなら、答えられる問いも 1 つだけです。ほかの問いに答えるには、節目ごとの計画が必要です。</p>
+
+                <p>MultiDatePick は<strong>Salesforce のあらゆるオブジェクトにガントチャート</strong>を追加し、プロジェクト計画ごとに<strong>名前付きベースライン</strong>を保持します。<strong>ベースラインを設定</strong>を押して<em>当初の計画</em>などの名前を付ければ、すべてのタスクの日付がその名前で保存されます。あとでツールバーの<strong>比較対象</strong>から、計画日や保存したどのベースラインとでもチャートを比較できます。<strong>Apex も、別のプロジェクト管理アプリも不要です。</strong></p>
+
+                <figure class="sc-shot">
+                    <img src="/images/blog/salesforce-gantt-chart-baselines-compare-poster.png" data-gif="/images/blog/salesforce-gantt-chart-baselines-compare.webp" alt="Salesforce ガントチャートのベースライン (アニメーション): 「比較対象」を計画日から「当初の計画」「スコープ変更後」へ切り替えると、そのたびに計画バーと遅れが変わる" loading="lazy" decoding="async" width="1280" height="800" data-zoomable>
+                    <figcaption>1 つの計画に 3 つの物差し: 「比較対象」を切り替えると、計画バー、遅れた日数、遅れがそれに合わせて変わります。</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">ベースラインとは何か、なぜ 1 つでは足りないのか</h2>
+                <p><strong>ベースライン</strong>とは、ある時点のプロジェクトの日付を保存したコピーで、通常は計画が合意された日に保存します。ガントチャートは保存した計画を各タスクの下に細いバーで表示するので、遅れがひと目でわかります。計画より 2 営業日遅く終わるタスクには<em>+2 日</em>と表示され、計画した終了日を過ぎたプロジェクトにはどれだけ遅れているかが表示されます (<em>2 営業日の遅れ</em>)。</p>
+                <p>実際のプロジェクトは計画し直されるものです。顧客が範囲を広げる、許可が遅れて下りる、フェーズが 2 つに分かれる。ベースラインが 1 つしかなく上書きすれば、当初の約束は消えてしまいます。当初の計画だけを残せば、変更依頼のあとのレポートはどれも遅れて見えます。<strong>複数のベースライン</strong>なら各バージョンを残せて、それぞれが別の問いに答えます。</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">比較対象</th><th>答えられる問い</th></tr></thead>
+                    <tbody>
+                    <tr><td>当初の計画</td><td>キックオフで約束した計画からどれだけ離れているか?</td></tr>
+                    <tr><td>スコープ変更後</td><td>新しい範囲が承認されてから遅れているか?</td></tr>
+                    <tr><td>計画日</td><td>タスク自身の計画日の項目にある、今の計画どおりに進んでいるか?</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">名前付きベースラインでできること</h2>
+                <div class="tl-feats">
+                    <div class="tl-feat"><h3>ベースラインごとに名前</h3><p>「ベースラインを設定」で名前を尋ねられ、<em>ベースライン 2026年11月28日</em>があらかじめ入っています。「キックオフ計画」「第 2 版」「スコープ変更後」などの名前を付けられます。</p></div>
+                    <div class="tl-feat"><h3>計画ごとに最大 20 個</h3><p>プロジェクトのレコードページにあるガントは、そのプロジェクトのベースラインを保持します。リストページのガントは、チャート全体で 1 つのリストを保持します。</p></div>
+                    <div class="tl-feat"><h3>どのベースラインとも比較</h3><p>ツールバーのリストには、計画日と保存したすべてのベースラインが新しい順に、それぞれの保存日付きで表示されます。</p></div>
+                    <div class="tl-feat"><h3>すべての指標が連動</h3><p>計画バー、遅れた日数、健全性、遅れ、「計画より遅延」カード、そして計画開始、計画終了、差異の各列。</p></div>
+                    <div class="tl-feat"><h3>比較してもレコードは変わらない</h3><p>ベースラインを選んでも、変わるのはチャートの比較基準だけです。タスクの日付はそのままです。</p></div>
+                    <div class="tl-feat"><h3>「元に戻す」は 1 回</h3><p>「ベースラインを設定」のあとに「元に戻す」を押すと、保存したベースラインと、入力された計画日が 1 回でまとめて取り消されます。</p></div>
+                </div>
+
+                <h2 style="margin-top:44px;">Salesforce でベースラインを設定する方法</h2>
+                <p>MultiDatePick の<a href="/ja/salesforce-gantt-chart.html">Salesforce 用ガントチャート</a>は、標準オブジェクトでもカスタムオブジェクトでも、お使いのタスクレコードをそのまま読み込みます。ベースラインの保存はボタン 1 つです。</p>
+                <ol class="cp-steps">
+                    <li><strong>計画を開く。</strong> プロジェクトのレコードページ、またはすべてのプロジェクトを一覧するページでガントを開きます。</li>
+                    <li><strong>「ベースラインを設定」を押す。</strong> 確認メッセージに、保存するタスクの件数が表示されます。</li>
+                    <li><strong>名前を付ける。</strong> <em>ベースライン 2026年11月28日</em>のままにするか、80 文字以内で名前を入力します。1 つの計画に同じ名前のベースラインが 2 つできることはありません。</li>
+                    <li><strong>完了。</strong> チャートに表示されているすべてのタスクがマイルストーンも含めてベースラインに入り、すぐに「比較対象」リストに表示されます。「元に戻す」を 1 回押せば取り消せます。</li>
+                </ol>
+                <p>すでに<strong>計画日の項目</strong>を使っていますか? それなら「ベースラインを設定」が両方を一度に行います。これまでどおり Planned Start と Planned End の項目に日付を入れ、その横に名前付きベースラインも保存します。計画日の項目がなくても「ベースラインを設定」は使え、名前付きベースラインだけを保存するので、タスクオブジェクトに項目を追加する必要はまったくありません。</p>
+
+                <h2 style="margin-top:44px;">計画をどのベースラインとも比較</h2>
+                <p>計画にベースラインを保存すると、ガントのツールバーに<strong>比較対象</strong>が表示されます。計画日の項目を設定している場合は最初に<strong>計画日</strong>、続いて保存したすべてのベースラインが新しい順に<em>当初の計画 (11月2日)</em>のように並びます。初期設定は計画日のままなので、誰かがベースラインを選ぶまでチャートの見た目は変わりません。</p>
+                <figure class="sc-shot">
+                    <img src="/images/blog/salesforce-gantt-baseline-compare-with.png" alt="Salesforce ガントチャートの「比較対象」リストを開いた状態: 計画日、保存済みのベースライン「スコープ変更後」と「当初の計画」、それぞれの保存日" loading="lazy" width="1600" height="900" data-zoomable>
+                    <figcaption>「比較対象」には、計画日と保存したすべてのベースラインが新しい順に並びます。</figcaption>
+                </figure>
+                <p>選んだ比較対象は作業中ずっと保たれ、あなただけに適用されます。ベースラインを選んでもレコードは変わらないため、同じ計画を見ている同僚は自分の比較対象のまま見ることができます。</p>
+
+                <h2 style="margin-top:44px;">切り替えると変わるもの</h2>
+                <p>計画を測るものはすべて、選んだ比較対象に合わせて変わります。</p>
+                <ul>
+                    <li><strong>計画バー。</strong> <strong>計画を表示</strong>をオンにすると、各タスクの下の細いバーにそのベースラインでの日付が表示され、遅れたタスクには<em>+2 日</em>と表示されます。</li>
+                    <li><strong>プロジェクトの健全性と遅れ。</strong> ベースラインの終了日を過ぎたプロジェクトにはどれだけ遅れているかが表示され (<em>3 営業日の遅れ</em>)、健全性にもその遅れが反映されます。</li>
+                    <li><strong>「計画より遅延」カード</strong>も、選んだベースラインを基準に数えます。</li>
+                    <li><strong>計画の列。</strong> ガントの列に <code>{PlannedStart}</code>、<code>{PlannedEnd}</code>、<code>{Variance}</code> を追加すると、各タスクの名前の横にベースラインの日付とタスクごとの遅れが表示されます。</li>
+                </ul>
+                <figure class="sc-shot">
+                    <img src="/images/blog/salesforce-gantt-multiple-baselines-variance.png" alt="ベースライン「当初の計画」と比較した Salesforce ガントチャート: プラノ支店開設の各タスクの下に計画バー、遅れた日数、差異列、プロジェクトの遅れ" loading="lazy" width="1600" height="900" data-zoomable>
+                    <figcaption>「当初の計画」と比較: 計画バー、差異列、遅れのすべてがキックオフ時点の計画を基準にしています。</figcaption>
+                </figure>
+                <p>ベースラインを保存したあとに追加したタスクには、そのベースラインの日付がないため、その比較では計画バーが表示されません。それで正しいのです。そのタスクはその計画には含まれていなかったのですから。</p>
+
+                <h2 style="margin-top:44px;">ベースラインの名前変更と削除</h2>
+                <p>保存したベースラインを選ぶと、リストの横に<strong>ベースラインの名前を変更</strong>と<strong>ベースラインを削除</strong>が表示されます。削除の前には確認があり、何が起きるかをはっきり示します: <em>タスクの日付は変わりません。保存されたこのコピーだけが削除されます。</em>どちらもタスクを変更することはありません。</p>
+                <p>ベースラインはお使いの組織内に、MultiDatePick の<strong>MDP ガントベースライン</strong>オブジェクトのレコードとして、ベースラインごと、タスクごとに 1 件ずつ、組織の共有設定のもとで保存されます。計画のタスクを編集できるユーザーがベースラインを保存、名前変更、削除でき、このオブジェクトは MultiDatePick の権限セットに含まれています。計画を参照するだけのユーザーも「比較対象」で任意のベースラインを選べますが、ベースラインを変更するボタンは表示されません。Experience Cloud サイトの訪問者にはベースラインは表示されません。</p>
+
+                <h2 style="margin-top:44px;">複数のベースラインを使う場面</h2>
+                <div class="tl-uses">
+                    <div class="tl-use" style="--c:#0176D3;"><div><strong>顧客オンボーディング</strong><span>契約時に約束した日付と、顧客がアカウントを追加したあとの再計画を並べて残せます。</span></div></div>
+                    <div class="tl-use" style="--c:#F97316;"><div><strong>導入パートナー</strong><span>作業範囲記述書 (SOW) ごと、変更依頼ごとにベースラインを保存し、顧客に両方を見せられます。</span></div></div>
+                    <div class="tl-use" style="--c:#16A34A;"><div><strong>開設と内装工事</strong><span>新しい支店やオフィスで、当初の計画と、許可が遅れて下りたあとの計画を残せます。</span></div></div>
+                    <div class="tl-use" style="--c:#9333EA;"><div><strong>製品の発売</strong><span>キックオフ時の計画とベータ版のフィードバック後の計画を比べ、発売レビューで両方の遅れを示せます。</span></div></div>
+                    <div class="tl-use" style="--c:#DC2626;"><div><strong>コンプライアンスと監査</strong><span>レビューの開始ごとに計画を保存し、どのテストフェーズが長引いたかを確認できます。</span></div></div>
+                    <div class="tl-use" style="--c:#0891B2;"><div><strong>PMO の月次レビュー</strong><span>毎月 1 日にベースラインを保存し、今月をそれ以前のどの月とも比較できます。</span></div></div>
+                </div>
+
+                <h2 style="margin-top:44px;">動作を決める設定</h2>
+                <p>いずれもセットアップウィザードのガント欄の項目です。</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:28%;">設定</th><th>ベースラインでの役割</th><th style="width:24%;">API 参照名</th></tr></thead>
+                    <tbody>
+                    <tr><td>名前付きベースライン</td><td>初期設定でオン。「ベースラインを設定」で名前を尋ね、すべてのタスクの日付をその名前で保存します (計画ごとに最大 20 個)。「比較対象」で計画日か保存済みのベースラインを選べます。オフ: 「ベースラインを設定」は計画日の項目に日付を入れるだけです。</td><td><code>Gantt_Baselines__c</code></td></tr>
+                    <tr><td>Gantt Planned Start and End</td><td>任意。計画を持つ 2 つの日付項目で、「計画日」の選択肢になり、チャートの初期設定の比較基準になります。</td><td><code>ganttBaselineStartField</code>, <code>ganttBaselineEndField</code></td></tr>
+                    <tr><td>Gantt Columns</td><td><code>{PlannedStart}</code>、<code>{PlannedEnd}</code>、<code>{Variance}</code> を追加すると、比較中の計画の日付とタスクごとの遅れが表示されます。</td><td><code>ganttColumns</code></td></tr>
+                    <tr><td>Gantt Skip Weekends</td><td>初期設定でオン: 遅れた日数と遅れを営業日だけで数えます。</td><td><code>ganttSkipWeekends</code></td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <div class="sc-note">
+                    <strong>ベースラインは計画の一部にすぎません。</strong> 同じガントビューで、ラグ付きのタスクのリンク、<a href="/ja/blog/salesforce-critical-path-gantt-chart.html">クリティカルパスと余裕日数</a>、プロジェクトの健全性、チャート上での値の直接編集、そして誰が過負荷かがわかる作業負荷ビューも使えます。<a href="/ja/salesforce-gantt-chart.html">ガントの全機能を見る</a>か、<a href="/ja/blog/best-gantt-chart-for-salesforce.html">Salesforce に最適なガントチャートの比較</a>をご覧ください。</div>
+
+                <h2 style="margin-top:44px;">よくある質問</h2>
+                <div class="tl-faq">
+                    <details><summary>ガントチャートのベースラインとは?</summary><p>ベースラインとは、ある時点のプロジェクトの日付を保存したコピーで、通常は計画が合意されたときに保存します。ガントチャートは保存した計画を今日のバーの下に表示するので、どのタスクが何営業日遅れたか、プロジェクトが計画した終了日からどれだけ遅れているかがわかります。</p></details>
+                    <details><summary>Salesforce のガントチャートでベースラインを複数持てますか?</summary><p>はい。MultiDatePick では「ベースラインを設定」を押すたびに、すべてのタスクの日付が指定した名前で保存され、1 つのプロジェクト計画に最大 20 個の名前付きベースラインを保存できます。ガントのツールバーの「比較対象」リストで、チャートの比較基準を計画日か保存済みのベースラインから選べます (新しい順)。</p></details>
+                    <details><summary>Salesforce でベースラインを設定するには?</summary><p>MultiDatePick のガントビューでプロジェクト計画を開き、「ベースラインを設定」を押します。ベースラインに名前を付けると (「ベースライン」と今日の日付があらかじめ入っています)、すべてのタスクの現在の日付がその名前で保存されます。計画日の項目を設定している場合は、これまでどおりその項目にも日付が入ります。「元に戻す」を 1 回押せば取り消せます。</p></details>
+                    <details><summary>ベースラインと比較するとタスクは変更されますか?</summary><p>いいえ。「比較対象」が変えるのは、計画バー、健全性、遅れ、計画の列の比較基準だけで、それもあなたのセッション内だけです。レコードは変更されません。「ベースラインの名前を変更」と「ベースラインを削除」が変えるのも保存されたコピーだけで、タスクの日付は常にそのままです。</p></details>
+                    <details><summary>ベースラインを使うのに計画日の項目は必要ですか?</summary><p>いいえ。名前付きベースラインは MultiDatePick 独自のオブジェクトに保存されるため、計画日の項目がまったくないタスクオブジェクトでも「ベースラインを設定」を使えます。Gantt Planned Start と End の項目をマッピングしている場合は、「計画日」がチャートの初期設定の比較基準のままで、名前付きベースラインは「比較対象」の選択肢として加わります。</p></details>
+                    <details><summary>ベースラインを保存、名前変更、削除できるのは誰ですか?</summary><p>計画のタスクを編集でき、MultiDatePick のベースラインオブジェクトにアクセスできるユーザーです。このオブジェクトは MultiDatePick の権限セットに含まれています。計画を参照するだけのユーザーも「比較対象」で任意のベースラインを選べますが、「ベースラインを設定」「ベースラインの名前を変更」「ベースラインを削除」は表示されません。Experience Cloud サイトの訪問者にはベースラインは表示されません。</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>計画のすべてのバージョンを残しましょう。</h2>
+                    <p>ライブデモでガントチャートを見るか、MultiDatePick が AppExchange で公開された日に通知を受け取りましょう。</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/ja/projects?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-gantt-chart-baselines" class="btn btn-demo" target="_blank" rel="noopener">ライブデモを試す</a> <a href="/ja/notify-me-at-launch.html" class="btn btn-primary">公開時に通知を受け取る</a> <a href="/ja/salesforce-gantt-chart.html" class="btn btn-secondary">Salesforce ガントチャート</a>
+                    </div>
+                    <ul class="check-list"><li>$25/ユーザー/月ですべての機能</li><li>30 日間無料、カード不要</li><li>Apex 不要</li><li>クリックだけで設定</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">新機能のリリースを知りたい方は、<a href="#updates">新機能のお知らせをメールで受け取る</a>からご登録ください。年に5通まで、それ以外はお送りしません。</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>関連記事</h3>
+                    <ul>
+                        <li><a href="/ja/salesforce-gantt-chart.html">Salesforce ガントチャート: すべての機能</a></li>
+                        <li><a href="/ja/blog/salesforce-critical-path-gantt-chart.html">Salesforce のクリティカルパスと余裕日数</a></li>
+                        <li><a href="/ja/blog/best-gantt-chart-for-salesforce.html">Salesforce に最適なガントチャートを比較</a></li>
+                        <li><a href="/ja/blog/salesforce-calendar-views.html">ガントを含む 7 つのカレンダービュー</a></li>
+                        <li><a href="/ja/blog/no-code-salesforce-calendar.html">ノーコードの Salesforce カレンダー</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">MultiDatePick の新機能をメールでお知らせ</h2>
+                <p>送信は年に5通まで。新機能のお知らせだけで、それ以外はお送りしません。</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/ja/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="ja" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>この欄には入力しないでください<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">勤務先のメールアドレス</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="name@company.co.jp"> <button type="submit" class="ub-btn">登録する</button>
+                </div>
+                <p class="ub-fine"><a href="/ja/privacy.html#email-updates">配信はいつでも停止できます</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/ja/" class="logo">
+                        <img src="/images/logo.png" alt="MultiDatePick ロゴ: Salesforce の複数日付カレンダー・リソース予約コンポーネント" width="180" height="45">
+                    </a>
+                    <p>あらゆる Salesforce オブジェクトに予約、カレンダー、ガントチャートを。コードは不要です。</p>
+                </div>
+                <div class="footer-links">
+                    <h2>製品</h2>
+                    <ul>
+                        <li><a href="/ja/salesforce-booking-calendar.html">会議室や人を予約</a></li>
+                        <li><a href="/ja/multidatepickdates.html">複数の日付を選ぶ</a></li>
+                        <li><a href="/ja/multidatepickdatetime.html">日付と時刻を選ぶ</a></li>
+                        <li><a href="/ja/salesforce-gantt-chart.html">ガントチャートで計画</a></li>
+                        <li><a href="/ja/blog/salesforce-calendar-views.html">7 つのカレンダー表示</a></li>
+                        <li><a href="/ja/configlibrary.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>ソリューション</h2>
+                    <ul>
+                        <li><a href="/ja/salesforce-calendar.html">Salesforce カレンダー</a></li>
+                        <li><a href="/ja/salesforce-conference-room-booking-calendar.html">会議室予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-staffing-recruiting.html">人材派遣・採用</a></li>
+                        <li><a href="/ja/salesforce-timesheet-calendar.html">タイムシート</a></li>
+                        <li><a href="/ja/blog/salesforce-campaign-multiple-dates.html">キャンペーンカレンダー</a></li>
+                        <li><a href="/ja/blog/salesforce-section-508-government-calendar.html">官公庁 / Section 508</a></li>
+                        <li><a href="/ja/salesforce-class-scheduling.html">クラス・講座スケジュール</a></li>
+                        <li><a href="/ja/salesforce-calendar-experience-cloud-booking.html">Experience Cloud での予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-vs-lightning-scheduler.html">Lightning Scheduler との比較</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>ドキュメント</h2>
+                    <ul>
+                        <li><a href="/ja/gettingstarted.html">はじめに</a></li>
+                        <li><a href="/ja/user-guide.html">ユーザーガイド</a></li>
+                        <li><a href="/ja/flowcheatsheet.html">画面フロー (Screen Flow) ガイド</a></li>
+                        <li><a href="/ja/home-app-experience.html">アプリケーション・ホーム・Experience ページ</a></li>
+                        <li><a href="/ja/troubleshooting.html">トラブルシューティング</a></li>
+                        <li><a href="/ja/faq.html">よくある質問</a></li>
+                    </ul>
+                    <h2>開発者向け</h2>
+                    <ul>
+                        <li><a href="/ja/salesforce-calendar-developer-guide.html">開発者ガイド</a></li>
+                        <li><a href="/ja/deploy-flow-vscode.html">フローのデプロイ (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>会社情報</h2>
+                    <ul>
+                        <li><a href="/ja/pricing.html">料金</a></li>
+                        <li><a href="/ja/blog/">ブログ</a></li>
+                        <li><a href="/ja/trust.html">信頼性とセキュリティ</a></li>
+                        <li><a href="/ja/accessibility.html">アクセシビリティ</a></li>
+                        <li><a href="/ja/notify-me-at-launch.html">公開時に通知を受け取る</a></li>
+                        <li><a href="/ja/custom-config.html">無料カスタム設定</a></li>
+                        <li><a href="/ja/salesforce-partner-program.html">Salesforce パートナー</a></li>
+                        <li><a href="mailto:support@multidatepick.com">サポート</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. 無断転載を禁じます。</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/ja/privacy.html">プライバシーポリシー</a><a href="/ja/privacy.html#cookie-settings" data-mdp-consent="open">Cookie設定</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+<!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="言語" translate="no"><ul><li><a href="/blog/salesforce-gantt-chart-baselines.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/basisplan-salesforce-gantt-diagramm.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/lineas-base-diagrama-de-gantt-salesforce.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/baseline-diagramme-gantt-salesforce.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/baseline-diagramma-gantt-salesforce.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/linha-de-base-salesforce-grafico-de-gantt.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-gantt-chart-baselines.html" hreflang="ja" lang="ja" aria-current="page">日本語</a></li><li><a href="/zh/blog/salesforce-gantt-chart-baselines.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/salesforce-gantt-chart-baselines.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">画像を拡大</p><p data-k="expand-diagram">図を拡大</p><p data-k="close">閉じる</p><p data-k="prev-image">前の画像</p><p data-k="next-image">次の画像</p><p data-k="image-viewer">画像ビューアー</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>
