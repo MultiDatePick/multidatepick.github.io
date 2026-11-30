@@ -804,6 +804,7 @@
             <section id="wizard" class="ug-section">
                 <h2>3. Setup Wizard walkthrough</h2>
                 <p>The Setup Wizard saves a configuration once. Type its name into <strong>Config Name</strong> on any page or Flow screen and that placement uses it. Change the config and every placement follows.</p>
+                <p>Every setting can be made in the wizard, so a page needs nothing but the Config Name. The same settings still show as properties in Lightning App Builder, Experience Builder and Flow Builder for anyone who prefers them there. Only the values a flow passes in at run time, such as Parent Record Id or Pre-Selected Dates, stay in Flow Builder.</p>
                 <ol class="ug-chain" aria-label="The four wizard steps">
                     <li>1 Where it lives</li><li>2 Shape</li><li>3 Jump start</li><li>4 Review</li>
                 </ol>
@@ -971,6 +972,7 @@
                         <tr><td><strong>Ignored Statuses</strong></td><td>Hides records with these values (for example <code>No-Show,Cancelled</code>) from the calendar and from capacity counts.</td><td><code>hideBookingsWithStatus</code></td></tr>
                         <tr><td><strong>Selectable Statuses</strong></td><td>Limits which values an end user can choose, for example only Requested, while staff see them all.</td><td><code>selectableStatuses</code></td></tr>
                         <tr><td><strong>Record Type</strong></td><td>For a booking object with record types, set in the Setup Wizard: one fixed type for every new booking, or <strong>Let people choose</strong>, which adds a Record Type picker listing only the types each person can create. The status list shows only the values of the record&rsquo;s type. Blank: each person&rsquo;s default type.</td><td>Setup Wizard</td></tr>
+                        <tr><td><strong>Status for new bookings</strong></td><td>The status a new booking starts with, such as Requested. A status someone picks is always kept, and a site guest&rsquo;s booking always gets this one. Blank: the first status people can pick.</td><td>Setup Wizard</td></tr>
                     </tbody>
                 </table>
                 <div class="ug-callout">
@@ -1037,9 +1039,11 @@
                         <tr><td><strong>Available Views</strong><span class="ug-api">availableViews</span></td><td>blank</td><td>Views the switcher offers, for example <code>calendar,timeline,agenda</code>. Blank offers Calendar, Timeline, Week, Utilization and Agenda; add <code>map</code> or <code>gantt</code> for the Map and Gantt views. Your default view is always included, so list only the extras.</td></tr>
                         <tr><td><strong>Timeline Window (Days)</strong><span class="ug-api">timelineWindowDays</span></td><td>14</td><td>Days Timeline shows at once. A full month leaves each booking about twenty pixels wide and clips its label. Set 0 for the full month. The inner arrows step one window, the outer arrows one month.</td></tr>
                         <tr><td><strong>Resource Rows</strong><span class="ug-api">resourceViewFilter</span></td><td>all</td><td><code>booked</code> draws only resources with a booking in view. The best way to shorten a long list, because an empty row carries no information. Shows every resource again when nothing is booked anywhere.</td></tr>
-                        <tr><td><strong>Max View Resources</strong><span class="ug-api">maxViewResources</span></td><td>5</td><td>Caps how many resource rows Timeline and Utilization <strong>draw</strong>, busiest first. Blank or 0 draws 5; 999 draws every resource. Everything is still counted. Prefer Resource Rows, which only hides empty rows.</td></tr>
+                        <tr><td><strong>Max View Resources</strong><span class="ug-api">maxViewResources</span></td><td>5</td><td>Caps how many resource rows Timeline and Utilization <strong>draw</strong>, busiest first. Blank or 0 draws 5; Show all (999) and any number above 300 draw the 300 busiest. Everything is still counted. Prefer Resource Rows, which only hides empty rows.</td></tr>
                         <tr><td><strong>Agenda Fields</strong><span class="ug-api">agendaFields</span></td><td>blank</td><td>Extra fields on each Agenda row, up to four. Blank reuses <strong>Hover Popover Fields</strong>. Date, time and name are already on the row.</td></tr>
                         <tr><td><strong>Capacity Field</strong><span class="ug-api">capacityField</span></td><td>blank</td><td>Not a view setting, but Utilization needs it to show percentages instead of raw counts.</td></tr>
+                        <tr><td><strong>Quick filter chips</strong></td><td>blank</td><td>Set in the Setup Wizard, on the Views step. A <strong>Mine</strong> chip and chips for up to 5 picklist or lookup fields over every view. See <a href="#quick-filter">Quick filter chips</a>.</td></tr>
+                        <tr><td><strong>Print</strong></td><td>On</td><td>Shows <strong>Print</strong> on every view. Turn it off in the Setup Wizard to hide the button. See <a href="#print">Print and Save as PDF</a>.</td></tr>
                     </tbody>
                 </table>
                 <h3>A different view per page</h3>
@@ -1056,6 +1060,23 @@
                 </table>
                 <h3>Changes made elsewhere</h3>
                 <p>The calendar loads its records again when they change outside it: a save or quick action on the record page, coming back from a record opened from the calendar, or returning to the browser tab. It keeps the view you picked, and waits while a drag or picks that are not saved yet are in progress.</p>
+                <h3 id="quick-filter">Quick filter chips</h3>
+                <p>Chips under the toolbar let each person narrow what the calendar shows with one tap, such as <strong>Mine</strong>, <strong>West</strong> or a person&rsquo;s name. The admin picks them in the Setup Wizard&rsquo;s <strong>Quick filter</strong> box on the Views step: a <strong>Mine chip</strong> and up to 5 picklist or lookup fields, Owner and the resource included. The calendar shows a chip for each value its records hold.</p>
+                <ul>
+                    <li>Chips of one field add up (West or East); chips of different fields narrow together (West and Install). <strong>Mine</strong> means the person booked when the resource is a user, else the Workload person, else the owner.</li>
+                    <li>A line says how many records are hidden, and <strong>Show all</strong> brings them back. The chips stay pressed across months, weeks and views.</li>
+                    <li>A chip changes only what is drawn. Every record still counts toward capacity, Daily Limit, conflicts, busy times, Utilization and Gantt pushes, and nothing is saved.</li>
+                    <li>It is not the Record Filter: that rule decides which records load at all, while a chip is each person&rsquo;s own choice and loads nothing. In Edit Mode, the list holds what the chips show.</li>
+                    <li>A time someone may only see as busy gives no chip and stays drawn whatever is pressed, so a taken time never looks free. Site guests get no Mine chip.</li>
+                </ul>
+                <h3 id="print">Print and Save as PDF</h3>
+                <p><strong>Print</strong> on the calendar&rsquo;s toolbar prints the view you are looking at, with the same records, filters, time span and language. Pick <strong>Save as PDF</strong> in the browser&rsquo;s print dialog to share it as a file.</p>
+                <ul>
+                    <li>Every view prints. The Gantt prints every task row, not only those on screen, with its link lines, a key and the date headings on each page; the Timeline fits its days to the page.</li>
+                    <li>Status colors print as they look on screen. Other MultiDatePick calendars on the same page stay out of the print.</li>
+                    <li>Nothing prints that the screen does not show: a time you may only see as busy prints as busy, never with its name.</li>
+                    <li>Print is on by default; an admin hides it with one setting in the Setup Wizard.</li>
+                </ul>
                 <h3>Edit mode works in every view</h3>
                 <p>With <strong>Enable Edit Mode</strong> on, the Edit button shows in every view. Click a record in Timeline, Week or Agenda to add it to the edit set, just like a date on the month calendar. A bulk status change from Timeline works exactly like one from the calendar.</p>
                 <h3>Timeline: collapsed rows</h3>
@@ -1126,6 +1147,21 @@
                     <li>Baselines are stored in MultiDatePick&rsquo;s own MDP Gantt Baseline object, so there is nothing to set up.</li>
                 </ul>
                 <p>More in <a href="/blog/salesforce-gantt-chart-baselines.html">Gantt chart baselines</a>.</p>
+                <h3 id="gantt-copy-plan">Gantt: Copy plan (project templates)</h3>
+                <p><strong>Copy plan</strong> on the Gantt toolbar copies a whole plan&rsquo;s tasks and the links between them into another plan, every date moved to a new start. Use a finished project as the template for the next one.</p>
+                <ol>
+                    <li>Pick <strong>Copy from</strong>, the plan to copy. On a project&rsquo;s page with tasks, it starts on that project.</li>
+                    <li>Pick <strong>Copy into</strong>: <strong>Create a new record</strong> (type its name, or leave an auto-number to Salesforce) or <strong>Choose a record</strong>. On an empty project&rsquo;s page, it starts on that project.</li>
+                    <li>Set the <strong>New start date</strong>, and untick <strong>Keep who each task is assigned to</strong> if the work will be given out later.</li>
+                    <li>Press <strong>Preview</strong>. It lists the tasks and links to copy, the new date range, the status each copy starts with, and anything left out. Then copy.</li>
+                </ol>
+                <ul>
+                    <li>Every field the person can read and create on a task comes along, such as Description, Notes or Budget. Done starts at 0%, each copy gets the starting status, and planned dates start blank.</li>
+                    <li>The first task starts on the new start date; every task keeps the same number of working days after it as before, skipping weekends, Working days and closures. A blank End Date stays blank.</li>
+                    <li>Up to 500 tasks per copy, saved all or nothing. Tasks the person cannot see are left out, and links to tasks in other plans are not copied.</li>
+                    <li><strong>Undo</strong> takes back the whole copy, tasks, links and a project it created. It deletes nothing if any of them changed after the copy.</li>
+                    <li>Copy plan shows when tasks belong to their plan through a lookup, such as a Project lookup, and the person can create those tasks.</li>
+                </ul>
                 <h3 id="header-branding">Header branding</h3>
                 <p>Add your logo, your company name, a line under the title, a note and a banner photo to the calendar&rsquo;s top band, with your own band and button colors. The header stays on every view, in Screen Flows and on public booking pages. <a href="/blog/brand-your-salesforce-calendar.html">More on header branding</a>.</p>
             </section>
@@ -1183,7 +1219,7 @@
                         <tr><td><strong>Max Dates Allowed</strong></td><td>Most <strong>dates</strong> a user can pick. 0 means no limit.</td><td><code>maxSelections</code></td></tr>
                         <tr><td><strong>Max Time Slots</strong></td><td>Most <strong>time slots</strong> in total, across all dates. 0 means no limit. Use 1 for one appointment per person.</td><td><code>maxTimeSlotSelection</code></td></tr>
                         <tr><td><strong>Booking Length (Minutes)</strong></td><td>One click on a start time books a block this long, when the whole block is free.</td><td><code>bookingLength</code></td></tr>
-                        <tr><td><strong>Max Bookings per Day</strong></td><td>Most separate bookings one person can pick on a day. Times next to each other count as one.</td><td><code>maxBookingsPerDay</code></td></tr>
+                        <tr><td><strong>Max Bookings per Day</strong></td><td>Most separate bookings one person can have on a day, counting earlier ones that day when a Client Field or a member&rsquo;s login says who they are. Times next to each other count as one.</td><td><code>maxBookingsPerDay</code></td></tr>
                         <tr><td><strong>Limit per Person</strong></td><td>Most upcoming bookings one client can have, counted by the <strong>Limit per Person Client Field</strong> (an email or text field, or a Contact, Lead, Account or User lookup). Checked on the server at every save. Staff can book past it after a confirmation; site visitors cannot.</td><td><code>limitPerPerson</code></td></tr>
                         <tr><td><strong>Only These Times</strong></td><td>The only start times people can pick, for example <code>09:00,10:30,13:00</code>. On Resource Booking, <strong>Only These Times Field</strong> gives each resource its own list.</td><td><code>availableTimes</code></td></tr>
                         <tr><td><strong>Earliest / Latest Selectable Date</strong></td><td>Grays out dates outside fixed dates.</td><td><code>minDate</code> / <code>maxDate</code></td></tr>
@@ -1268,7 +1304,7 @@
                 <p>Put a component on an Experience Cloud site and anyone can book without logging in. Do all six steps before testing as a guest.</p>
                 <ol class="ug-steps">
                     <li><strong>Object permissions.</strong> Give the site's guest user Read, plus Create if guests submit, on each object. Salesforce never lets guests edit or delete records, so keep edit, cancel and delete pages for logged-in users.</li>
-                    <li><strong>Field-level security</strong> on every field the component touches, including resource business-hours fields and closure time fields. One missing field stops the resource or closure query.</li>
+                    <li><strong>Field-level security</strong> on every field the component touches, including resource business-hours fields. One missing field stops the resource query. Closures need no guest access: with a Config Name, the calendar reads the saved config&rsquo;s closed days for guests.</li>
                     <li><strong>A guest sharing rule</strong> (Read) so the guest can see the records. The object's external org-wide default must be <strong>Private</strong> for the rule to apply. If guests still see nothing a few minutes after you save the rule, click <strong>Recalculate</strong> in Setup, Sharing Settings.</li>
                     <li><strong>The MultiDatePick - Guest permission set</strong> on the site's guest user. It carries the Apex class access the component loads its data through.</li>
                     <li><strong>Hide other people's bookings.</strong> In the Setup Wizard config, set <strong>Show Other People's Bookings As</strong> to Busy for site guests, so visitors see taken times with no name, no hover card and no link. A new calendar for a public site starts on Busy for site guests in the Setup Wizard. Pick Details only if every visitor may see who booked.</li>
@@ -1345,7 +1381,7 @@
             <!-- ───── SECTION 15: PROPERTIES ───── -->
             <section id="properties" class="ug-section">
                 <h2>15. All properties reference</h2>
-                <p>Every setting on the three components, by the label you see in Lightning App Builder, Experience Builder and Flow Builder. The API name sits under each label.</p>
+                <p>Every setting on the three components, by the label you see in Lightning App Builder, Experience Builder and Flow Builder. The API name sits under each label. Each one can also be set in the Setup Wizard and saved in the config, except the values a flow passes in at run time.</p>
                 <details class="ug-prop-reference">
                     <summary>
                         <span class="ug-prop-summary-title">All properties</span>
@@ -1383,7 +1419,7 @@
         <tr data-components="dates datetime booking"><td><b>Timeline Window (Days)</b><code>timelineWindowDays</code></td><td>&check;</td><td>&check;</td><td>&check;</td><td>Integer</td><td>14</td><td>How many days the Timeline view shows at once. A whole month leaves each booking about twenty pixels wide and clips every label, so 14 is the default. Set 0 to show the full month instead.</td></tr>
         <tr data-components="dates datetime booking"><td><b>Timeline Zoom</b><code>timelineZoom</code></td><td>&check;</td><td>&check;</td><td>&check;</td><td>String</td><td>week</td><td>Starting zoom for the Timeline view: day (hours of one day), week (the Timeline Window) or month. Users can switch zoom while viewing.</td></tr>
         <tr data-components="dates datetime booking"><td><b>Timeline Group By Field</b><code>timelineGroupByField</code></td><td>&check;</td><td>&check;</td><td>&check;</td><td>String</td><td>blank</td><td>API name of a field on the resource object (for example Building__c) to group Timeline rows under headers with a capacity strip. Leave blank for one flat list.</td></tr>
-        <tr data-components="dates datetime booking"><td><b>Max View Resources</b><code>maxViewResources</code></td><td>&check;</td><td>&check;</td><td>&check;</td><td>Integer</td><td>5</td><td>Most resource rows the Timeline and Utilization views draw, busiest first. Blank or 0 draws 5; 999 draws every resource the calendar loads (up to the first 1,000). Keeps a large resource list from turning either view into an unreadable wall.</td></tr>
+        <tr data-components="dates datetime booking"><td><b>Max View Resources</b><code>maxViewResources</code></td><td>&check;</td><td>&check;</td><td>&check;</td><td>Integer</td><td>5</td><td>Most resource rows the Timeline and Utilization views draw, busiest first. Blank or 0 draws 5; Show all (999) and any number above 300 draw the 300 busiest, with a note naming how many there are. Keeps a large resource list from turning either view into an unreadable wall.</td></tr>
         <tr data-components="dates datetime booking"><td><b>Agenda Fields</b><code>agendaFields</code></td><td>&check;</td><td>&check;</td><td>&check;</td><td>String</td><td>blank</td><td>Comma-separated fields to show on each row of the Agenda view, after the record name. Leave blank to reuse Hover Popover Fields. The date, time and record-name fields are skipped automatically because the row already prints them.</td></tr>
         <tr data-components="dates datetime booking"><td><b>Gantt Phase Field</b><code>ganttPhaseField</code></td><td>&check;</td><td>&check;</td><td>&check;</td><td>String</td><td>blank</td><td>Gantt view: a picklist, text or lookup field that groups tasks into phases. Left blank, a Resource Booking calendar groups tasks by resource; other calendars show one list.</td></tr>
         <tr data-components="dates datetime booking"><td><b>Gantt Waits On Field</b><code>ganttDependsOnField</code></td><td>&check;</td><td>&check;</td><td>&check;</td><td>String</td><td>blank</td><td>Gantt view: a lookup on this object to the task that must end first, for example Depends_On__c. A task with several links, a link type or a lag uses a link object instead, set in the Setup Wizard.</td></tr>
@@ -1433,7 +1469,7 @@
         <tr data-components="dates datetime booking"><td><b>Auto-Jump to First Available Date</b><code>autoJumpToFirstAvailable</code></td><td>&check;</td><td>&check;</td><td>&check;</td><td>Boolean</td><td>false</td><td>When ON and 'Only These Dates Are Selectable' is set, the calendar automatically opens to the month of the first available date.</td></tr>
         <tr data-components="datetime booking"><td><b>Allow Whole-Day (No Times)</b><code>allowWholeDayNoTimes</code></td><td></td><td>&check;</td><td>&check;</td><td>Boolean</td><td>false</td><td>When on, selecting a date with no time slots saves a whole-day record (blocks or books the entire day). Dates with time slots save as timed records.</td></tr>
         <tr data-components="datetime booking"><td><b>Booking Length (Minutes)</b><code>bookingLength</code></td><td></td><td>&check;</td><td>&check;</td><td>Integer</td><td>blank</td><td>One click on a start time books a block this long. A start time can be clicked only when the whole block is free and fits in the day.</td></tr>
-        <tr data-components="datetime booking"><td><b>Max Bookings per Day</b><code>maxBookingsPerDay</code></td><td></td><td>&check;</td><td>&check;</td><td>Integer</td><td>0</td><td>How many separate bookings a person can pick on one day. Times picked next to each other count as one booking. 0 = no limit.</td></tr>
+        <tr data-components="datetime booking"><td><b>Max Bookings per Day</b><code>maxBookingsPerDay</code></td><td></td><td>&check;</td><td>&check;</td><td>Integer</td><td>0</td><td>How many separate bookings a person can have on one day, counting earlier ones that day when the calendar knows who they are. Times next to each other count as one. 0 = no limit.</td></tr>
         <tr data-components="datetime booking"><td><b>Limit per Person</b><code>limitPerPerson</code></td><td></td><td>&check;</td><td>&check;</td><td>Integer</td><td>0</td><td>How many upcoming bookings (today onward) one client can have, counted by the Limit per Person Client Field whoever books. Checked on the server at every save. Staff can book past it after a confirmation; site visitors cannot. 0 = no limit.</td></tr>
         <tr data-components="datetime booking"><td><b>Limit per Person Client Field</b><code>limitPerPersonClientField</code></td><td></td><td>&check;</td><td>&check;</td><td>String</td><td>blank</td><td>Which field says who the booking is for: an email or text field, or a lookup to Contact, Lead, Account or User. Filled in for signed-in site users; site guests type it in the record details pop-up.</td></tr>
         <tr class="prop-cat-header" data-components="dates datetime booking"><td colspan="7"><strong>Records and saving</strong></td></tr>
