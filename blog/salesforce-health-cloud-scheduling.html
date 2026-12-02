@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce Health Cloud Scheduling: Rooms and Care Plans</title>
+    <meta name="description" content="Add room and equipment booking, care plan Gantt charts and care team Kanban boards to Salesforce Health Cloud, on any object, with no code.">
+    <link rel="canonical" href="https://multidatepick.com/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/solutions.css">
+    <style>
+        /* Health Cloud post (2026-12-01): the implementation partner post's layout, cards without side bars. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .tl-wide { width: min(1080px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+        .tl-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 8px; }
+        .tl-feat { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        .tl-feat h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .tl-feat p { margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.55; }
+        .tl-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .tl-use { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(15, 45, 82, 0.04); }
+        .tl-use strong { display: block; color: #0F2D52; margin-bottom: 2px; }
+        .tl-use span { color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .tl-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .tl-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .tl-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .qa-list { counter-reset: qa; list-style: none; padding: 0; margin: 18px 0; }
+        .qa-list li { counter-increment: qa; position: relative; padding: 2px 0 16px 46px; color: #374151; line-height: 1.6; }
+        .qa-list li::before { content: counter(qa); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #0F2D52; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .qa-list li strong { display: block; color: #0F2D52; font-size: 1.04rem; }
+        .qa-list li em { color: #4B5563; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        .pt-box { margin: 28px 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        .pt-box h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .pt-box p { margin: 0; color: #374151; line-height: 1.6; }
+        .section ul li { margin: 6px 0; line-height: 1.6; color: #374151; }
+        @media (max-width: 860px) { .tl-feats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 640px) {
+            .tl-feats, .tl-uses { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:image:alt" content="Salesforce Health Cloud scheduling: clinic rooms, a care plan Gantt chart and a care team Kanban board">
+    <meta property="og:title" content="Salesforce Health Cloud Scheduling: Rooms and Care Plans">
+    <meta property="og:description" content="Add room and equipment booking, care plan Gantt charts and care team Kanban boards to Salesforce Health Cloud, on any object, with no code.">
+    <meta property="og:image" content="https://multidatepick.com/images/blog/salesforce-health-cloud-scheduling.png">
+    <meta property="og:url" content="https://multidatepick.com/blog/salesforce-health-cloud-scheduling.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Salesforce Health Cloud Scheduling: Rooms and Care Plans">
+    <meta name="twitter:description" content="Add room and equipment booking, care plan Gantt charts and care team Kanban boards to Salesforce Health Cloud, on any object, with no code.">
+    <meta name="twitter:image" content="https://multidatepick.com/images/blog/salesforce-health-cloud-scheduling.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/salesforce-health-cloud-terminplanung.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/agenda-salesforce-health-cloud-salas-planes-de-atencion.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/planning-salesforce-health-cloud.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/pianificazione-salesforce-health-cloud-sale-piani-di-cura.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/agendamento-salesforce-health-cloud.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-health-cloud-scheduling.html">
+    <!-- /i18n:alternates -->
+</head>
+
+
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Cookie choices" hidden>
+        <p>We use cookies for analytics, only with your OK. <span class="mdp-cc-wide">Nothing is sold or used for ads.</span> <a href="/privacy.html">Privacy policy</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">Settings</button>
+            <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">Reject all</button>
+            <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">Accept all</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Cookie settings</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="Close">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">Choose what this site may store in your browser. You can change it any time from Cookie settings at the bottom of every page.</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">Needed for the site to work</span>
+                <span class="mdp-cc-desc">Only remembers your cookie choice.</span>
+                <span class="mdp-cc-always">Always on</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">Analytics</label>
+                <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics counts visits and pages so we can improve the site.</span>
+                <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">Where you came from</label>
+                <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">Remembers the link or campaign that first brought you here, and sends it with our forms.</span>
+                <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">Reject all</button>
+                <button type="button" class="mdp-cc-btn" data-mdp-consent="save">Save choices</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">
+        Coming soon to the Salesforce AppExchange
+        <button class="banner-close" id="bannerClose" aria-label="Dismiss banner" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/" class="logo"><img src="../images/logo.png" alt="MultiDatePick logo: Salesforce multi-date calendar and resource booking component" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Product <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/salesforce-booking-calendar.html">Book Rooms and People</a></li>
+                        <li><a href="/multidatepickdates.html">Pick Many Dates</a></li>
+                        <li><a href="/multidatepickdatetime.html">Pick Dates and Times</a></li>
+                        <li><a href="/salesforce-gantt-chart.html">Plan with a Gantt Chart</a></li>
+                        <li><a href="/salesforce-kanban-board.html">Track Work on a Kanban Board</a></li>
+                        <li><a href="/blog/salesforce-calendar-views.html">Eight Calendar Views</a></li>
+                        <li><a href="/configlibrary.html">Config Library</a></li>
+                        <li><a href="/trust.html">Trust &amp; Security</a></li>
+                        <li><a href="/accessibility.html">Accessibility (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Solutions <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/salesforce-calendar.html">Salesforce Calendar</a></li>
+                        <li><a href="/salesforce-conference-room-booking-calendar.html">Conference Room Booking</a></li>
+                        <li><a href="/salesforce-calendar-staffing-recruiting.html">Staffing &amp; Recruiting</a></li>
+                        <li><a href="/salesforce-timesheet-calendar.html">Timesheets</a></li>
+                        <li><a href="/blog/salesforce-campaign-multiple-dates.html">Campaign Calendar</a></li>
+                        <li><a href="/blog/salesforce-section-508-government-calendar.html">Government / Section 508</a></li>
+                        <li><a href="/salesforce-class-scheduling.html">Class &amp; Course Scheduling</a></li>
+                        <li><a href="/salesforce-calendar-experience-cloud-booking.html">Experience Cloud Booking</a></li>
+                        <li><a href="/salesforce-calendar-vs-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/pricing.html">Pricing</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Docs <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/blog/no-code-salesforce-calendar.html">No-Code Setup</a></li>
+                        <li><a href="/gettingstarted.html">Getting Started</a></li>
+                        <li><a href="/user-guide.html">User Guide</a></li>
+                        <li><a href="/flowcheatsheet.html">Screen Flow Guide</a></li>
+                        <li><a href="/home-app-experience.html">App, Home &amp; Experience Pages</a></li>
+                        <li><a href="/troubleshooting.html">Troubleshooting</a></li>
+                        <li><a href="/faq.html">FAQ</a></li>
+                    </ul>
+                </li>
+                <li><a href="/blog/">Blog</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/en-US/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">Try the Live Demo</a></li>
+                <li><a href="/notify-me-at-launch.html" class="nav-cta">Notify Me at Launch</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "BlogPosting", "headline": "Scheduling in Salesforce Health Cloud: Rooms, Care Plans and Care Teams", "description": "Add room and equipment booking, care plan Gantt charts and care team Kanban boards to Salesforce Health Cloud, on any object, with no code.", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "author": {"@type": "Organization", "name": "MultiDatePick"}, "publisher": {"@type": "Organization", "name": "MultiDatePick"}, "mainEntityOfPage": "https://multidatepick.com/blog/salesforce-health-cloud-scheduling.html", "image": "https://multidatepick.com/images/blog/salesforce-health-cloud-scheduling.png", "about": [{"@type": "SoftwareApplication", "name": "Salesforce Health Cloud"}, {"@type": "SoftwareApplication", "name": "MultiDatePick", "applicationCategory": "BusinessApplication", "operatingSystem": "Salesforce"}], "keywords": "Salesforce Health Cloud scheduling, Health Cloud calendar, Health Cloud room booking, Health Cloud care plan Gantt chart, care coordination Kanban Salesforce, clinic room scheduling Salesforce, Experience Cloud patient booking"},
+                {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Salesforce Health Cloud have a calendar for rooms and equipment?", "acceptedAnswer": {"@type": "Answer", "text": "Health Cloud's Intelligent Appointment Management books patient appointments with providers through Salesforce Scheduler or your EHR. For rooms, chairs and equipment with a set capacity, a care plan on a Gantt chart or a care team board, MultiDatePick adds calendars, bookings, Gantt charts and Kanban boards to any object in the same org, with no code."}}, {"@type": "Question", "name": "Does MultiDatePick replace Salesforce Scheduler or Intelligent Appointment Management?", "acceptedAnswer": {"@type": "Answer", "text": "No. MultiDatePick does not connect to an EHR and does not use Scheduler's booking rules. It works alongside them: keep provider appointments where they are today, and use MultiDatePick for rooms, equipment, care plan timelines, care team follow-ups and multi-date bookings."}}, {"@type": "Question", "name": "Can MultiDatePick use Health Cloud objects?", "acceptedAnswer": {"@type": "Answer", "text": "The Setup Wizard lists every standard and custom object the admin can create and edit, so Health Cloud objects in your org appear there like any other object. A calendar needs a date field; a Gantt chart needs a start and an end date. Clinical Encounter and Care Plan both have start and end dates, and care plan interventions are standard Task records."}}, {"@type": "Question", "name": "What about HIPAA and patient data?", "acceptedAnswer": {"@type": "Answer", "text": "MultiDatePick runs inside your Salesforce org, with no external servers and no outbound callouts, and it reads and writes with each user's own object, field and sharing access. Compliance depends on your contract with Salesforce and on how your org is configured, so it stays with your compliance team; MultiDatePick does not change it."}}, {"@type": "Question", "name": "Does it work with Shield Platform Encryption?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, with one limit. Encrypted text such as a name still shows. The date and time fields a calendar searches by must stay unencrypted: if one is encrypted, the calendar names the field, turns saving off and the server refuses the save, so nobody books over days that only look free."}}, {"@type": "Question", "name": "Can patients book on an Experience Cloud site?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Place the calendar on an Experience Cloud page. Site guests can see other bookings as a plain Unavailable block with no name, see times in their own time zone, and every rule (capacity, notice, limits per person) is checked again on the server at every save."}}]},
+                {"@type": "ImageObject", "contentUrl": "https://multidatepick.com/images/blog/salesforce-clinic-room-booking-calendar.png", "caption": "Salesforce clinic room booking calendar: one day of exam rooms, a procedure room closed for the afternoon, infusion chairs shared up to 4 at a time and an ultrasound unit", "creditText": "MultiDatePick", "creator": {"@type": "Organization", "name": "MultiDatePick"}, "copyrightNotice": "© 2026 MultiDatePick"},
+                {"@type": "ImageObject", "contentUrl": "https://multidatepick.com/images/blog/salesforce-care-plan-gantt-chart.webp", "thumbnailUrl": "https://multidatepick.com/images/blog/salesforce-care-plan-gantt-chart-poster.png", "caption": "Salesforce care plan Gantt chart, animated: a knee replacement plan, surgery moved two days later and the recovery steps waiting on it follow", "creditText": "MultiDatePick", "creator": {"@type": "Organization", "name": "MultiDatePick"}, "copyrightNotice": "© 2026 MultiDatePick"},
+                {"@type": "ImageObject", "contentUrl": "https://multidatepick.com/images/blog/salesforce-care-team-kanban-board.png", "caption": "Salesforce care team Kanban board: patient follow-ups in Overdue, Today, This week, Next week and Later columns, one row per care team member", "creditText": "MultiDatePick", "creator": {"@type": "Organization", "name": "MultiDatePick"}, "copyrightNotice": "© 2026 MultiDatePick"}
+            ]
+        }
+        </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Scheduling in Salesforce Health Cloud: Rooms, Care Plans and Care Teams</h1>
+                <p class="subtitle">Health Cloud books patients with providers. Here is how to add the rest of a clinic&rsquo;s calendar: rooms and equipment, care plan timelines and the care team&rsquo;s follow-ups, on the records you already have.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">Published December 1, 2026 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">A clinic runs on more than appointments. The infusion suite has four chairs, not one. The procedure room is closed on Tuesday afternoon for cleaning. A knee replacement is a plan of a dozen steps over two months, and when surgery moves, everything after it moves too. The care team needs to see whose follow-up calls are overdue before lunch.</p>
+
+                <p>Salesforce Health Cloud already holds the patients, care plans and encounters. MultiDatePick adds the views around them: <strong>calendars, bookings, Gantt charts and Kanban boards on any Salesforce object, with no code</strong>. This guide maps what Health Cloud gives you, where MultiDatePick fits next to it, and what each view looks like on clinic data.</p>
+
+                <h2 style="margin-top:44px;">What Health Cloud already gives you</h2>
+                <p>Health Cloud (Salesforce also calls it Agentforce Health) is Salesforce&rsquo;s CRM for healthcare and life sciences, built on the Salesforce platform. The parts that matter for scheduling:</p>
+                <div class="tl-feats">
+                    <div class="tl-feat"><h3>Patients</h3><p>Patients and members are person accounts, so every booking can point at the patient&rsquo;s own record.</p></div>
+                    <div class="tl-feat"><h3>Care plans</h3><p>Goals, problems and interventions. The interventions are stored as standard Task records.</p></div>
+                    <div class="tl-feat"><h3>Care programs</h3><p>Therapy, education or wellness programs with a start date and an end date.</p></div>
+                    <div class="tl-feat"><h3>Clinical encounters</h3><p>Visits with a start and an end date and time, a status and the facility.</p></div>
+                    <div class="tl-feat"><h3>Appointments</h3><p>Intelligent Appointment Management books patients with providers, through Salesforce Scheduler or your EHR.</p></div>
+                    <div class="tl-feat"><h3>Patient portals</h3><p>Experience Cloud sites where patients sign in, or book as guests.</p></div>
+                </div>
+                <p>Sources: Salesforce Help on <a href="https://help.salesforce.com/s/articleView?id=ind.healthcare_admin.htm&amp;type=5" target="_blank" rel="noopener">Health Cloud</a> and <a href="https://help.salesforce.com/s/articleView?id=ind.hc_integrated_care_management_care_plan_parts.htm&amp;type=5" target="_blank" rel="noopener">care plans</a>, and the Health Cloud developer guide on <a href="https://developer.salesforce.com/docs/industries/health-cloud-dev-guide/guide/hc-r4-api-objects-clinicalencounter.html" target="_blank" rel="noopener">Clinical Encounter</a> and <a href="https://developer.salesforce.com/docs/industries/health-cloud-dev-guide/guide/hc-appointment-management-data-model.html" target="_blank" rel="noopener">appointment management</a>.</p>
+
+                <h2 style="margin-top:44px;">Where MultiDatePick fits next to it</h2>
+                <p>MultiDatePick does not replace Salesforce Scheduler and does not connect to an EHR. It works alongside them, in the same org, on whichever objects hold the dates. Use each for the job it was built for:</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:34%;">The job</th><th style="width:30%;">Use</th><th>Why</th></tr></thead>
+                    <tbody>
+                    <tr><td>Patient appointments with a provider, from the provider&rsquo;s real availability</td><td>Health Cloud Intelligent Appointment Management, with Salesforce Scheduler or your EHR</td><td>Built for it, including booking in the EHR in real time.</td></tr>
+                    <tr><td>Rooms, chairs and equipment with a capacity</td><td>MultiDatePick <a href="/salesforce-booking-calendar.html">booking calendar</a></td><td>Capacity counts, part-day closures and no double booking, on your own objects.</td></tr>
+                    <tr><td>A care plan&rsquo;s steps over weeks, and what waits on what</td><td>MultiDatePick <a href="/salesforce-gantt-chart.html">Gantt chart</a></td><td>Move one step and the steps waiting on it follow.</td></tr>
+                    <tr><td>The care team&rsquo;s follow-ups by due date</td><td>MultiDatePick <a href="/salesforce-kanban-board.html">Kanban board</a></td><td>Overdue, Today, This week at a glance, a row per person.</td></tr>
+                    <tr><td>A series of sessions picked at once (six infusions, twelve therapy visits)</td><td>MultiDatePick <a href="/multidatepickdatetime.html">Dates &amp; Times</a></td><td>Pick many dates, or a recurring pattern, and save one record per date.</td></tr>
+                    <tr><td>A patient&rsquo;s history in date order, on the patient&rsquo;s record</td><td>Health Cloud&rsquo;s timeline</td><td>Lists the patient&rsquo;s events in date order.</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">Rooms, chairs and equipment, with capacity and closures</h2>
+                <p>Exam rooms, procedure rooms, infusion chairs and ultrasound units are resources: one record each, with a capacity. The <strong>Timeline</strong> view puts them in rows and the day&rsquo;s hours in columns, so the front desk sees the whole clinic on one screen.</p>
+                <figure class="sc-shot">
+                    <img src="/images/blog/salesforce-clinic-room-booking-calendar.png" alt="Salesforce clinic room booking calendar: one day of exam rooms, a procedure room closed for the afternoon, infusion chairs shared up to 4 at a time and an ultrasound unit" loading="lazy" decoding="async" width="1600" height="875" data-zoomable>
+                    <figcaption>One day of a sample clinic: the procedure room is closed for the afternoon, and the infusion suite takes up to four patients at a time.</figcaption>
+                </figure>
+                <ul>
+                    <li><strong>No double booking.</strong> Every visit is checked against the others in the same room before it saves. <a href="/blog/prevent-double-booking-in-salesforce.html">How conflicts are handled</a>.</li>
+                    <li><strong>Capacity.</strong> A Capacity Field lets the infusion suite take four patients at once and stay bookable until it is full.</li>
+                    <li><strong>Closures.</strong> A whole day or part of one, for every room or for one room only, read from your own closure records.</li>
+                    <li><strong>Buffers, notice and limits.</strong> Time between visits for cleaning, a minimum notice, how far ahead people can book, and how many bookings one patient can hold.</li>
+                </ul>
+
+                <h2 style="margin-top:44px;">Care plans on a Gantt chart</h2>
+                <p>A care plan is a project with a patient at the center. Pre-op assessment, labs, surgery, recovery, home health visits, physical therapy and the follow-up visit each have dates, and most of them wait on the one before. On the <strong>Gantt</strong> view, each step is a bar, the waits are lines, and phases and milestones group the plan. Drag surgery two days later and every step waiting on it moves with it.</p>
+                <figure class="sc-shot">
+                    <img src="/images/blog/salesforce-care-plan-gantt-chart-poster.png" data-gif="/images/blog/salesforce-care-plan-gantt-chart.webp" alt="Salesforce care plan Gantt chart, animated: a knee replacement plan, surgery moved two days later and the recovery steps waiting on it follow" loading="lazy" decoding="async" width="1200" height="518" data-zoomable>
+                    <figcaption>A sample knee replacement plan: surgery moves two days, and the recovery steps that wait on it follow.</figcaption>
+                </figure>
+                <p>The same chart shows progress, a critical path, saved baselines to compare the plan with the original, and a Workload view of who on the care team is overbooked. More in the <a href="/salesforce-gantt-chart.html">Salesforce Gantt chart</a> guide.</p>
+
+                <h2 style="margin-top:44px;">A care coordination board for the team</h2>
+                <p>Care coordinators work from a list of calls, referrals and authorizations, each due on a day. The <strong>Kanban</strong> view turns that list into a board: columns by due date (Overdue, Today, This week, Next week, Later) and a row for each person on the care team. Drag a card to a new column to change its date, or to another row to hand it over.</p>
+                <figure class="sc-shot">
+                    <img src="/images/blog/salesforce-care-team-kanban-board.png" alt="Salesforce care team Kanban board: patient follow-ups in Overdue, Today, This week, Next week and Later columns, one row per care team member" loading="lazy" decoding="async" width="1600" height="1106" data-zoomable>
+                    <figcaption>Sample follow-ups for a three-person care team, by due date. Late cards say how many days late they are.</figcaption>
+                </figure>
+                <p>Columns can also come from a status, a picklist or a person, with limits per column. See the <a href="/salesforce-kanban-board.html">Salesforce Kanban board</a>.</p>
+
+                <div class="sc-note">
+                    <strong>About the pictures.</strong> They show sample clinic records on MultiDatePick&rsquo;s own booking and resource objects, not Health Cloud objects. In your org, the same views run on whichever objects you choose.
+                </div>
+
+                <h2 style="margin-top:44px;">Patients booking on an Experience Cloud site</h2>
+                <p>Put the calendar on a page of your Experience Cloud site, and patients can book a class, a support group or a session themselves, signed in or as guests:</p>
+                <ul>
+                    <li><strong>Privacy.</strong> Show other people&rsquo;s bookings as a plain Unavailable block, with no name and no details, to site guests.</li>
+                    <li><strong>Their own time zone.</strong> Guests see times in their own time zone, with a switch to the clinic&rsquo;s.</li>
+                    <li><strong>Rules that hold.</strong> Capacity, notice and limits per person are checked again on the server at every save.</li>
+                </ul>
+                <p>Step by step in <a href="/salesforce-calendar-experience-cloud-booking.html">Experience Cloud booking</a>. For self-scheduling with providers against EHR availability, Health Cloud&rsquo;s own appointment management covers that.</p>
+
+                <h2 style="margin-top:44px;">Any object, including Health Cloud&rsquo;s</h2>
+                <p>The Setup Wizard lists every standard and custom object the admin can create and edit, so the Health Cloud objects in your org appear there like any other. What each view needs:</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">View</th><th>Needs</th><th style="width:34%;">Health Cloud examples</th></tr></thead>
+                    <tbody>
+                    <tr><td>Calendar and Agenda</td><td>A date field</td><td>Task (care plan interventions)</td></tr>
+                    <tr><td>Bookings with times</td><td>Start and end times, or date and time fields</td><td>Clinical Encounter</td></tr>
+                    <tr><td>Gantt chart</td><td>A start date and an end date</td><td>Care Plan, Care Program</td></tr>
+                    <tr><td>Kanban board</td><td>A date field, plus a status for status columns</td><td>Task, Clinical Encounter</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p>Your own custom objects work the same way, which is often the simplest start: a Room Booking object with a lookup to the patient&rsquo;s account, for example.</p>
+
+                <h2 style="margin-top:44px;">Security: it stays in your org</h2>
+                <ul>
+                    <li><strong>Inside Salesforce.</strong> MultiDatePick runs in your org, with no external servers and no outbound callouts. See <a href="/trust.html">Trust &amp; Security</a>.</li>
+                    <li><strong>Your access rules.</strong> Every read and write uses the person&rsquo;s own object, field and sharing access. It never raises anyone&rsquo;s permissions.</li>
+                    <li><strong>Shield Platform Encryption.</strong> Encrypted text, such as a name, still shows. The date and time fields a calendar searches by must stay unencrypted; if one is encrypted, the calendar names the field and stops saving instead of guessing.</li>
+                    <li><strong>Compliance stays with you.</strong> HIPAA and similar obligations depend on your agreement with Salesforce and on how your org is set up. MultiDatePick does not change either, and this page is not legal advice.</li>
+                </ul>
+
+                <h2 style="margin-top:44px;">Built for the whole team</h2>
+                <div class="tl-uses">
+                    <div class="tl-use"><div><strong>9 languages</strong><span>English, German, Spanish, French, Italian, Portuguese (Brazil), Japanese, Chinese and Hindi, following each person&rsquo;s Salesforce language.</span></div></div>
+                    <div class="tl-use"><div><strong>On a phone</strong><span>The calendars and the board work on a phone, with one Kanban column at a time.</span></div></div>
+                    <div class="tl-use"><div><strong>On paper</strong><span>Print the day&rsquo;s rooms, the plan or the board for a huddle or a handover.</span></div></div>
+                    <div class="tl-use"><div><strong>No code</strong><span>An admin sets it up in the Setup Wizard, or starts from a ready-made config such as <a href="/configlibrary.html#therapist-scheduling">Therapist Scheduling</a>.</span></div></div>
+                </div>
+
+                <h2 style="margin-top:44px;">Questions people ask</h2>
+                <div class="tl-faq">
+                    <details><summary>Does Salesforce Health Cloud have a calendar for rooms and equipment?</summary><p>Health Cloud&rsquo;s Intelligent Appointment Management books patient appointments with providers through Salesforce Scheduler or your EHR. For rooms, chairs and equipment with a set capacity, a care plan on a Gantt chart or a care team board, MultiDatePick adds calendars, bookings, Gantt charts and Kanban boards to any object in the same org, with no code.</p></details>
+                    <details><summary>Does MultiDatePick replace Salesforce Scheduler or Intelligent Appointment Management?</summary><p>No. MultiDatePick does not connect to an EHR and does not use Scheduler&rsquo;s booking rules. It works alongside them: keep provider appointments where they are today, and use MultiDatePick for rooms, equipment, care plan timelines, care team follow-ups and multi-date bookings.</p></details>
+                    <details><summary>Can MultiDatePick use Health Cloud objects?</summary><p>The Setup Wizard lists every standard and custom object the admin can create and edit, so Health Cloud objects in your org appear there like any other object. A calendar needs a date field; a Gantt chart needs a start and an end date. Clinical Encounter and Care Plan both have start and end dates, and care plan interventions are standard Task records.</p></details>
+                    <details><summary>What about HIPAA and patient data?</summary><p>MultiDatePick runs inside your Salesforce org, with no external servers and no outbound callouts, and it reads and writes with each user&rsquo;s own object, field and sharing access. Compliance depends on your contract with Salesforce and on how your org is configured, so it stays with your compliance team; MultiDatePick does not change it.</p></details>
+                    <details><summary>Does it work with Shield Platform Encryption?</summary><p>Yes, with one limit. Encrypted text such as a name still shows. The date and time fields a calendar searches by must stay unencrypted: if one is encrypted, the calendar names the field, turns saving off and the server refuses the save, so nobody books over days that only look free.</p></details>
+                    <details><summary>Can patients book on an Experience Cloud site?</summary><p>Yes. Place the calendar on an Experience Cloud page. Site guests can see other bookings as a plain Unavailable block with no name, see times in their own time zone, and every rule (capacity, notice, limits per person) is checked again on the server at every save.</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>See it on real Salesforce data.</h2>
+                    <p>Open the live demo, no login, then try it in your own sandbox next to Health Cloud.</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/en-US/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-health-cloud-scheduling" class="btn btn-demo" target="_blank" rel="noopener">Try the Live Demo</a>
+                        <a href="/notify-me-at-launch.html" class="btn btn-primary">Notify Me at Launch</a>
+                        <a href="/pricing.html" class="btn btn-secondary">See Pricing</a>
+                    </div>
+                    <ul class="check-list"><li>$25/user/month, every feature</li><li>30-day free trial, no card</li><li>No Apex</li><li>Set up with clicks</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">Want to hear when new features ship? <a href="#updates">Get feature updates by email</a>. Five a year, nothing else.</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>Related reading</h3>
+                    <ul>
+                        <li><a href="/salesforce-booking-calendar.html">The Salesforce booking calendar</a></li>
+                        <li><a href="/salesforce-gantt-chart.html">The Salesforce Gantt chart</a></li>
+                        <li><a href="/salesforce-kanban-board.html">The Salesforce Kanban board</a></li>
+                        <li><a href="/salesforce-calendar-vs-lightning-scheduler.html">MultiDatePick and Salesforce Scheduler compared</a></li>
+                        <li><a href="/salesforce-calendar-experience-cloud-booking.html">Booking on an Experience Cloud site</a></li>
+                        <li><a href="/pricing.html">Pricing</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">Get MultiDatePick feature updates</h2>
+                <p>Five emails a year. Just the new features, nothing else.</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="en" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>Do not fill this in<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">Your work email</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="you@company.com">
+                    <button type="submit" class="ub-btn">Sign up</button>
+                </div>
+                <p class="ub-fine"><a href="/privacy.html#email-updates">Unsubscribe anytime</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/" class="logo">
+                        <img src="../images/logo.png" alt="MultiDatePick logo: Salesforce multi-date calendar and resource booking component" width="180" height="45">
+                    </a>
+                    <p>Bookings, calendars and Gantt charts on any Salesforce object. No code.</p>
+                </div>
+                <div class="footer-links">
+                    <h2>Product</h2>
+                    <ul>
+                        <li><a href="/salesforce-booking-calendar.html">Book Rooms and People</a></li>
+                        <li><a href="/multidatepickdates.html">Pick Many Dates</a></li>
+                        <li><a href="/multidatepickdatetime.html">Pick Dates and Times</a></li>
+                        <li><a href="/salesforce-gantt-chart.html">Plan with a Gantt Chart</a></li>
+                        <li><a href="/salesforce-kanban-board.html">Track Work on a Kanban Board</a></li>
+                        <li><a href="/blog/salesforce-calendar-views.html">Eight Calendar Views</a></li>
+                        <li><a href="/configlibrary.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Solutions</h2>
+                    <ul>
+                        <li><a href="/salesforce-calendar.html">Salesforce Calendar</a></li>
+                        <li><a href="/salesforce-conference-room-booking-calendar.html">Conference Room Booking</a></li>
+                        <li><a href="/salesforce-calendar-staffing-recruiting.html">Staffing &amp; Recruiting</a></li>
+                        <li><a href="/salesforce-timesheet-calendar.html">Timesheets</a></li>
+                        <li><a href="/blog/salesforce-campaign-multiple-dates.html">Campaign Calendar</a></li>
+                        <li><a href="/blog/salesforce-section-508-government-calendar.html">Government / Section 508</a></li>
+                        <li><a href="/salesforce-class-scheduling.html">Class &amp; Course Scheduling</a></li>
+                        <li><a href="/salesforce-calendar-experience-cloud-booking.html">Experience Cloud Booking</a></li>
+                        <li><a href="/salesforce-calendar-vs-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Docs</h2>
+                    <ul>
+                        <li><a href="/gettingstarted.html">Getting Started</a></li>
+                        <li><a href="/user-guide.html">User Guide</a></li>
+                        <li><a href="/flowcheatsheet.html">Screen Flow Guide</a></li>
+                        <li><a href="/home-app-experience.html">App, Home &amp; Experience Pages</a></li>
+                        <li><a href="/troubleshooting.html">Troubleshooting</a></li>
+                        <li><a href="/faq.html">FAQ</a></li>
+                    </ul>
+                    <h2>For developers</h2>
+                    <ul>
+                        <li><a href="/salesforce-calendar-developer-guide.html">Developer Guide</a></li>
+                        <li><a href="/deploy-flow-vscode.html">Deploy a Flow (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Company</h2>
+                    <ul>
+                        <li><a href="/pricing.html">Pricing</a></li>
+                        <li><a href="/blog/">Blog</a></li>
+                        <li><a href="/trust.html">Trust &amp; Security</a></li>
+                        <li><a href="/accessibility.html">Accessibility</a></li>
+                        <li><a href="/notify-me-at-launch.html">Notify Me at Launch</a></li>
+                        <li><a href="/custom-config.html">Free Custom Config</a></li>
+                        <li><a href="/salesforce-partner-program.html">Salesforce Partners</a></li>
+                        <li><a href="mailto:support@multidatepick.com">Support</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. All rights reserved.</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/privacy.html">Privacy policy</a><a href="/privacy.html#cookie-settings" data-mdp-consent="open">Cookie settings</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a>
+                    <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+<!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="Language" translate="no"><ul><li><a href="/blog/salesforce-health-cloud-scheduling.html" hreflang="en" lang="en" aria-current="page">English</a></li><li><a href="/de/blog/salesforce-health-cloud-terminplanung.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/agenda-salesforce-health-cloud-salas-planes-de-atencion.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/planning-salesforce-health-cloud.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/pianificazione-salesforce-health-cloud-sale-piani-di-cura.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/agendamento-salesforce-health-cloud.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-health-cloud-scheduling.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/salesforce-health-cloud-scheduling.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/salesforce-health-cloud-scheduling.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="../js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">Expand image</p><p data-k="expand-diagram">Expand diagram</p><p data-k="close">Close</p><p data-k="prev-image">Previous image</p><p data-k="next-image">Next image</p><p data-k="image-viewer">Image viewer</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>
