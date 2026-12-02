@@ -108,6 +108,7 @@
         .vbadge-agenda      { background:#FEF3C7; color:#92400E; }
         .vbadge-map         { background:#FEE2E2; color:#991B1B; }
         .vbadge-gantt       { background:#E0E7FF; color:#3730A3; }
+        .vbadge-kanban      { background:#DCFCE7; color:#166534; }
         .views-grid .vcard-wide { grid-column:1 / -1; }
         .vbadge-default    { box-shadow:inset 0 0 0 2px currentColor; }
         .config-card .config-note::before { content:""; position:absolute; left:0; top:8px; width:4px; height:18px; border-radius:0 3px 3px 0; background:#F59E0B; } .qa-filter::after { content:""; position:absolute; left:0; top:35px; width:4px; height:22px; border-radius:0 3px 3px 0; background:#F97316; } /* ── the views explainer ── */
@@ -739,7 +740,7 @@
                     <div class="config-card" id="content-publishing-calendar" data-config-file="Content_Publishing_Calendar.json" data-shape="per-date">
                         <span class="config-badge badge-dates">Dates</span>
                         <h3>Content Publishing Calendar</h3>
-                        <p class="config-desc">Marketing teams plan content publishing schedules linked to campaigns. Several posts can share a day, and the month view lists each day's titles. Hover tooltips show the title, channel and notes. Drafts with no date wait in an Unscheduled list until they are dragged onto a day.</p>
+                        <p class="config-desc">Marketing teams plan content publishing schedules linked to campaigns. Several posts can share a day, and the month view lists each day's titles. Hover tooltips show the title, channel and notes. Drafts with no date wait in an Unscheduled list until they are dragged onto a day. The Kanban board is the editorial board, Draft to Scheduled to Published, one lane per channel.</p>
                         <div class="config-note">
                             <strong>Several posts a day:</strong> Allow Multiple Per Day lets a day that already has content be picked again, and the month view lists each day's titles. Ignored Statuses hides cancelled posts from the calendar.
                         </div>
@@ -763,12 +764,15 @@
                                 <li><b>Unscheduled List</b> Channel__c on each card <code class="api">Unscheduled_List__c</code></li>
                                 <li><b>Series Field</b> Series_Id__c <code class="api">Series_Field__c</code></li>
                                 <li><b>Selectable Statuses (Status Picker)</b> Draft/Scheduled <code class="api">selectableStatuses</code></li>
+                                <li><b>Kanban</b> Status columns, a lane per Channel, Published never late <code class="api">Kanban_View__c</code></li>
+                                <li><b>Quick filter</b> Channel chips <code class="api">Quick_Filter_Fields__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
                             <strong>Views:</strong>
                             <span class="vbadge vbadge-calendar vbadge-default">Calendar (default)</span>
                             <span class="vbadge vbadge-agenda">Agenda</span>
+                            <span class="vbadge vbadge-kanban">Kanban</span>
                         </div>
                         <div class="config-btn-group">
                             <button class="btn btn-primary btn-sm btn-copy-json">Copy for Setup Wizard</button>
@@ -809,7 +813,7 @@
                     <div class="config-card" id="compliance-audit-dates" data-config-file="Compliance_Audit_Dates.json" data-shape="per-range">
                         <span class="config-badge badge-dates">Dates</span>
                         <h3>Compliance Audit Schedule</h3>
-                        <p class="config-desc">Compliance teams schedule audit dates for accounts. Multi-day audits use date range consolidation. Hover tooltips show the audit type and notes at a glance. Status colors track progress from planned through completion or failure.</p>
+                        <p class="config-desc">Compliance teams schedule audit dates for accounts. Multi-day audits use date range consolidation. Hover tooltips show the audit type and notes at a glance. Status colors track progress from planned through completion or failure, and the Kanban board tracks each audit from Planned to Completed, with a planned audit whose dates have passed marked late.</p>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
                             <p>A Date field for the first day, a second Date field for the last day, a lookup to the account or record audited, a Text field for the name, a Status picklist (Planned, In Progress, Completed, Failed) and an Audit Type picklist. Optional: a Notes field.</p>
@@ -829,6 +833,7 @@
                                 <li><b>Hide the Start Time</b> <code class="api">monthHideTime</code></li>
                                 <li><b>Selectable Statuses (Status Picker)</b> Planned only <code class="api">selectableStatuses</code></li>
                                 <li><b>Show Add to Calendar</b> <code class="api">showAddToCalendar</code></li>
+                                <li><b>Kanban</b> Status columns, Completed and Failed never late <code class="api">Kanban_View__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
@@ -836,6 +841,7 @@
                             <span class="vbadge vbadge-calendar vbadge-default">Calendar (default)</span>
                             <span class="vbadge vbadge-timeline">Timeline</span>
                             <span class="vbadge vbadge-agenda">Agenda</span>
+                            <span class="vbadge vbadge-kanban">Kanban</span>
                             <span class="cv-meta">Timeline Window 21 days</span>
                         </div>
                         <div class="config-btn-group">
@@ -1027,7 +1033,7 @@
                     <div class="config-card" id="maintenance-windows" data-config-file="Maintenance_Windows.json" data-shape="per-range">
                         <span class="config-badge badge-datetime">Dates &amp; Times</span>
                         <h3>Maintenance Windows</h3>
-                        <p class="config-desc">IT teams schedule maintenance windows for assets and infrastructure at any hour, overnight work included. Conflict behavior is set to "allow" instead of "block", so teams can intentionally overlap maintenance if needed. Hover fields show the reason, the window and notes, and approved changes wait in an Unscheduled list until they get a window.</p>
+                        <p class="config-desc">IT teams schedule maintenance windows for assets and infrastructure at any hour, overnight work included. Conflict behavior is set to "allow" instead of "block", so teams can intentionally overlap maintenance if needed. Hover fields show the reason, the window and notes, and approved changes wait in an Unscheduled list until they get a window. The Kanban board is the change board for stand-up: Planned, In Progress, Completed.</p>
                         <div class="config-note">
                             <strong>Around the clock:</strong> <b>Earliest Time</b> 00:00 and <b>Latest Time</b> 23:00 offer an hourly slot at any time of day. A day ends at midnight, so overnight work (22:00 to 06:00) is booked as two windows, one on each side of midnight.
                         </div>
@@ -1052,6 +1058,7 @@
                                 <li><b>Unscheduled List</b> Reason__c, Needed by <code class="api">Unscheduled_List__c</code></li>
                                 <li><b>Selectable Statuses (Status Picker)</b> Planned only <code class="api">selectableStatuses</code></li>
                                 <li><b>Default Record Name</b> {Reason__c}, so each window is named after its reason <code class="api">defaultRecordName</code></li>
+                                <li><b>Kanban</b> Status columns, Completed and Failed never late <code class="api">Kanban_View__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
@@ -1059,6 +1066,7 @@
                             <span class="vbadge vbadge-calendar vbadge-default">Calendar (default)</span>
                             <span class="vbadge vbadge-timeline">Timeline</span>
                             <span class="vbadge vbadge-agenda">Agenda</span>
+                            <span class="vbadge vbadge-kanban">Kanban</span>
                             <span class="cv-meta">Timeline Window 21 days</span>
                         </div>
                         <div class="config-btn-group">
@@ -1480,7 +1488,7 @@
                     <div class="config-card" id="equipment-checkout" data-config-file="Equipment_Checkout.json" data-shape="per-block">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Equipment Checkout</h3>
-                        <p class="config-desc">IT or AV teams manage shared equipment reservations. 60-minute slots cover typical checkout durations. Business hours fields ensure equipment is only bookable during operating hours.</p>
+                        <p class="config-desc">IT or AV teams manage shared equipment reservations. 60-minute slots cover typical checkout durations. Business hours fields ensure equipment is only bookable during operating hours. On the Kanban board the desk drags an item to Checked Out at pickup and sees what is overdue at a glance.</p>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
                             <p>On the booking: a Date field for the day, Start and End Time fields, a lookup to the item, a lookup to the record it belongs to, a Text field for the name and a Status picklist (Reserved, Checked Out, Returned, Overdue). On the item: its name, a Type picklist, Time fields for when it can be picked up, and a location field.</p>
@@ -1502,6 +1510,7 @@
                                 <li><b>Selectable Statuses (Status Picker)</b> Reserved only <code class="api">selectableStatuses</code></li>
                                 <li><b>Calendar File Location Field</b> Location__c <code class="api">calendarLocationField</code></li>
                                 <li><b>Show Ignored Statuses as a Pill</b> on: returned items come back when someone needs the history <code class="api">showIgnoredStatusPills</code></li>
+                                <li><b>Kanban</b> Status columns: Reserved, Checked Out, Overdue; Returned is done <code class="api">Kanban_View__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
@@ -1509,6 +1518,7 @@
                             <span class="vbadge vbadge-calendar vbadge-default">Calendar (default)</span>
                             <span class="vbadge vbadge-timeline">Timeline</span>
                             <span class="vbadge vbadge-week">Week</span>
+                            <span class="vbadge vbadge-kanban">Kanban</span>
                             <span class="cv-meta">Timeline Window 14 days, Max View Resources 10</span>
                         </div>
                         <div class="config-btn-group">
@@ -1603,13 +1613,13 @@
                     <div class="config-card" id="field-service-visit" data-config-file="Field_Service_Visit.json" data-shape="parent-subblock">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Field Service Visit With Travel</h3>
-                        <p class="config-desc">Field technicians schedule visits where on-site time and travel-between-stops both matter. The visit envelope saves as one parent record; gaps between picked slots become child sub-block records labeled as travel. Track on-site time vs. drive time separately on the same booking. A one-day Map shows the route with a Directions button on each visit, and new work orders wait in an Unscheduled list.</p>
+                        <p class="config-desc">Field technicians schedule visits where on-site time and travel-between-stops both matter. The visit envelope saves as one parent record; gaps between picked slots become child sub-block records labeled as travel. Track on-site time vs. drive time separately on the same booking. A one-day Map shows the route with a Directions button on each visit, and new work orders wait in an Unscheduled list. Each technician takes at most their daily limit of visits, and the Kanban board is the dispatcher's morning view: Overdue, Today, This week, one lane per technician.</p>
                         <div class="config-note">
                             <strong>Heaviest config in the library:</strong> full Sub-Block support on Resource Booking. The visit, technician and travel objects come with the package. The Map, the Directions button and the Due by flag also need an address field and a Date field on the visit, which you add, or skip during the import. Reporting can roll up on-site time vs. drive time without custom joins.
                         </div>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
-                            <p>On the visit: a Date field for the day, Start and End Time fields, a lookup to the technician, a lookup to the record it belongs to, a Text field for the name, a Status picklist (Confirmed, Dispatched, Completed, Cancelled), a Visit Type picklist, an address field and a Date field for the Due by flag. On the technician: their name, Time fields for working hours and a Region picklist. A child object for travel time (the Sub-Block object that comes with MultiDatePick works).</p>
+                            <p>On the visit: a Date field for the day, Start and End Time fields, a lookup to the technician, a lookup to the record it belongs to, a Text field for the name, a Status picklist (Confirmed, Dispatched, Completed, Cancelled), a Visit Type picklist, an address field and a Date field for the Due by flag. On the technician: their name, Time fields for working hours, a Region picklist and a Number field for the most visits a day. A child object for travel time (the Sub-Block object that comes with MultiDatePick works).</p>
                         </div>
                         <div class="config-props">
                             <span class="kp-h">Key settings</span>
@@ -1628,6 +1638,9 @@
                                 <li><b>Actions</b> Directions link <code class="api">Custom_Actions__c</code></li>
                                 <li><b>Unscheduled List</b> Visit_Type__c, Due by <code class="api">Unscheduled_List__c</code></li>
                                 <li><b>Selectable Statuses (Status Picker)</b> Confirmed/Dispatched <code class="api">selectableStatuses</code></li>
+                                <li><b>Daily Limit Field</b> Daily_Limit__c on the technician: the most visits in one day <code class="api">dailyLimitField</code></li>
+                                <li><b>Kanban</b> columns by date (Overdue, Today, This week, Next week, Later), a lane per technician, Completed never late <code class="api">Kanban_View__c</code></li>
+                                <li><b>Quick filter</b> Visit Type chips <code class="api">Quick_Filter_Fields__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
@@ -1636,6 +1649,7 @@
                             <span class="vbadge vbadge-timeline vbadge-default">Timeline (default)</span>
                             <span class="vbadge vbadge-week">Week</span>
                             <span class="vbadge vbadge-map">Map</span>
+                            <span class="vbadge vbadge-kanban">Kanban</span>
                             <span class="cv-meta">Timeline Window 14 days, Max View Resources 12</span>
                         </div>
                         <div class="config-btn-group">
@@ -1664,6 +1678,7 @@
                                 <li><b>Week Starts on Monday</b> <code class="api">weekStartsOnMonday</code></li>
                                 <li><b>Timeline Group By Field</b> Department <code class="api">timelineGroupByField</code></li>
                                 <li><b>Timeline Zoom</b> Week <code class="api">timelineZoom</code></li>
+                                <li><b>Quick filter</b> Mine and Shift Type chips: staff see their own shifts, a manager only nights <code class="api">Quick_Filter_Fields__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
@@ -2078,10 +2093,10 @@
                     <div class="config-card" id="therapist-scheduling" data-config-file="Therapist_Scheduling.json" data-shape="per-block">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Therapist Scheduling</h3>
-                        <p class="config-desc">Healthcare practices schedule therapy sessions per therapist. Recurring patterns let patients book a standing weekly session. Cancelled bookings are hidden from the grid. Availability badges count the open slots in the hours each therapist publishes, a standing session moves or cancels as a whole series, and site visitors see other patients only as Unavailable.</p>
+                        <p class="config-desc">Healthcare practices schedule therapy sessions per therapist. Recurring patterns let patients book a standing weekly session. Cancelled bookings are hidden from the grid. Availability badges count the open slots in the hours each therapist publishes, a standing session moves or cancels as a whole series, and site visitors see other patients only as Unavailable. Each therapist sees at most their daily limit of clients, whoever books.</p>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
-                            <p>On the session: a Date field for the day, Start and End Time fields, a lookup to the therapist, a lookup to the client or record it belongs to, a Text field for the name and a Status picklist (Confirmed, Pending, Cancelled, No Show). On the therapist: their name and Time fields for working hours. Optional: a Notes field and a Text field that links the sessions of one repeat.</p>
+                            <p>On the session: a Date field for the day, Start and End Time fields, a lookup to the therapist, a lookup to the client or record it belongs to, a Text field for the name and a Status picklist (Confirmed, Pending, Cancelled, No Show). On the therapist: their name and Time fields for working hours. Optional: a Notes field, a Text field that links the sessions of one repeat, and a Number field on the therapist for the most sessions a day.</p>
                         </div>
                         <div class="config-needs config-window">
                             <span class="kp-h">Booking window</span>
@@ -2102,6 +2117,7 @@
                                 <li><b>Series Field</b> Series_Id__c <code class="api">Series_Field__c</code></li>
                                 <li><b>Max Bookings per Day</b> 1 <code class="api">maxBookingsPerDay</code></li>
                                 <li><b>Show Other People's Bookings As</b> Busy only, site guests <code class="api">bookingPrivacy</code></li>
+                                <li><b>Daily Limit Field</b> Daily_Limit__c on the therapist: the most sessions in one day <code class="api">dailyLimitField</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
@@ -2223,10 +2239,10 @@
                     <div class="config-card" id="project-plan-gantt" data-config-file="Project_Plan_Gantt.json" data-shape="per-range" data-q1="dates">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Project Plan (Gantt)</h3>
-                        <p class="config-desc">A project manager runs one project from its record page. Tasks sit in phases with percent done, milestones show as dots, and each task can wait on another. Drag a bar and every unfinished task waiting on it moves too, on working days only. Timeline shows each person's tasks side by side.</p>
+                        <p class="config-desc">A project manager runs one project from its record page. Tasks sit in phases with percent done, milestones show as dots, and each task can wait on another. Drag a bar and every unfinished task waiting on it moves too, on working days only. Timeline shows each person's tasks side by side. Big tasks break into subtasks that roll up their dates and progress, and a Kanban board gives the team its stand-up view: one lane per person, a limit on work in progress.</p>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
-                            <p>A Project Task object with Date fields for the start and the end, a lookup to the project, a lookup to User for who does it, a Status picklist (Not Started, In Progress, Blocked, Done), a Phase picklist or text, a Percent field for done, a Milestone checkbox, a lookup to the task it waits on, Date fields for the planned start and end, and a Notes field. Put it on the project's record page.</p>
+                            <p>A Project Task object with Date fields for the start and the end, a lookup to the project, a lookup to User for who does it, a Status picklist (Not Started, In Progress, Blocked, Done), a Phase picklist or text, a Percent field for done, a Milestone checkbox, a lookup to the task it waits on, Date fields for the planned start and end, and a Notes field. Optional: a lookup from the task to its parent task, for subtasks. Put it on the project's record page.</p>
                         </div>
                         <div class="config-props">
                             <span class="kp-h">Key settings</span>
@@ -2245,12 +2261,16 @@
                                 <li><b>Conflict Behavior</b> allow, since people work on several tasks at once <code class="api">conflictBehavior</code></li>
                                 <li><b>Enable Edit Mode</b> <code class="api">enableEditMode</code></li>
                                 <li><b>Record Details Pop-up</b> name, owner, phase, status, percent done and milestone for Add task <code class="api">recordForm</code></li>
+                                <li><b>Subtasks</b> Parent_Task__c: a task under another task, its dates and percent done rolled up <code class="api">Gantt_Parent_Field__c</code></li>
+                                <li><b>Status when 100% done</b> Done, so percent done and status stay in step <code class="api">Gantt_Done_Status__c</code></li>
+                                <li><b>Kanban</b> Status columns, a lane per person, In Progress limited to 6, Done never late <code class="api">Kanban_View__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
                             <strong>Views:</strong>
                             <span class="vbadge vbadge-gantt vbadge-default">Gantt (default)</span>
                             <span class="vbadge vbadge-timeline">Timeline</span>
+                            <span class="vbadge vbadge-kanban">Kanban</span>
                             <span class="cv-meta">Timeline Window 14 days, only people with tasks</span>
                         </div>
                         <div class="config-btn-group">
@@ -2261,10 +2281,10 @@
                     <div class="config-card" id="product-launch-plan" data-config-file="Product_Launch_Plan.json" data-shape="per-range" data-q1="dates">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Product Launch Plan</h3>
-                        <p class="config-desc">A launch lead coordinates work from several teams against a committed date. A task can wait on several others, start together with one, or finish together with another, with a lag in working days. Show plan draws the committed dates under each bar, and Critical path shows which tasks would move launch day.</p>
+                        <p class="config-desc">A launch lead coordinates work from several teams against a committed date. A task can wait on several others, start together with one, or finish together with another, with a lag in working days. Show plan draws the committed dates under each bar, and Critical path shows which tasks would move launch day. The launch date is the fixed point: schedule backward lays every task out as late as its links allow, so the plan ends on launch day.</p>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
-                            <p>The Project Plan (Gantt) fields, without the lookup to the task it waits on, plus a Task Link object: a lookup to the task that comes first and one to the task that waits, a Type picklist (After, Start together, Finish together) and a Number field for lag days. One link record per pair of tasks.</p>
+                            <p>The Project Plan (Gantt) fields, without the lookup to the task it waits on, plus a Task Link object: a lookup to the task that comes first and one to the task that waits, a Type picklist (After, Start together, Finish together) and a Number field for lag days. One link record per pair of tasks. Optional: a Date field on the project for the launch date, for schedule backward.</p>
                         </div>
                         <div class="config-props">
                             <span class="kp-h">Key settings</span>
@@ -2281,6 +2301,8 @@
                                 <li><b>This Record Only</b> this project's tasks <code class="api">recordBookingsOnly</code></li>
                                 <li><b>Enable Edit Mode</b> <code class="api">enableEditMode</code></li>
                                 <li><b>Record Details Pop-up</b> name, owner, phase, status, percent done and milestone for Add task <code class="api">recordForm</code></li>
+                                <li><b>Schedule backward</b> from the project's Finish_Date__c, Finish by default <code class="api">Gantt_Plan_Finish_Field__c, Gantt_Schedule_From_Default__c</code></li>
+                                <li><b>Status when 100% done</b> Done <code class="api">Gantt_Done_Status__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
@@ -2297,13 +2319,13 @@
                     <div class="config-card" id="project-portfolio" data-config-file="Project_Portfolio.json" data-shape="per-range" data-q1="dates">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Project Portfolio</h3>
-                        <p class="config-desc">A PMO lead, or the head of client onboarding, sees every project on one App page. Each project is a row with its health worked out from its tasks: Late with the working days behind plan, At risk with the tasks overdue, or On track. Summary cards count them, and a project opens to its phases and tasks.</p>
+                        <p class="config-desc">A PMO lead, or the head of client onboarding, sees every project on one App page. Each project is a row with its health worked out from its tasks: Late with the working days behind plan, At risk with the tasks overdue, or On track. Summary cards count them, and a project opens to its phases and tasks. A project with a task past its deadline reads Late, and chips narrow the chart to your own tasks or one status.</p>
                         <div class="config-note">
                             <strong>Pairs with Project Plan (Gantt):</strong> the same Project Task object. Its planned start and end dates turn on Late and the Variance column. Display only, so nothing moves by accident here; each owner updates their own project on its record page. Put it on an App page.
                         </div>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
-                            <p>The Project Plan (Gantt) fields on the same Project Task object, read across every project. Put it on an App page.</p>
+                            <p>The Project Plan (Gantt) fields on the same Project Task object, read across every project. Put it on an App page. Optional: a Deadline date on the task.</p>
                         </div>
                         <div class="config-props">
                             <span class="kp-h">Key settings</span>
@@ -2316,6 +2338,8 @@
                                 <li><b>Gantt Waits On Field</b> Waits_On__c <code class="api">ganttDependsOnField</code></li>
                                 <li><b>Show All Records</b> <code class="api">showAllRecords</code></li>
                                 <li><b>Display Only</b> on <code class="api">displayOnly</code></li>
+                                <li><b>Deadline</b> Deadline__c: a go-live promised to a client <code class="api">Gantt_Deadline_Field__c</code></li>
+                                <li><b>Quick filter</b> Mine and Status chips <code class="api">Quick_Filter_Fields__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
@@ -2330,10 +2354,10 @@
                     <div class="config-card" id="event-planning-countdown" data-config-file="Event_Planning_Countdown.json" data-shape="per-range" data-q1="dates">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Event Planning Countdown</h3>
-                        <p class="config-desc">An event planner counts down to a conference, gala or summit. Event teams work weekends and events fall on them, so every day counts. Moving a task never pushes the event day: the links are drawn, so a task that slips shows up without moving anything else.</p>
+                        <p class="config-desc">An event planner counts down to a conference, gala or summit. Event teams work weekends and events fall on them, so every day counts. Moving a task never pushes the event day: the links are drawn, so a task that slips shows up without moving anything else. Deadlines mark vendor cut-offs, and Copy plan turns last year's event into this year's.</p>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
-                            <p>The same as Project Plan (Gantt), without the planned dates. Make the event day a task with Milestone checked, and put the config on the event's record page (a Project, or a Campaign if the project lookup points at Campaign).</p>
+                            <p>The same as Project Plan (Gantt), without the planned dates, plus a Deadline date on the task. Make the event day a task with Milestone checked, and put the config on the event's record page (a Project, or a Campaign if the project lookup points at Campaign).</p>
                         </div>
                         <div class="config-props">
                             <span class="kp-h">Key settings</span>
@@ -2344,6 +2368,8 @@
                                 <li><b>Gantt Waits On Field</b> Waits_On__c <code class="api">ganttDependsOnField</code></li>
                                 <li><b>Gantt Phase Field</b> Phase__c <code class="api">ganttPhaseField</code></li>
                                 <li><b>Gantt Percent Done Field</b> Percent_Done__c <code class="api">ganttProgressField</code></li>
+                                <li><b>Deadline</b> Deadline__c: a cut-off tick that turns red when a task ends after it, and a Deadline column <code class="api">Gantt_Deadline_Field__c</code></li>
+                                <li><b>Status when 100% done</b> Done <code class="api">Gantt_Done_Status__c</code></li>
                                 <li><b>This Record Only</b> this project's tasks <code class="api">recordBookingsOnly</code></li>
                                 <li><b>Enable Edit Mode</b> <code class="api">enableEditMode</code></li>
                                 <li><b>Record Details Pop-up</b> name, owner, phase, status, percent done and milestone for Add task <code class="api">recordForm</code></li>
@@ -2361,7 +2387,7 @@
                     <div class="config-card" id="marketing-campaign-gantt" data-config-file="Marketing_Campaign_Gantt.json" data-shape="per-range" data-q1="dates">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Marketing Campaign Gantt</h3>
-                        <p class="config-desc">Marketing sees every campaign as a bar from its start date to its end date, grouped by type, colored by status, with the owner's initials. Drag a bar to change its dates. Aborted campaigns stay hidden until their status pill brings them back.</p>
+                        <p class="config-desc">Marketing sees every campaign as a bar from its start date to its end date, grouped by type, colored by status, with the owner's initials. Drag a bar to change its dates. Aborted campaigns stay hidden until their status pill brings them back. The Kanban board is the campaign pipeline, Planned to In Progress to Completed, with the budget totalled under each column, and chips narrow it to your campaigns or one type.</p>
                         <div class="config-note">
                             <strong>No setup:</strong> standard Campaign fields only (Start Date, End Date, Type, Status, Owner, Parent Campaign). On an App page it shows every campaign; on a parent campaign's record page, its child campaigns. Changing a campaign's dates needs the Marketing User checkbox on the user.
                         </div>
@@ -2378,11 +2404,14 @@
                                 <li><b>Booking Resource Field</b> OwnerId <code class="api">bookingResourceField</code></li>
                                 <li><b>Show All Records</b> <code class="api">showAllRecords</code></li>
                                 <li><b>Record Details Pop-up</b> name, type, status and budget for a new campaign <code class="api">recordForm</code></li>
+                                <li><b>Kanban</b> Status columns, Budgeted Cost totalled under each, Completed never late <code class="api">Kanban_View__c</code></li>
+                                <li><b>Quick filter</b> Mine and Type chips <code class="api">Quick_Filter_Fields__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
                             <strong>Views:</strong>
                             <span class="vbadge vbadge-gantt vbadge-default">Gantt (default)</span>
+                            <span class="vbadge vbadge-kanban">Kanban</span>
                         </div>
                         <div class="config-btn-group">
                             <button class="btn btn-primary btn-sm btn-copy-json">Copy for Setup Wizard</button>
@@ -2392,10 +2421,10 @@
                     <div class="config-card" id="construction-job-schedule" data-config-file="Construction_Job_Schedule.json" data-shape="per-range" data-q1="dates">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Construction Job Schedule</h3>
-                        <p class="config-desc">A builder's scheduler sees every job and every crew on one App page. The Gantt shows each job with its phases and the trades waiting on each other; the Timeline shows each crew's next two weeks across all jobs. A drag that would put a crew on two jobs on the same day is refused and says what the crew is already on, and holidays and crew days off are not working days.</p>
+                        <p class="config-desc">A builder's scheduler sees every job and every crew on one App page. The Gantt shows each job with its phases and the trades waiting on each other; the Timeline shows each crew's next two weeks across all jobs. A drag that would put a crew on two jobs on the same day is refused and says what the crew is already on, and holidays and crew days off are not working days. An inspection booked with the city holds its day (Must start on), framing waits for the lumber (Start no earlier than), and contract deadlines show as red ticks when work runs past them. Chips narrow the page to one crew or one phase.</p>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
-                            <p>The Project Plan (Gantt) fields, with a lookup to the crew in place of the lookup to User. Each crew is a resource record with a name, a Number field for capacity (1) and an Active checkbox; the Resource object that comes with MultiDatePick works. Closures come from MultiDatePick's own Office Closure object, the one <a href="#time-aware-resource-closures">Time-Aware Resource Closures</a> reads: a closure with a resource is that crew's day off, one without is a day off for everyone.</p>
+                            <p>The Project Plan (Gantt) fields, with a lookup to the crew in place of the lookup to User. Each crew is a resource record with a name, a Number field for capacity (1) and an Active checkbox; the Resource object that comes with MultiDatePick works. Closures come from MultiDatePick's own Office Closure object, the one <a href="#time-aware-resource-closures">Time-Aware Resource Closures</a> reads: a closure with a resource is that crew's day off, one without is a day off for everyone. Optional: a Date Rule picklist (Start no earlier than, Must start on and the other rules, in their own words), a Rule Date and a Deadline date on the task.</p>
                         </div>
                         <div class="config-props">
                             <span class="kp-h">Key settings</span>
@@ -2412,6 +2441,10 @@
                                 <li><b>Show All Records</b> <code class="api">showAllRecords</code></li>
                                 <li><b>Enable Edit Mode</b> <code class="api">enableEditMode</code></li>
                                 <li><b>Record Details Pop-up</b> name, crew, job, phase, status, percent done and milestone for Add task <code class="api">recordForm</code></li>
+                                <li><b>Date rules</b> Date_Rule__c and Rule_Date__c: Must start on, Start no earlier than and the rest, in the rules' own words <code class="api">Gantt_Constraint_Type_Field__c, Gantt_Constraint_Date_Field__c</code></li>
+                                <li><b>Deadline</b> Deadline__c <code class="api">Gantt_Deadline_Field__c</code></li>
+                                <li><b>Status when 100% done</b> Done <code class="api">Gantt_Done_Status__c</code></li>
+                                <li><b>Quick filter</b> Crew and Phase chips <code class="api">Quick_Filter_Fields__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
@@ -2428,13 +2461,13 @@
                     <div class="config-card" id="construction-change-order-plan" data-config-file="Construction_Change_Order_Plan.json" data-shape="per-range" data-q1="dates">
                         <span class="config-badge badge-booking">Resource Booking</span>
                         <h3>Construction Change Order Plan</h3>
-                        <p class="config-desc">A builder's project manager runs one job from its record page and keeps every version of the schedule: the contract, then each approved change order. Compare with shows today's plan against any of them, so the owner meeting sees both numbers: days late against the contract, and days late against what was approved.</p>
+                        <p class="config-desc">A builder's project manager runs one job from its record page and keeps every version of the schedule: the contract, then each approved change order. Compare with shows today's plan against any of them, so the owner meeting sees both numbers: days late against the contract, and days late against what was approved. Date rules and deadlines hold what a change order cannot move: the inspection date and the contract completion.</p>
                         <div class="config-note">
                             <strong>Pairs with <a href="#construction-job-schedule">Construction Job Schedule</a>.</strong> Same tasks, crews and closures: the scheduler sees every job on one App page, and each job's manager keeps its baselines here. A crew already on another job that day is refused on both.
                         </div>
                         <div class="config-needs">
                             <span class="kp-h">What it needs</span>
-                            <p>The Construction Job Schedule fields with two Date fields for the planned start and end, plus the Task Link object from <a href="#product-launch-plan">Product Launch Plan</a>, so a task can wait on several trades. The baselines themselves need nothing: MultiDatePick keeps each named copy in its own object.</p>
+                            <p>The Construction Job Schedule fields with two Date fields for the planned start and end, plus the Task Link object from <a href="#product-launch-plan">Product Launch Plan</a>, so a task can wait on several trades. The baselines themselves need nothing: MultiDatePick keeps each named copy in its own object. Optional: the Date Rule, Rule Date and Deadline fields from Construction Job Schedule.</p>
                         </div>
                         <div class="config-props">
                             <span class="kp-h">Key settings</span>
@@ -2450,6 +2483,8 @@
                                 <li><b>Blocked Dates Object</b> Office_Closure__c, a crew's day off or everyone's <code class="api">blockedDatesSourceObject</code></li>
                                 <li><b>This Record Only</b> this job's tasks <code class="api">recordBookingsOnly</code></li>
                                 <li><b>Record Details Pop-up</b> name, crew, phase, status, percent done, milestone and notes for Add task <code class="api">recordForm</code></li>
+                                <li><b>Date rules</b> Date_Rule__c and Rule_Date__c <code class="api">Gantt_Constraint_Type_Field__c, Gantt_Constraint_Date_Field__c</code></li>
+                                <li><b>Deadline</b> Deadline__c <code class="api">Gantt_Deadline_Field__c</code></li>
                             </ul>
                         </div>
                         <div class="config-views">
