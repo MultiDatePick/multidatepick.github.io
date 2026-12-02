@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oito visualizações de calendário, um componente Salesforce</title>
+    <meta name="description" content="Uma grade mensal não responde a toda pergunta de agendamento. Linha do tempo, semana, ocupação, agenda, mapa e Gantt ao lado, escolhidas por página.">
+    <link rel="canonical" href="https://multidatepick.com/pt-br/blog/visualizacoes-de-calendario-salesforce.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Views post (restyled 2026-10-12): accent headings, view cards with live GIFs, config pills. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .section .container > h2 { margin-bottom: 14px; }
+        .section .container > p { margin: 0 0 16px; }
+        .vb-views { display: flex; flex-direction: column; gap: 26px; margin: 26px 0 10px;
+            /* wider than the 820px text column, so the GIFs read at a useful size */
+            width: min(1120px, calc(100vw - 40px)); margin-left: calc(50% - min(560px, calc(50vw - 20px))); }
+        .vb-view { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 30px; align-items: center;
+            background: #fff; border: 1px solid #E2E8F0; border-radius: 14px;
+            padding: 22px 24px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .vb-view.vb-flip { grid-template-columns: 1.25fr 0.75fr; } .vb-text h3 { position: relative; } .vb-text h3::before { content:""; position:absolute; left:-24px; top:calc(.625em - 11px); width:4px; height:22px; border-radius:0 3px 3px 0; background:var(--vb-c); } .vb-view.vb-flip .vb-text h3::before { left:-17px; }
+        .vb-view.vb-flip .vb-text { order: 2; }
+        .vb-tag { display: inline-block; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+            color: color-mix(in srgb, var(--vb-c) 75%, #000); }
+        .vb-text h3 { margin: 12px 0 8px; font-size: 1.42rem; line-height: 1.25; color: #0F2D52; }
+        .vb-text p { margin: 0 0 14px; color: #374151; line-height: 1.6; }
+        .vb-mode { font-size: 0.8rem; font-weight: 700; color: #15803D; }
+        .vb-mode::before { content: "\2713  "; }
+        .vb-mode.vb-ro { color: #64748B; }
+        .vb-mode.vb-ro::before { content: "\25CB  "; }
+        .vb-media { margin: 0; }
+        .vb-media img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #E2E8F0; }
+        .vb-aside { color: #4B5563; font-style: italic; }
+        .vb-configs { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .vb-cfg { display: grid; grid-template-columns: 1.25fr 210px 1fr; gap: 16px; align-items: center;
+            background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 16px; }
+        .vb-cfg-what { font-weight: 700; color: #0F2D52; }
+        .vb-cfg-why { color: #64748B; font-size: 0.9rem; }
+        .vb-pills { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+        .vb-pills b { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; color: color-mix(in srgb, var(--vb-c) 75%, #000); }
+        .vb-pills b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--vb-c); }
+        @media (max-width: 760px) {
+            .vb-view, .vb-view.vb-flip { grid-template-columns: 1fr; padding: 18px; } .vb-text h3::before, .vb-view.vb-flip .vb-text h3::before { left:-18px; }
+            .vb-view.vb-flip .vb-text { order: 0; }
+            .vb-cfg { grid-template-columns: 1fr; gap: 6px; }
+        }
+            /* Blog post kit (2026-10-21): short-rail headings, grid-line check tables, figure pairs, rail cards, FAQ, end CTA. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-no::before { content: "\2717"; color: #DC2626; font-weight: 700; margin-right: 7px; }
+        .bp-yes::before { content: "\2713"; color: #16A34A; font-weight: 700; margin-right: 7px; }
+        .bp-yes { color: #0F2D52 !important; font-weight: 500; }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+        .bp-card { position: relative; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px 14px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        
+        .bp-card h3 { margin: 0 0 4px; font-size: 1.02rem; color: #0F2D52; }
+        .bp-card p { margin: 0; color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .bp-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .bp-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .bp-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .bp-list { list-style: none; padding: 0; margin: 16px 0; } .bp-list li { position: relative; padding: 7px 0 7px 26px; border-bottom: 1px solid #F1F5F9; color: #374151; } .bp-list li:last-child { border-bottom: none; } .bp-list li::before { content: "\2713"; position: absolute; left: 2px; color: #16A34A; font-weight: 700; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="Oito visualizações de calendário, um componente Salesforce">
+    <meta property="og:description" content="Uma grade mensal não responde a toda pergunta de agendamento. Linha do tempo, semana, ocupação, agenda, mapa e Gantt ao lado, escolhidas por página.">
+    <meta property="og:image" content="https://multidatepick.com/images/pt-br/multidatepick-og-image.png">
+    <meta property="og:url" content="https://multidatepick.com/pt-br/blog/visualizacoes-de-calendario-salesforce.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Oito visualizações de calendário, um componente Salesforce">
+    <meta name="twitter:description" content="Uma grade mensal não responde a toda pergunta de agendamento. Linha do tempo, semana, ocupação, agenda, mapa e Gantt ao lado, escolhidas por página.">
+    <meta name="twitter:image" content="https://multidatepick.com/images/pt-br/multidatepick-twitter-card.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-calendar-views.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/salesforce-kalenderansichten.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/vistas-calendario-salesforce.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/vues-calendrier-salesforce.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/viste-calendario-salesforce.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/visualizacoes-de-calendario-salesforce.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-calendar-views.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-calendar-views.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-calendar-views.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-calendar-views.html">
+    <!-- /i18n:alternates -->
+</head>
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Escolhas de cookies" hidden>
+        <p>Usamos cookies de análise só com a sua permissão. <span class="mdp-cc-wide">Nada é vendido nem usado para anúncios.</span> <a href="/pt-br/politica-de-privacidade.html">Política de privacidade</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">Configurações</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">Rejeitar todos</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">Aceitar todos</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Configurações de cookies</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="Fechar">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">Escolha o que este site pode guardar no seu navegador. Você pode mudar a qualquer momento em Configurações de cookies, no rodapé de todas as páginas.</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">Necessários para o site funcionar</span> <span class="mdp-cc-desc">Só guardam a sua escolha de cookies.</span> <span class="mdp-cc-always">Sempre ativos</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">Análise</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">O Google Analytics conta visitas e páginas para podermos melhorar o site.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">De onde você veio</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">Guarda o link ou a campanha que trouxe você aqui pela primeira vez e envia essa informação com os nossos formulários.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">Rejeitar todos</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">Salvar escolhas</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">Em breve no Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="Fechar aviso" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/pt-br/" class="logo"><img src="/images/logo.png" alt="Logotipo do MultiDatePick: calendário de várias datas e reserva de recursos para Salesforce" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="Abrir ou fechar o menu"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle active" aria-expanded="false" aria-haspopup="true">Produto <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/pt-br/calendario-de-reservas-salesforce.html">Reservar salas e pessoas</a></li>
+                        <li><a href="/pt-br/seletor-de-varias-datas-salesforce.html">Escolher várias datas</a></li>
+                        <li><a href="/pt-br/seletor-de-data-e-hora-salesforce.html">Escolher datas e horários</a></li>
+                        <li><a href="/pt-br/grafico-de-gantt-salesforce.html">Planejar com gráfico de Gantt</a></li>
+                        <li><a href="/pt-br/quadro-kanban-salesforce.html">Acompanhe o trabalho em um quadro Kanban</a></li>
+                        <li><a href="/pt-br/blog/visualizacoes-de-calendario-salesforce.html" class="active">Oito visualizações de calendário</a></li>
+                        <li><a href="/pt-br/biblioteca-de-configuracoes-salesforce.html">Config Library</a></li>
+                        <li><a href="/pt-br/confianca-e-seguranca.html">Confiança e segurança</a></li>
+                        <li><a href="/pt-br/acessibilidade-vpat.html">Acessibilidade (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Soluções <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/pt-br/calendario-salesforce.html">Calendário Salesforce</a></li>
+                        <li><a href="/pt-br/reserva-de-salas-de-reuniao-salesforce.html">Reserva de salas de reunião</a></li>
+                        <li><a href="/pt-br/calendario-salesforce-staffing-e-recrutamento.html">Staffing e recrutamento</a></li>
+                        <li><a href="/pt-br/timesheet-salesforce-apontamento-de-horas.html">Timesheet e controle de horas</a></li>
+                        <li><a href="/pt-br/blog/varias-datas-campanha-salesforce.html">Calendário de campanhas</a></li>
+                        <li><a href="/pt-br/blog/calendario-salesforce-section-508-setor-publico.html">Governo / Section 508</a></li>
+                        <li><a href="/pt-br/agendamento-de-aulas-e-cursos-salesforce.html">Agendamento de aulas e cursos</a></li>
+                        <li><a href="/pt-br/calendario-de-reservas-experience-cloud-salesforce.html">Reservas no Experience Cloud</a></li>
+                        <li><a href="/pt-br/alternativa-salesforce-lightning-scheduler.html">vs. Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/pt-br/precos.html">Preços</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Documentação <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/pt-br/blog/calendario-salesforce-sem-codigo.html">Configuração sem código</a></li>
+                        <li><a href="/pt-br/primeiros-passos.html">Primeiros passos</a></li>
+                        <li><a href="/pt-br/guia-do-usuario.html">Guia do usuário</a></li>
+                        <li><a href="/pt-br/guia-fluxo-de-tela-salesforce.html">Guia de fluxo de tela</a></li>
+                        <li><a href="/pt-br/paginas-de-aplicativo-inicial-experience-cloud.html">Páginas de aplicativo, iniciais e do Experience Cloud</a></li>
+                        <li><a href="/pt-br/solucao-de-problemas.html">Solução de problemas</a></li>
+                        <li><a href="/pt-br/perguntas-frequentes.html">Perguntas frequentes</a></li>
+                    </ul>
+                </li>
+                <li><a href="/pt-br/blog/">Blog</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/pt-BR/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">Experimente a demo ao vivo</a></li>
+                <li><a href="/pt-br/avise-me-no-lancamento.html" class="nav-cta">Avise-me no lançamento</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Quais visualizações um calendário do Salesforce pode mostrar?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "O MultiDatePick mostra os mesmos registros do Salesforce em oito visualizações a partir de um único componente: Calendário (uma grade mensal), Linha do tempo (recursos por datas), Semana (uma grade por hora), Ocupação (um mapa de calor de capacidade), Agenda (uma lista por data), Mapa (registros marcados pelo endereço), Gantt (tarefas como barras, com vínculos e marcos) e Kanban (cartões em colunas por status, responsável ou prazo). O administrador escolhe a visualização padrão e o seletor de cada página, sem código."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Existe um calendário multiusuário no Salesforce?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "O Calendário padrão consegue sobrepor os calendários de colegas ao seu. O MultiDatePick vai além nos seus próprios objetos: aponte o recurso para User e a visualização Semana mostra as reservas de todos em uma única grade, a Linha do tempo dá uma linha para cada pessoa e a Ocupação mostra quem está acima da capacidade."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Um calendário do Salesforce pode mostrar registros em um mapa?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Sim. A visualização Mapa do MultiDatePick marca cada registro pelo próprio endereço ou pelo endereço do seu recurso, ao lado de uma lista em ordem de data. Ela usa o mapa nativo do Salesforce, então não é preciso licença do Salesforce Maps. Ative-a no Assistente de Configuração."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Cada página pode oferecer visualizações diferentes?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Sim. View (Exibição) define em qual visualização o calendário abre, e Available Views (Visualizações Disponíveis) define o seletor. Uma página de salas pode oferecer Linha do tempo e Ocupação, enquanto uma página para celular oferece só Agenda."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Preciso de código para alternar entre visualizações?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Não. As visualizações são configurações no Assistente de Configuração e no Lightning App Builder. Todas leem os mesmos registros e salvam do mesmo jeito, então trocar de visualização nunca muda o que uma reserva significa."
+                        }
+                    }
+                ],
+                "inLanguage": "pt-BR"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/marketing/salesforce-calendario-sete-visualizacoes.png",
+                "caption": "As oito visualizações de calendário do Salesforce lado a lado: Calendário, Linha do tempo, Semana, Ocupação, Agenda e Mapa acima de um gráfico de Gantt de um projeto e de um quadro Kanban",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/salesforce-calendario-sete-visualizacoes-demo.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/pt-br/views/salesforce-calendario-sete-visualizacoes-demo-poster.png",
+                "caption": "Visualizações de calendário Salesforce em um componente, animado: Reserva de espaços do escritório em cinco visualizações, Visitas a clientes em um Mapa e depois a obra de uma clínica em Gantt e Kanban",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/grafico-de-gantt-salesforce-visualizacao.png",
+                "caption": "Gantt, uma das visualizações de calendário do Salesforce: um projeto de mudança de escritório com fases, subtarefas, percentual concluído, marcos, linhas de dependência e o caminho crítico",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/kanban/quadro-kanban-salesforce.png",
+                "caption": "Kanban, uma das visualizações de calendário do Salesforce: solicitações de serviço como cartões nas colunas New, In Progress, Waiting e Done, com In Progress em âmbar no limite",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/salesforce-linha-do-tempo-arrastar-para-reagendar.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/pt-br/views/salesforce-linha-do-tempo-arrastar-para-reagendar-poster.png",
+                "caption": "Reagendar na linha do tempo do Salesforce, animado: a borda de um projeto puxada dois dias, outro deslocado dois dias para frente, com as novas datas na barra",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/salesforce-calendario-visualizacao-mensal-demo.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/pt-br/views/salesforce-calendario-visualizacao-mensal-demo-poster.png",
+                "caption": "Visualização de calendário mensal no Salesforce, animado: escolher um consultor preenche o mês com barras de status, e um dia sob o mouse lista atendimentos por cliente e hora",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/salesforce-linha-do-tempo-recursos-demo.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/pt-br/views/salesforce-linha-do-tempo-recursos-demo-poster.png",
+                "caption": "Linha do tempo entre as visualizações de calendário do Salesforce, animado: três consultores nas linhas, projetos em barras, um cartão e zoom de Semana para Mês",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/salesforce-calendario-visualizacao-semanal-demo.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/pt-br/views/salesforce-calendario-visualizacao-semanal-demo-poster.png",
+                "caption": "Visualização Semana no Salesforce, animado: as reuniões de um consultor por hora, depois outro consultor escolhido, blocos do tamanho da duração e um cartão ao passar o mouse",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/salesforce-mapa-de-calor-ocupacao-demo.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/pt-br/views/salesforce-mapa-de-calor-ocupacao-demo-poster.png",
+                "caption": "Ocupação, uma das visualizações de calendário do Salesforce, animado: o máximo de reservas ao mesmo tempo sobre a capacidade de três salas compartilhadas por dia, um dia 4/4 aberto",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/salesforce-calendario-visualizacao-agenda-demo.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/pt-br/views/salesforce-calendario-visualizacao-agenda-demo-poster.png",
+                "caption": "Visualização de agenda no Salesforce, animado: próximos atendimentos por data, como Grace Kim e Blue Ridge Clinic, com etiquetas de status e cartões",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/salesforce-linha-do-tempo-de-recursos.png",
+                "caption": "Pessoas como recursos na linha do tempo do Salesforce: três consultores nas linhas e projetos como Nakamura Trust e Halberd Robotics Inc. em uma barra cada",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/calendario-salesforce-visualizacao-de-mapa.png",
+                "caption": "Mapa, uma das visualizações de calendário do Salesforce: nove visitas a clientes por data e endereço ao lado de um mapa de Dallas e Fort Worth",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/calendario-salesforce-seletor-de-local-mapa.png",
+                "caption": "Além das visualizações de calendário do Salesforce, um seletor de local: três escritórios em Dallas e Fort Worth, cada um com endereço e próximo horário livre",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/pt-br/views/salesforce-calendario-visualizacao-semanal.png",
+                "caption": "Semana da equipe nas visualizações de calendário do Salesforce: reuniões de todos os consultores numa grade, sobreposições lado a lado, pausas e Dia de folga",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Oito visualizações de calendário, um componente Salesforce",
+        "datePublished": "2026-08-21",
+        "dateModified": "2026-12-01",
+        "author": {
+            "@type": "Organization",
+            "name": "MultiDatePick"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "MultiDatePick"
+        },
+        "mainEntityOfPage": "https://multidatepick.com/pt-br/blog/visualizacoes-de-calendario-salesforce.html",
+        "description": "Uma grade mensal não responde a toda pergunta de agendamento. Linha do tempo, semana, ocupação, agenda, mapa e Gantt ao lado, escolhidas por página.",
+        "image": "https://multidatepick.com/images/pt-br/blog/visualizacoes-de-calendario-salesforce.png",
+        "inLanguage": "pt-BR"
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Oito visualizações de calendário, um componente Salesforce</h1>
+                <p class="subtitle">Uma grade mensal tem o formato errado para metade das perguntas de agendamento que as pessoas realmente fazem. Veja por que adicionamos mais sete visualizações, e como escolher entre elas virou um campo de configuração em vez de uma reconstrução.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">Publicado em 21 de agosto de 2026 &middot; Atualizado em 1º de dezembro de 2026 &middot; MultiDatePick</p>
+                <div class="sc-answer"><p class="sc-answer__q">Quais visualizações um calendário do Salesforce pode mostrar?</p><p>O MultiDatePick mostra os mesmos registros do Salesforce em oito visualizações a partir de um único componente: Calendário (uma grade mensal), Linha do tempo (recursos por datas), Semana (uma grade por hora), Ocupação (um mapa de calor de capacidade), Agenda (uma lista por data), Mapa (registros marcados pelo endereço), Gantt (tarefas como barras, com vínculos e marcos) e Kanban (cartões em colunas por status, responsável ou prazo). O administrador escolhe a visualização padrão e o seletor de cada página, sem código.</p></div>
+
+                <p class="sc-lead">Todo calendário começa como uma grade mensal, porque é isso que a palavra faz a gente imaginar. Aí as pessoas começam a fazer perguntas que ela não responde. "Quem está livre quinta à tarde?" "A Sala 4 está lotada na semana que vem?" "Qual técnico está acima da capacidade?" A grade tem todos esses dados. Só obriga você a garimpá-los.</p>
+
+                <p>Agora o MultiDatePick mostra os mesmos registros de oito formas. Um componente, um único mapeamento de campos, um só caminho de gravação e uma configuração <strong>View (Exibição)</strong> que muda o layout.</p>
+                <figure class="sc-shot">
+                    <img src="/images/pt-br/views/salesforce-calendario-sete-visualizacoes-demo-poster.png" data-gif="/images/pt-br/views/salesforce-calendario-sete-visualizacoes-demo.webp" alt="Visualizações de calendário Salesforce em um componente, animado: Reserva de espaços do escritório em cinco visualizações, Visitas a clientes em um Mapa e depois a obra de uma clínica em Gantt e Kanban" loading="lazy" style="width:100%;max-width:100%;height:auto;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border:1px solid #E2E8F0;display:block;" width="1100" height="946" data-zoomable>
+                    <figcaption>As oito visualizações: reservas de espaços do escritório como mês, linha do tempo, semana, mapa de calor e lista, visitas a clientes em um mapa e a obra de uma clínica como gráfico de Gantt e quadro Kanban.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">As oito visualizações, e a pergunta que cada uma responde</h2>
+
+                <p>Cada visualização foi feita para uma pergunta. Os mesmos registros por baixo, desenhados do jeito que aquela pergunta pede.</p>
+
+                <div class="vb-views">
+                <article class="vb-view" style="--vb-c:#0176D3;">
+                    <div class="vb-text">
+                        <span class="vb-tag">Calendário</span>
+                        <h3>O que acontece no dia 14?</h3>
+                        <p>Um mês por vez, com cada dia preenchido pelo status do que está reservado nele. Dias com status misturados mostram todos os status que têm. É a padrão, e continua sendo a resposta certa na maioria das vezes.</p>
+                        <span class="vb-mode">Interativa</span>
+                    </div>
+                    <figure class="vb-media">
+                        <img src="/images/pt-br/views/salesforce-calendario-visualizacao-mensal-demo-poster.png" data-gif="/images/pt-br/views/salesforce-calendario-visualizacao-mensal-demo.webp" alt="Visualização de calendário mensal no Salesforce, animado: escolher um consultor preenche o mês com barras de status, e um dia sob o mouse lista atendimentos por cliente e hora" loading="lazy" decoding="async" width="900" height="818" data-zoomable>
+                    </figure>
+                </article>
+                <article class="vb-view vb-flip" style="--vb-c:#F97316;">
+                    <div class="vb-text">
+                        <span class="vb-tag">Linha do tempo</span>
+                        <h3>Qual recurso está livre, e quando?</h3>
+                        <p>Recursos na lateral, datas no topo. Uma reserva de três dias aparece como uma única barra, reservas sobrepostas se empilham em faixas, e uma faixa de capacidade mostra o quanto cada dia está cheio. Dê zoom de um único dia até o mês inteiro, e arraste uma barra para movê-la ou esticá-la. <a href="/pt-br/blog/linha-do-tempo-salesforce.html">Mais sobre a visualização Linha do tempo</a>.</p>
+                        <span class="vb-mode">Interativa</span>
+                    </div>
+                    <figure class="vb-media">
+                        <img src="/images/pt-br/views/salesforce-linha-do-tempo-recursos-demo-poster.png" data-gif="/images/pt-br/views/salesforce-linha-do-tempo-recursos-demo.webp" alt="Linha do tempo entre as visualizações de calendário do Salesforce, animado: três consultores nas linhas, projetos em barras, um cartão e zoom de Semana para Mês" loading="lazy" decoding="async" width="1100" height="1000" data-zoomable>
+                    </figure>
+                </article>
+                <article class="vb-view" style="--vb-c:#16A34A;">
+                    <div class="vb-text">
+                        <span class="vb-tag">Semana</span>
+                        <h3>Quem está livre na quinta às 14h?</h3>
+                        <p>Sete dias na horizontal, horário de funcionamento na vertical, cada reserva do tamanho real da sua duração. Reservas sobrepostas ficam lado a lado nas próprias cores de status, e a faixa ao lado delas continua livre para você adicionar mais uma.</p>
+                        <span class="vb-mode">Interativa</span>
+                    </div>
+                    <figure class="vb-media">
+                        <img src="/images/pt-br/views/salesforce-calendario-visualizacao-semanal-demo-poster.png" data-gif="/images/pt-br/views/salesforce-calendario-visualizacao-semanal-demo.webp" alt="Visualização Semana no Salesforce, animado: as reuniões de um consultor por hora, depois outro consultor escolhido, blocos do tamanho da duração e um cartão ao passar o mouse" loading="lazy" decoding="async" width="1000" height="1080" data-zoomable>
+                    </figure>
+                </article>
+                <article class="vb-view vb-flip" style="--vb-c:#7C3AED;">
+                    <div class="vb-text">
+                        <span class="vb-tag">Ocupação</span>
+                        <h3>Quem está acima da capacidade?</h3>
+                        <p>Reservado contra a capacidade, por recurso e por dia, em uma única escala de azul. Dias com reserva acima da capacidade ganham um anel laranja, e uma linha combinada soma a equipe. Clique em qualquer célula para entrar na semana daquele recurso. <a href="/pt-br/blog/mapa-de-calor-ocupacao-salesforce.html">Mais sobre o mapa de calor de ocupação</a>.</p>
+                        <span class="vb-mode vb-ro">Somente leitura</span>
+                    </div>
+                    <figure class="vb-media">
+                        <img src="/images/pt-br/views/salesforce-mapa-de-calor-ocupacao-demo-poster.png" data-gif="/images/pt-br/views/salesforce-mapa-de-calor-ocupacao-demo.webp" alt="Ocupação, uma das visualizações de calendário do Salesforce, animado: o máximo de reservas ao mesmo tempo sobre a capacidade de três salas compartilhadas por dia, um dia 4/4 aberto" loading="lazy" decoding="async" width="880" height="780" data-zoomable>
+                    </figure>
+                </article>
+                <article class="vb-view" style="--vb-c:#0F766E;">
+                    <div class="vb-text">
+                        <span class="vb-tag">Agenda</span>
+                        <h3>O que vem a seguir?</h3>
+                        <p>Uma lista simples dos próximos 60 dias, agrupada por data, com os horários, os status e os campos que você escolher. Fácil de ler no celular e na troca de turno.</p>
+                        <span class="vb-mode vb-ro">Somente leitura</span>
+                    </div>
+                    <figure class="vb-media">
+                        <img src="/images/pt-br/views/salesforce-calendario-visualizacao-agenda-demo-poster.png" data-gif="/images/pt-br/views/salesforce-calendario-visualizacao-agenda-demo.webp" alt="Visualização de agenda no Salesforce, animado: próximos atendimentos por data, como Grace Kim e Blue Ridge Clinic, com etiquetas de status e cartões" loading="lazy" decoding="async" width="700" height="860" data-zoomable>
+                    </figure>
+                </article>
+                <article class="vb-view vb-flip" id="map" style="--vb-c:#DC2626;">
+                    <div class="vb-text">
+                        <span class="vb-tag">Mapa</span>
+                        <h3>Para onde todo mundo vai?</h3>
+                        <p>Cada registro marcado em um mapa pelo próprio endereço ou pelo do seu recurso, ao lado de uma lista dos mesmos registros em ordem de data. Clique em um marcador ou em uma linha para abrir o cartão ao passar o mouse do registro, com os botões. O Mapa é opcional: o administrador o ativa no Assistente de Configuração.</p>
+                        <span class="vb-mode vb-ro">Somente leitura</span>
+                    </div>
+                    <figure class="vb-media">
+                        <img src="/images/pt-br/views/calendario-salesforce-visualizacao-de-mapa.png" alt="Mapa, uma das visualizações de calendário do Salesforce: nove visitas a clientes por data e endereço ao lado de um mapa de Dallas e Fort Worth" title="Visualização de mapa do calendário Salesforce" width="2000" height="1142" loading="lazy" decoding="async" data-zoomable>
+                    </figure>
+                </article>
+                <article class="vb-view" id="gantt" style="--vb-c:#4F46E5;">
+                    <div class="vb-text">
+                        <span class="vb-tag">Gantt</span>
+                        <h3>O que está atrasado e o que aguarda por isso?</h3>
+                        <p>Cada registro vira uma barra do início ao fim, agrupada em fases ou projetos, com percentual concluído, marcos e as tarefas que ele aguarda. Arraste uma barra e as tarefas que aguardam por ela se movem junto, e o caminho crítico mostra quais não podem atrasar. O Gantt é opcional: o administrador o ativa no Assistente de Configuração. <a href="/pt-br/grafico-de-gantt-salesforce.html">Mais sobre o gráfico de Gantt no Salesforce</a>.</p>
+                        <span class="vb-mode">Interativa</span>
+                    </div>
+                    <figure class="vb-media">
+                        <img src="/images/pt-br/views/grafico-de-gantt-salesforce-visualizacao.png" alt="Gantt, uma das visualizações de calendário do Salesforce: um projeto de mudança de escritório com fases, subtarefas, percentual concluído, marcos, linhas de dependência e o caminho crítico" loading="lazy" decoding="async" width="2000" height="1433" data-zoomable>
+                    </figure>
+                </article>
+                <article class="vb-view" id="kanban" style="--vb-c:#0891B2;">
+                    <div class="vb-text">
+                        <span class="vb-tag">Kanban</span>
+                        <h3>Em que etapa está cada coisa?</h3>
+                        <p>Cada registro é um cartão em uma coluna por status, responsável, sala, fase ou semana do prazo, com limites WIP e totais. Arraste um cartão para a próxima coluna e ele é salvo com as mesmas verificações de qualquer outra alteração: capacidade, fechamentos e os vínculos do plano. O Kanban é opcional: o administrador o ativa no Assistente de Configuração. <a href="/pt-br/quadro-kanban-salesforce.html">Saiba mais sobre o quadro Kanban no Salesforce</a>.</p>
+                        <span class="vb-mode">Interativa</span>
+                    </div>
+                    <figure class="vb-media">
+                        <img src="/images/pt-br/kanban/quadro-kanban-salesforce.png" alt="Kanban, uma das visualizações de calendário do Salesforce: solicitações de serviço como cartões nas colunas New, In Progress, Waiting e Done, com In Progress em âmbar no limite" loading="lazy" decoding="async" width="2000" height="1884" data-zoomable>
+                    </figure>
+                </article>
+                </div>
+
+                <p class="vb-aside">Ocupação, Agenda e Mapa são somente leitura de propósito: elas respondem a uma pergunta em vez de receber uma reserva. As outras cinco são totalmente interativas.</p>
+
+                <h2 id="map-view" style="margin-top:44px;">A visualização de mapa do calendário Salesforce e um seletor de local</h2>
+
+                <p>A visualização Mapa lê um endereço do registro ou do seu recurso: um campo de texto, um campo de Endereço composto ou campos de latitude e longitude. Os endereços de Conta, Contato e Lead recebem latitude e longitude da geocodificação do próprio Salesforce, e um único mapa pode mostrar dezenas de locais com latitude e longitude. É o mapa nativo do Salesforce, então não há licença do Salesforce Maps para comprar.</p>
+
+                <p>Os calendários de reserva ganham o mesmo mapa como <strong>seletor de local</strong>. Em vez de uma lista suspensa de agências, as pessoas veem todos os locais no mapa e em uma lista, cada um com seu próximo horário livre, e escolhem um. Depois da escolha, ele se recolhe em uma linha, e o calendário continua à vista.</p>
+
+                <figure class="sc-shot">
+                    <img src="/images/pt-br/views/calendario-salesforce-seletor-de-local-mapa.png" alt="Além das visualizações de calendário do Salesforce, um seletor de local: três escritórios em Dallas e Fort Worth, cada um com endereço e próximo horário livre" loading="lazy" style="width:100%;max-width:100%;height:auto;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border:1px solid #E2E8F0;display:block;" width="2000" height="1176" data-zoomable>
+                    <figcaption>O seletor de local: todas as agências no mapa e na lista, cada uma com seu próximo horário livre.</figcaption>
+                </figure>
+
+                <div class="sc-note">Em um site público do Experience Cloud, adicione <code>maps.a.forceusercontent.com</code> como site confiável para frames no Experience Builder para que os convidados vejam o mapa. O Assistente de Configuração lembra você disso em todo lugar onde o mapa estiver ativado.</div>
+
+                <h2 style="margin-top:44px;">Oito visualizações, uma única definição de reserva</h2>
+
+                <p>A versão habitual desta história termina com um segundo componente: campos próprios, lógica de gravação própria, bugs próprios. Aqui, as oito visualizações leem os mesmos registros pelo mesmo mapeamento de campos, respeitam as mesmas regras de conflito e as mesmas datas bloqueadas e gravam pelo mesmo caminho. Trocar de Calendário para Linha do tempo não tem como mudar o que uma reserva significa, porque só existe uma definição de reserva.</p>
+
+
+                <figure class="sc-shot">
+                    <img src="/images/pt-br/marketing/salesforce-calendario-sete-visualizacoes.png" alt="As oito visualizações de calendário do Salesforce lado a lado: Calendário, Linha do tempo, Semana, Ocupação, Agenda e Mapa acima de um gráfico de Gantt de um projeto e de um quadro Kanban" loading="lazy" style="width:100%;max-width:100%;height:auto;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border:1px solid #E2E8F0;display:block;" width="2000" height="1885" data-zoomable>
+                    <figcaption>Os oito layouts, a partir de um único componente. Toda visualização lê os mesmos campos e salva do mesmo jeito.</figcaption>
+                </figure>
+
+                <p>Duas configurações controlam isso:</p>
+
+                <div class="sc-cards">
+                    <div class="sc-card">
+                        <h3>Exibição (View)</h3>
+                        <p>Em qual layout o componente abre: qualquer um dos oito, inclusive Mapa, Gantt e Kanban.</p>
+                    </div>
+                    <div class="sc-card">
+                        <h3>Visualizações Disponíveis (Available Views)</h3>
+                        <p>As visualizações que o seletor oferece. Deixe em branco para oferecer Calendário, Linha do tempo, Semana, Ocupação e Agenda, adicione <code>map</code>, <code>gantt</code> ou <code>kanban</code> para as visualizações Mapa, Gantt e Kanban, ou limite às duas que fazem sentido para esta página.</p>
+                    </div>
+                </div>
+
+                <p>Assim, um componente vira três ferramentas diferentes. A página de escala de turnos de um líder de equipe abre na Semana, porque turno é um problema de horário. A página de reserva de salas de um gestor de facilities abre no Calendário, com Linha do tempo e Ocupação ao lado, porque sala é um problema de capacidade. Um painel na parede abre na Agenda e não oferece nada editável.</p>
+
+                <div class="sc-note">
+                    <strong>A visualização padrão está sempre no seletor</strong>, esteja ela listada em Available Views ou não. Essa lista só precisa dos extras, o que elimina toda uma categoria de confusão do tipo "restringi as visualizações e minha própria padrão sumiu".</div>
+
+                <h2 style="margin-top:44px;">Escolha a visualização para cada página</h2>
+
+                <p>Uma configuração de calendário para a organização inteira quase não serve para nada, porque uma empresa não faz uma pergunta só. Vendas quer a próxima semana. Operações quer o próximo trimestre. Um gerente de turno quer hoje, hora a hora. O financeiro quer um número de ocupação.</p>
+
+                <p>A visualização é definida em cada posicionamento do componente. Coloque o MultiDatePick em quatro páginas de registro, uma tela de fluxo, uma página inicial e um site público do Experience Cloud, e cada um pode ser uma visualização diferente dos mesmos objetos. Sem segunda instalação, sem mapeamentos de campos para manter sincronizados.</p>
+
+                <p>A Linha do tempo tem duas configurações próprias:</p>
+
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:28%;">Configuração</th><th>O que faz</th><th style="width:22%;">Nome da API</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td>Janela da Linha do Tempo (Dias) (Timeline Window (Days))</td>
+                        <td>Quantos dias aparecem na tela de uma vez. O padrão é 14. Um mês inteiro de colunas deixa cada reserva com uns vinte pixels de largura e corta todos os rótulos, então a janela existe para manter a visualização legível. Defina como 0 se quiser o mês inteiro.</td>
+                        <td><code>timelineWindowDays</code></td>
+                    </tr>
+                    <tr>
+                        <td>Max View Resources (Linhas a mostrar)</td>
+                        <td>Quantas linhas de recursos desenhar, das mais ocupadas para as menos. Evita que uma lista de oitenta salas transforme a visualização em um paredão.</td>
+                        <td><code>maxViewResources</code></td>
+                    </tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <p>Quando um recurso tem várias reservas sobrepostas, a linha dele se recolhe em uma única faixa com um contador e, com um clique, se expande em uma faixa por reserva. A densidade passa a ser uma escolha do usuário, e não algo que os dados impõem.</p>
+                <figure class="sc-shot">
+                    <img src="/images/pt-br/views/salesforce-linha-do-tempo-arrastar-para-reagendar-poster.png" data-gif="/images/pt-br/views/salesforce-linha-do-tempo-arrastar-para-reagendar.webp" alt="Reagendar na linha do tempo do Salesforce, animado: a borda de um projeto puxada dois dias, outro deslocado dois dias para frente, com as novas datas na barra" loading="lazy" decoding="async" data-zoomable width="880" height="880">
+                    <figcaption>Reagendar é arrastar. Puxe uma borda para esticar uma reserva, pegue o meio para movê-la. As novas datas aparecem na barra enquanto você arrasta, e ela é salva quando você solta.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Aponte o lookup de recurso para User e ele passa a agendar pessoas</h2>
+
+                <p>O lookup de recurso aponta para qualquer objeto. Salas dão reserva de salas. Equipamentos dão empréstimo de equipamentos. Aponte para <strong>User</strong> e cada visualização acima vira uma ferramenta de alocação de pessoas: a Linha do tempo é uma escala, a Semana uma grade de turnos, a Ocupação um painel de capacidade da equipe. Gestores perguntam "quem está acima da capacidade" sobre pessoas com muito mais frequência do que sobre salas.</p>
+
+                <figure class="sc-shot">
+                    <img src="/images/pt-br/views/salesforce-linha-do-tempo-de-recursos.png" alt="Pessoas como recursos na linha do tempo do Salesforce: três consultores nas linhas e projetos como Nakamura Trust e Halberd Robotics Inc. em uma barra cada" loading="lazy" style="width:100%;max-width:100%;height:auto;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border:1px solid #E2E8F0;display:block;" width="2000" height="1531" data-zoomable>
+                    <figcaption><strong>Pessoas como recursos.</strong> Cada linha aqui é uma pessoa. Defina o Resource Object API Name como User e sua própria equipe preenche as linhas do mesmo jeito.</figcaption>
+                </figure>
+
+                <div class="sc-note">Duas observações práticas se você testar isso. O User não tem um campo de capacidade padrão, então crie um personalizado se quiser que a Ocupação mostre percentuais em vez de contagens brutas. E se você apontar o Business Hours Start Field e o Business Hours End Field para campos do User, a grade da Semana respeita o horário de trabalho de cada pessoa em vez de um único intervalo para a organização toda.</div>
+
+                <p>A biblioteca tem duas configurações prontas exatamente para isso: <strong>Planejamento de Capacidade da Equipe</strong>, que abre na Linha do tempo com o mapa de calor de Ocupação a um clique, e <strong>Escala de Turnos da Equipe</strong>, que abre na Linha do tempo. As duas usam User como recurso.</p>
+
+                <h2 id="multi-user-calendar" style="margin-top:44px;">Um calendário multiusuário: a semana de todos em uma só tela</h2>
+
+                <p>A pergunta por trás da maioria das buscas por “calendário multiusuário” é simples: quem está livre, e quando, na equipe inteira. Com User como recurso, a visualização Semana desenha as reservas de cada pessoa em uma única grade, com reuniões sobrepostas lado a lado e intervalos e folgas marcados. A Linha do tempo dá uma linha para cada pessoa, e a Ocupação mostra quem está acima da capacidade. Escolha uma pessoa na lista de recursos e as mesmas visualizações se limitam a ela.</p>
+
+                <figure class="sc-shot">
+                    <img src="/images/pt-br/views/salesforce-calendario-visualizacao-semanal.png" alt="Semana da equipe nas visualizações de calendário do Salesforce: reuniões de todos os consultores numa grade, sobreposições lado a lado, pausas e Dia de folga" loading="lazy" style="width:100%;max-width:100%;height:auto;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,0.08);border:1px solid #E2E8F0;display:block;" width="2000" height="1805" data-zoomable>
+                    <figcaption>A semana da equipe inteira em uma única grade. Reuniões sobrepostas ficam lado a lado.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Toda configuração da biblioteca agora já vem com uma visualização escolhida</h2>
+
+                <p>Escolher uma visualização padrão é uma questão de julgamento, e é mais fácil copiar uma escolha do que fazê-la. Por isso, toda configuração da <a href="/pt-br/biblioteca-de-configuracoes-salesforce.html">Config Library</a> agora abre em uma visualização escolhida de acordo com seu propósito real, e quase todas acrescentam uma lista para o seletor:</p>
+
+                <div class="vb-configs">
+                    <div class="vb-cfg"><span class="vb-cfg-what">Configurações de salas, mesas, frota e laboratórios</span><span class="vb-pills"><b style="--vb-c:#F97316;">Linha do tempo</b><b style="--vb-c:#7C3AED;">Ocupação</b></span><span class="vb-cfg-why">quem está com o quê, e o quanto está cheio</span></div>
+                    <div class="vb-cfg"><span class="vb-cfg-what">Configurações de turnos e agendamentos</span><span class="vb-pills"><b style="--vb-c:#16A34A;">Semana</b></span><span class="vb-cfg-why">abrem nos horários do dia</span></div>
+                    <div class="vb-cfg"><span class="vb-cfg-what">Folgas, bloqueios e outros intervalos de datas</span><span class="vb-pills"><b style="--vb-c:#F97316;">Linha do tempo</b></span><span class="vb-cfg-why">um registro de vários dias aparece como uma única barra</span></div>
+                    <div class="vb-cfg"><span class="vb-cfg-what">Configurações só de datas</span><span class="vb-pills"><b style="--vb-c:#0176D3;">Calendário</b><b style="--vb-c:#0F766E;">Agenda</b></span><span class="vb-cfg-why">a Agenda como companheira somente leitura</span></div>
+                    <div class="vb-cfg"><span class="vb-cfg-what">Qualquer uma com campo de capacidade</span><span class="vb-pills"><b style="--vb-c:#7C3AED;">Ocupação</b></span><span class="vb-cfg-why">percentuais da capacidade</span></div>
+                    <div class="vb-cfg"><span class="vb-cfg-what">Planos de projeto, lançamentos e obras</span><span class="vb-pills"><b style="--vb-c:#4F46E5;">Gantt</b><b style="--vb-c:#F97316;">Linha do tempo</b><b style="--vb-c:#0891B2;">Kanban</b></span><span class="vb-cfg-why">fases, vínculos e o caminho crítico</span></div>
+                    <div class="vb-cfg"><span class="vb-cfg-what">Conteúdo, auditorias, manutenção e empréstimos</span><span class="vb-pills"><b style="--vb-c:#0176D3;">Calendário</b><b style="--vb-c:#0891B2;">Kanban</b></span><span class="vb-cfg-why">os mesmos registros como quadro por etapa</span></div>
+                    <div class="vb-cfg"><span class="vb-cfg-what">Visitas de campo e visitas a imóveis</span><span class="vb-pills"><b style="--vb-c:#F97316;">Linha do tempo</b><b style="--vb-c:#16A34A;">Semana</b><b style="--vb-c:#DC2626;">Mapa</b></span><span class="vb-cfg-why">onde cada visita acontece</span></div>
+                </div>
+                <div class="sc-note"><strong>A padrão é sempre uma visualização editável.</strong> Uma padrão somente leitura esconderia a função principal da configuração, então Ocupação e Agenda só são oferecidas como complemento.</div>
+
+                <p style="margin-top:18px;">Importe qualquer uma delas, remapeie os nomes de campo para o seu esquema, e a escolha de visualização vem junto.</p>
+
+                <h2 style="margin-top:44px;">Perguntas frequentes</h2>
+                <div class="tl-faq">
+                    <details><summary>Quais visualizações um calendário do Salesforce pode mostrar?</summary><p>O MultiDatePick mostra os mesmos registros do Salesforce em oito visualizações a partir de um único componente: Calendário (uma grade mensal), Linha do tempo (recursos por datas), Semana (uma grade por hora), Ocupação (um mapa de calor de capacidade), Agenda (uma lista por data), Mapa (registros marcados pelo endereço), Gantt (tarefas como barras, com vínculos e marcos) e Kanban (cartões em colunas por status, responsável ou prazo). O administrador escolhe a visualização padrão e o seletor de cada página, sem código.</p></details>
+                    <details><summary>Existe um calendário multiusuário no Salesforce?</summary><p>O Calendário padrão consegue sobrepor os calendários de colegas ao seu. O MultiDatePick vai além nos seus próprios objetos: aponte o recurso para User e a visualização Semana mostra as reservas de todos em uma única grade, a Linha do tempo dá uma linha para cada pessoa e a Ocupação mostra quem está acima da capacidade.</p></details>
+                    <details><summary>Um calendário do Salesforce pode mostrar registros em um mapa?</summary><p>Sim. A visualização Mapa do MultiDatePick marca cada registro pelo próprio endereço ou pelo endereço do seu recurso, ao lado de uma lista em ordem de data. Ela usa o mapa nativo do Salesforce, então não é preciso licença do Salesforce Maps. Ative-a no Assistente de Configuração.</p></details>
+                    <details><summary>Cada página pode oferecer visualizações diferentes?</summary><p>Sim. View (Exibição) define em qual visualização o calendário abre, e Available Views (Visualizações Disponíveis) define o seletor. Uma página de salas pode oferecer Linha do tempo e Ocupação, enquanto uma página para celular oferece só Agenda.</p></details>
+                    <details><summary>Preciso de código para alternar entre visualizações?</summary><p>Não. As visualizações são configurações no Assistente de Configuração e no Lightning App Builder. Todas leem os mesmos registros e salvam do mesmo jeito, então trocar de visualização nunca muda o que uma reserva significa.</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>Um componente. Oito visualizações. Sem segunda instalação.</h2>
+                    <p>Alterne entre as visualizações na demo ao vivo, ou veja em qual visualização cada cenário abre na <a href="/pt-br/biblioteca-de-configuracoes-salesforce.html">Config Library</a>.</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/pt-BR/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-calendar-views" class="btn btn-demo" target="_blank" rel="noopener">Experimente a demo ao vivo</a> <a href="/pt-br/avise-me-no-lancamento.html" class="btn btn-primary">Avise-me no lançamento</a> <a href="/pt-br/primeiros-passos.html" class="btn btn-secondary">Primeiros passos</a>
+                    </div>
+                    <ul class="check-list"><li>$25/usuário/mês, todos os recursos</li><li>Teste grátis de 30 dias, sem cartão</li><li>100% nativo do Salesforce</li><li>Nenhum código para escrever</li><li>Aprovado no Security Review do Salesforce</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">Quer saber quando saem novas funcionalidades? <a href="#updates">Receba as novidades por e-mail</a>. Cinco por ano, mais nada.</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>Leia também</h3>
+                    <ul>
+                        <li><a href="/pt-br/blog/linha-do-tempo-salesforce.html">A linha do tempo no Salesforce em detalhe</a></li>
+                        <li><a href="/pt-br/blog/mapa-de-calor-ocupacao-salesforce.html">O mapa de calor de ocupação no Salesforce em detalhe</a></li>
+                        <li><a href="/pt-br/grafico-de-gantt-salesforce.html">O gráfico de Gantt no Salesforce para cronogramas de projeto</a></li>
+                        <li><a href="/pt-br/quadro-kanban-salesforce.html">O quadro Kanban no Salesforce com limites WIP</a></li>
+                        <li><a href="/pt-br/blog/assistente-de-configuracao-calendario-salesforce.html">Como configurar um calendário sem escrever código</a></li>
+                        <li><a href="/pt-br/blog/evitar-reservas-duplicadas-salesforce.html">Como evitar reservas duplicadas no Salesforce</a></li>
+                        <li><a href="/pt-br/blog/seletor-de-horarios-calendario-salesforce.html">Mostrar só os horários disponíveis no Salesforce</a></li>
+                        <li><a href="/pt-br/calendario-de-reservas-salesforce.html">O calendário de reservas para Salesforce</a></li>
+                        <li><a href="/pt-br/calendario-salesforce-staffing-e-recrutamento.html">Agendamento para staffing e recrutamento</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">Receba as novidades do MultiDatePick</h2>
+                <p>Cinco e-mails por ano. Só as novas funcionalidades, mais nada.</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/pt-br/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="pt-BR" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>Não preencha este campo<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">Seu e-mail corporativo</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="voce@empresa.com.br"> <button type="submit" class="ub-btn">Inscrever-me</button>
+                </div>
+                <p class="ub-fine"><a href="/pt-br/politica-de-privacidade.html#email-updates">Cancele quando quiser</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/pt-br/" class="logo">
+                        <img src="/images/logo.png" alt="Logotipo do MultiDatePick: calendário de várias datas e reserva de recursos para Salesforce" width="180" height="45">
+                    </a>
+                    <p>Reservas, calendários e gráficos de Gantt em qualquer objeto do Salesforce. Sem código.</p>
+                </div>
+                <div class="footer-links">
+                    <h2>Produto</h2>
+                    <ul>
+                        <li><a href="/pt-br/calendario-de-reservas-salesforce.html">Reservar salas e pessoas</a></li>
+                        <li><a href="/pt-br/seletor-de-varias-datas-salesforce.html">Escolher várias datas</a></li>
+                        <li><a href="/pt-br/seletor-de-data-e-hora-salesforce.html">Escolher datas e horários</a></li>
+                        <li><a href="/pt-br/grafico-de-gantt-salesforce.html">Planejar com gráfico de Gantt</a></li>
+                        <li><a href="/pt-br/quadro-kanban-salesforce.html">Acompanhe o trabalho em um quadro Kanban</a></li>
+                        <li><a href="/pt-br/blog/visualizacoes-de-calendario-salesforce.html">Oito visualizações de calendário</a></li>
+                        <li><a href="/pt-br/biblioteca-de-configuracoes-salesforce.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Soluções</h2>
+                    <ul>
+                        <li><a href="/pt-br/calendario-salesforce.html">Calendário Salesforce</a></li>
+                        <li><a href="/pt-br/reserva-de-salas-de-reuniao-salesforce.html">Reserva de salas de reunião</a></li>
+                        <li><a href="/pt-br/calendario-salesforce-staffing-e-recrutamento.html">Staffing e recrutamento</a></li>
+                        <li><a href="/pt-br/timesheet-salesforce-apontamento-de-horas.html">Timesheet e controle de horas</a></li>
+                        <li><a href="/pt-br/blog/varias-datas-campanha-salesforce.html">Calendário de campanhas</a></li>
+                        <li><a href="/pt-br/blog/calendario-salesforce-section-508-setor-publico.html">Governo / Section 508</a></li>
+                        <li><a href="/pt-br/agendamento-de-aulas-e-cursos-salesforce.html">Agendamento de aulas e cursos</a></li>
+                        <li><a href="/pt-br/calendario-de-reservas-experience-cloud-salesforce.html">Reservas no Experience Cloud</a></li>
+                        <li><a href="/pt-br/alternativa-salesforce-lightning-scheduler.html">vs. Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Documentação</h2>
+                    <ul>
+                        <li><a href="/pt-br/primeiros-passos.html">Primeiros passos</a></li>
+                        <li><a href="/pt-br/guia-do-usuario.html">Guia do usuário</a></li>
+                        <li><a href="/pt-br/guia-fluxo-de-tela-salesforce.html">Guia de fluxo de tela</a></li>
+                        <li><a href="/pt-br/paginas-de-aplicativo-inicial-experience-cloud.html">Páginas de aplicativo, iniciais e do Experience Cloud</a></li>
+                        <li><a href="/pt-br/solucao-de-problemas.html">Solução de problemas</a></li>
+                        <li><a href="/pt-br/perguntas-frequentes.html">Perguntas frequentes</a></li>
+                    </ul>
+                    <h2>Para desenvolvedores</h2>
+                    <ul>
+                        <li><a href="/pt-br/guia-do-desenvolvedor-calendario-salesforce.html">Guia do desenvolvedor</a></li>
+                        <li><a href="/pt-br/implantar-fluxo-vs-code.html">Implantar um fluxo (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Empresa</h2>
+                    <ul>
+                        <li><a href="/pt-br/precos.html">Preços</a></li>
+                        <li><a href="/pt-br/blog/">Blog</a></li>
+                        <li><a href="/pt-br/confianca-e-seguranca.html">Confiança e segurança</a></li>
+                        <li><a href="/pt-br/acessibilidade-vpat.html">Acessibilidade</a></li>
+                        <li><a href="/pt-br/avise-me-no-lancamento.html">Avise-me no lançamento</a></li>
+                        <li><a href="/pt-br/configuracao-personalizada-calendario-salesforce-gratis.html">Configuração personalizada grátis</a></li>
+                        <li><a href="/pt-br/programa-de-parceiros-salesforce.html">Parceiros Salesforce</a></li>
+                        <li><a href="mailto:support@multidatepick.com">Suporte</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. Todos os direitos reservados.</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/pt-br/politica-de-privacidade.html">Política de privacidade</a><a href="/pt-br/politica-de-privacidade.html#cookie-settings" data-mdp-consent="open">Configurações de cookies</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+    <!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="Idioma" translate="no"><ul><li><a href="/blog/salesforce-calendar-views.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/salesforce-kalenderansichten.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/vistas-calendario-salesforce.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/vues-calendrier-salesforce.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/viste-calendario-salesforce.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/visualizacoes-de-calendario-salesforce.html" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-calendar-views.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/salesforce-calendar-views.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/salesforce-calendar-views.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">Ampliar imagem</p><p data-k="expand-diagram">Ampliar diagrama</p><p data-k="close">Fechar</p><p data-k="prev-image">Imagem anterior</p><p data-k="next-image">Próxima imagem</p><p data-k="image-viewer">Visualizador de imagens</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>
