@@ -270,7 +270,7 @@
                     <tr><th style="width:16%;">页面类型</th><th style="width:26%;">在哪里构建</th><th style="width:28%;">如何上线</th><th style="width:30%;">谁需要访问权限</th></tr>
                     <tr><td><strong>应用程序页面</strong></td><td>Lightning App Builder，新建，应用程序页面</td><td>激活并添加到一个或多个应用程序（成为一个选项卡）</td><td>MultiDatePick - User 权限集</td></tr>
                     <tr><td><strong>主页</strong></td><td>Lightning App Builder，新建，主页</td><td>激活为组织默认主页，或在应用程序管理器的“页面”中按应用程序分别激活</td><td>MultiDatePick - User 权限集</td></tr>
-                    <tr><td><strong>Experience 站点</strong></td><td>Experience Builder，位于“自定义组件”下</td><td>发布站点</td><td>成员简档（或访客用户）：对象和字段的读取和创建权限，<strong>以及一条共享规则</strong>。公共站点：<a href="#guest-sites">访客清单</a></td></tr>
+                    <tr><td><strong>Experience 站点</strong></td><td>Experience Builder，位于“自定义组件”下</td><td>发布站点</td><td>成员简档（或访客用户）：对象和字段的读取和创建权限，访客还需<strong>一条共享规则</strong>，成员还需外部共享。公共站点：<a href="#guest-sites">访客清单</a>。已登录成员：<a href="#signed-in-members">成员清单</a></td></tr>
                 </table>
                 </div>
                 <p style="color:#5a6b7b;font-size:.95rem;"><em>主页小技巧：将 <strong>Existing Dates Mode</strong> 设为 <code>readonly</code>，即可得到一个只读的“已安排事项”视图。</em></p>
@@ -302,6 +302,25 @@
                 </table>
                 </div>
                 <p style="margin-top:14px;">正在规划公共预订页面？<a href="/zh/salesforce-calendar-experience-cloud-booking.html">在 Salesforce Experience Cloud 站点上实现自助预订</a>介绍了访客能做什么，以及应该向他们展示哪种视图。</p>
+                <h2 id="signed-in-members" style="margin-top:40px;">已登录成员：五步清单</h2>
+                <p>成员用自己的用户登录您的站点，因此日历知道是谁在使用。请为每位成员，或为成员共用的简档，完成全部五步。</p>
+                <div class="table-wrap">
+                <table class="property-table hae-grid">
+                    <tr><th style="width:5%;">#</th><th style="width:25%;">步骤</th><th style="width:70%;">需要设置的内容</th></tr>
+                    <tr><td>1</td><td><strong>许可证</strong></td><td>Customer Community 或 Partner Community 许可证。Company Communities 用户算作内部员工，而不是站点成员。</td></tr>
+                    <tr><td>2</td><td><strong>权限集</strong></td><td>为成员分配 <b>MultiDatePick - User</b>。没有它，日历只会显示暂时无法使用。</td></tr>
+                    <tr><td>3</td><td><strong>站点上的简档</strong></td><td>使用标准的 Customer Community User 简档？请在“设置”中的“数字体验设置”里打开<b>“允许使用标准外部简档”(Allow using standard external profiles)</b>。然后在 Experience Workspaces 的“管理”>“成员”中，把该简档添加为站点成员。</td></tr>
+                    <tr><td>4</td><td><strong>为客户所有人设置角色</strong></td><td>只有当成员所属客户的所有人有角色时，Salesforce 才会创建社区用户。请为该所有人分配一个角色。</td></tr>
+                    <tr><td>5</td><td><strong>外部共享</strong></td><td>Customer Community 用户无法使用共享规则。请通过外部组织范围默认设置或共享集，向他们开放预订对象和资源对象。</td></tr>
+                </table>
+                </div>
+                <h3 style="margin-top:24px;">成员能得到什么</h3>
+                <ul>
+                    <li>以成员自己的时区显示时间，上方有一行“时间以…显示”。</li>
+                    <li>当日历替成员设置状态时，不显示状态选择器。</li>
+                    <li>成员自己的每日上限直接画在日历上：已经约满的日期显示为关闭。</li>
+                    <li>所有消息都显示在日历内部，不会一闪而过。</li>
+                </ul>
             </div>
         </section>
         <!-- USE CASES -->
@@ -331,7 +350,7 @@
                     <tr><td><strong>“保存”按钮始终不出现</strong></td><td>四项中有一项为空。在记录页面之外，通常是 Static Parent Record Id。</td></tr>
                     <tr><td><strong>日历能加载，但保存失败</strong></td><td>缺少对象访问权限。分配 MultiDatePick - User 权限集；在站点上，为成员或访客简档授予读取和创建权限。</td></tr>
                     <tr><td><strong>保存时提示“字段不存在”</strong></td><td>API 名称拼写错误。请从“设置”的“对象管理器”中复制。命名空间前缀只用于其他软件包的对象（例如 <code>acme__Visit_Date__c</code>）。</td></tr>
-                    <tr><td><strong>站点成员看不到自己的记录</strong></td><td>在子对象上添加共享规则（或放宽组织范围默认设置）。</td></tr>
+                    <tr><td><strong>站点成员看不到自己的记录</strong></td><td>Customer Community 用户无法使用共享规则。请在预订对象和资源对象上使用外部组织范围默认设置或共享集。参见<a href="#signed-in-members">成员清单</a>。</td></tr>
                     <tr><td><strong>已保存的日期刷新后消失</strong></td><td>保持 <strong>Load Existing Dates</strong> 开启（默认即为开启）。</td></tr>
                     <tr><td><strong>Static Parent Record Id“无效”</strong></td><td>使用<em>父</em>对象（即关系字段 API 名称所指向的对象）的真实 15 或 18 位 Id。</td></tr>
                 </table>
