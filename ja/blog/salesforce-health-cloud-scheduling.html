@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce Health Cloud の予約管理: 診察室とケアプラン</title>
+    <meta name="description" content="Salesforce Health Cloud に診察室・医療機器の予約、ケアプランのガントチャート、ケアチームのカンバンボードを追加。任意のオブジェクトで、ノーコードで使えます。">
+    <link rel="canonical" href="https://multidatepick.com/ja/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Health Cloud post (2026-12-01): the implementation partner post's layout, cards without side bars. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .tl-wide { width: min(1080px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+        .tl-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 8px; }
+        .tl-feat { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        .tl-feat h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .tl-feat p { margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.55; }
+        .tl-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .tl-use { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(15, 45, 82, 0.04); }
+        .tl-use strong { display: block; color: #0F2D52; margin-bottom: 2px; }
+        .tl-use span { color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .tl-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .tl-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .tl-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .qa-list { counter-reset: qa; list-style: none; padding: 0; margin: 18px 0; }
+        .qa-list li { counter-increment: qa; position: relative; padding: 2px 0 16px 46px; color: #374151; line-height: 1.6; }
+        .qa-list li::before { content: counter(qa); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #0F2D52; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .qa-list li strong { display: block; color: #0F2D52; font-size: 1.04rem; }
+        .qa-list li em { color: #4B5563; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        .pt-box { margin: 28px 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        .pt-box h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .pt-box p { margin: 0; color: #374151; line-height: 1.6; }
+        .section ul li { margin: 6px 0; line-height: 1.6; color: #374151; }
+        @media (max-width: 860px) { .tl-feats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 640px) {
+            .tl-feats, .tl-uses { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:image:alt" content="Salesforce Health Cloud の予約管理: クリニックの部屋、ケアプランのガントチャート、ケアチームのカンバンボード">
+    <meta property="og:title" content="Salesforce Health Cloud の予約管理: 診察室とケアプラン">
+    <meta property="og:description" content="Salesforce Health Cloud に診察室・医療機器の予約、ケアプランのガントチャート、ケアチームのカンバンボードを追加。任意のオブジェクトで、ノーコードで使えます。">
+    <meta property="og:image" content="https://multidatepick.com/images/ja/blog/salesforce-health-cloud-scheduling-cover.png">
+    <meta property="og:url" content="https://multidatepick.com/ja/blog/salesforce-health-cloud-scheduling.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Salesforce Health Cloud の予約管理: 診察室とケアプラン">
+    <meta name="twitter:description" content="Salesforce Health Cloud に診察室・医療機器の予約、ケアプランのガントチャート、ケアチームのカンバンボードを追加。任意のオブジェクトで、ノーコードで使えます。">
+    <meta name="twitter:image" content="https://multidatepick.com/images/ja/blog/salesforce-health-cloud-scheduling-cover.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/salesforce-health-cloud-terminplanung.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/agenda-salesforce-health-cloud-salas-planes-de-atencion.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/planning-salesforce-health-cloud.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/pianificazione-salesforce-health-cloud-sale-piani-di-cura.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/agendamento-salesforce-health-cloud.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-health-cloud-scheduling.html">
+    <!-- /i18n:alternates -->
+</head>
+
+
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Cookieの選択" hidden>
+        <p>同意いただいた場合のみ、アクセス解析にCookieを使用します。<span class="mdp-cc-wide">データの販売や広告利用は一切ありません。</span> <a href="/ja/privacy.html">プライバシーポリシー</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">設定</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">すべて拒否</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">すべて許可</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Cookie設定</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="閉じる">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">このサイトがブラウザに保存してよい内容を選んでください。各ページ下部の「Cookie設定」からいつでも変更できます。</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">サイトの動作に必要</span> <span class="mdp-cc-desc">Cookieの選択内容だけを記憶します。</span> <span class="mdp-cc-always">常に有効</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">アクセス解析</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">サイト改善のため、Google Analyticsで訪問数と閲覧ページを集計します。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">流入元</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">最初にこのサイトへ来るきっかけになったリンクやキャンペーンを記憶し、フォーム送信時に一緒に送ります。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">すべて拒否</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">選択を保存</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">Salesforce AppExchange で近日公開 <button class="banner-close" id="bannerClose" aria-label="バナーを閉じる" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/ja/" class="logo"><img src="/images/logo.png" alt="MultiDatePick ロゴ: Salesforce の複数日付カレンダー・リソース予約コンポーネント" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="ナビゲーションの切り替え"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">製品 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/ja/salesforce-booking-calendar.html">会議室や人を予約</a></li>
+                        <li><a href="/ja/multidatepickdates.html">複数の日付を選ぶ</a></li>
+                        <li><a href="/ja/multidatepickdatetime.html">日付と時刻を選ぶ</a></li>
+                        <li><a href="/ja/salesforce-gantt-chart.html">ガントチャートで計画</a></li>
+                        <li><a href="/ja/salesforce-kanban-board.html">カンバンボードで作業を管理</a></li>
+                        <li><a href="/ja/blog/salesforce-calendar-views.html">8 つのカレンダー表示</a></li>
+                        <li><a href="/ja/configlibrary.html">Config Library</a></li>
+                        <li><a href="/ja/trust.html">信頼性とセキュリティ</a></li>
+                        <li><a href="/ja/accessibility.html">アクセシビリティ (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">ソリューション <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/ja/salesforce-calendar.html">Salesforce カレンダー</a></li>
+                        <li><a href="/ja/salesforce-conference-room-booking-calendar.html">会議室予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-staffing-recruiting.html">人材派遣・採用</a></li>
+                        <li><a href="/ja/salesforce-timesheet-calendar.html">タイムシート</a></li>
+                        <li><a href="/ja/blog/salesforce-campaign-multiple-dates.html">キャンペーンカレンダー</a></li>
+                        <li><a href="/ja/blog/salesforce-section-508-government-calendar.html">官公庁 / Section 508</a></li>
+                        <li><a href="/ja/salesforce-class-scheduling.html">クラス・講座スケジュール</a></li>
+                        <li><a href="/ja/salesforce-calendar-experience-cloud-booking.html">Experience Cloud での予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-vs-lightning-scheduler.html">Lightning Scheduler との比較</a></li>
+                    </ul>
+                </li>
+                <li><a href="/ja/pricing.html">料金</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">ドキュメント <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/ja/blog/no-code-salesforce-calendar.html">ノーコード設定</a></li>
+                        <li><a href="/ja/gettingstarted.html">はじめに</a></li>
+                        <li><a href="/ja/user-guide.html">ユーザーガイド</a></li>
+                        <li><a href="/ja/flowcheatsheet.html">画面フロー (Screen Flow) ガイド</a></li>
+                        <li><a href="/ja/home-app-experience.html">アプリケーション・ホーム・Experience ページ</a></li>
+                        <li><a href="/ja/troubleshooting.html">トラブルシューティング</a></li>
+                        <li><a href="/ja/faq.html">よくある質問</a></li>
+                    </ul>
+                </li>
+                <li><a href="/ja/blog/">ブログ</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/ja/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">ライブデモを試す</a></li>
+                <li><a href="/ja/notify-me-at-launch.html" class="nav-cta">公開時に通知を受け取る</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BlogPosting",
+                "headline": "Salesforce Health Cloud の予約管理: 診察室、ケアプラン、ケアチーム",
+                "description": "Salesforce Health Cloud に診察室・医療機器の予約、ケアプランのガントチャート、ケアチームのカンバンボードを追加。任意のオブジェクトで、ノーコードで使えます。",
+                "datePublished": "2026-12-01",
+                "dateModified": "2026-12-01",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/ja/blog/salesforce-health-cloud-scheduling.html",
+                "image": "https://multidatepick.com/images/ja/blog/salesforce-health-cloud-scheduling-cover.png",
+                "about": [
+                    {
+                        "@type": "SoftwareApplication",
+                        "name": "Salesforce Health Cloud"
+                    },
+                    {
+                        "@type": "SoftwareApplication",
+                        "name": "MultiDatePick",
+                        "applicationCategory": "BusinessApplication",
+                        "operatingSystem": "Salesforce"
+                    }
+                ],
+                "keywords": "Salesforce Health Cloud 予約管理, Health Cloud カレンダー, Health Cloud 診察室 予約, Health Cloud ケアプラン ガントチャート, ケアコーディネーション カンバン Salesforce, クリニック 部屋 予約 Salesforce, Experience Cloud 患者 予約",
+                "inLanguage": "ja"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Salesforce Health Cloud に診察室や医療機器のカレンダーはありますか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Health Cloud の Intelligent Appointment Management は、Salesforce Scheduler または電子カルテ (EHR) を通じて、患者と医療提供者の予約を管理します。定員のある部屋、チェア、医療機器の予約、ガントチャートでのケアプラン管理、ケアチームのボードが必要なら、MultiDatePick が同じ組織の任意のオブジェクトにカレンダー、予約、ガントチャート、カンバンボードをノーコードで追加します。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick は Salesforce Scheduler や Intelligent Appointment Management の代わりになりますか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "いいえ。MultiDatePick は電子カルテ (EHR) に接続せず、Scheduler の予約ルールも使いません。両者と併用する製品です。医療提供者の予約は今の仕組みのまま残し、部屋、医療機器、ケアプランの日程、ケアチームのフォローアップ、複数日の予約に MultiDatePick を使います。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick で Health Cloud のオブジェクトを使えますか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "セットアップウィザードには、管理者が作成・編集できるすべての標準・カスタムオブジェクトが表示されるため、組織内の Health Cloud オブジェクトもほかのオブジェクトと同じように選べます。カレンダーには日付項目が、ガントチャートには開始日と終了日が必要です。Clinical Encounter とケアプランはどちらも開始日と終了日を持ちます。ケアプランの介入は標準の ToDo レコード、Enhanced Care Plans を使う組織では Care Plan Activity レコードで、MultiDatePick はどちらにも対応します。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "HIPAA や患者データの扱いはどうなりますか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "MultiDatePick は Salesforce 組織の中で動作し、外部サーバーも外部へのコールアウトも使いません。レコードを返すすべてのクエリとすべての保存は、各ユーザー自身のオブジェクト、項目、共有のアクセス権で行います。容量のカウントなど一部のチェックはシステムモードで実行されますが、返すのは件数と休業時間だけで、誰のレコードも返しません。コンプライアンスは Salesforce との契約と組織の設定によって決まるため、判断は貴社のコンプライアンス担当チームに委ねられます。MultiDatePick がそれを変えることはありません。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Shield Platform Encryption と一緒に使えますか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "はい。ただし制限が 1 つあります。氏名などの暗号化されたテキストはそのまま表示されます。カレンダーが検索に使う日付・時刻項目は暗号化しないでおく必要があります。暗号化されている場合、カレンダーはその項目名を表示して保存をオフにし、サーバーも保存を拒否します。空いているように見えるだけの日に、誰かが予約を入れてしまうことはありません。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "患者は Experience Cloud サイトから予約できますか?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "はい。Experience Cloud のページにカレンダーを配置します。サイトのゲストには、ほかの人の予約が名前のない「利用不可」ブロックとしてだけ表示され、時刻は自分のタイムゾーンで表示されます。定員、予約締切、1 人あたりの上限といったルールは、保存のたびにサーバーで改めてチェックされます。"
+                        }
+                    }
+                ],
+                "inLanguage": "ja"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/blog/salesforce-clinic-room-booking-calendar.png",
+                "caption": "Salesforce のクリニック部屋予約カレンダー: 診察室の 1 日、午後は閉鎖の処置室、最大 4 人で共有する点滴チェア、超音波装置",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/blog/salesforce-care-plan-gantt-chart.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/ja/blog/salesforce-care-plan-gantt-chart-poster.png",
+                "caption": "Salesforce ケアプランのガントチャート (アニメーション): 人工膝関節置換術の計画で、手術を 2 日後ろに動かすと、それを待つ回復のステップも一緒に動く",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/blog/salesforce-care-team-kanban-board.png",
+                "caption": "Salesforce ケアチームのカンバンボード: 患者のフォローアップを「期限切れ」「今日」「今週」「来週」「それ以降」の列に分け、ケアチームのメンバーごとに 1 行",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Salesforce Health Cloud の予約管理: 診察室、ケアプラン、ケアチーム</h1>
+                <p class="subtitle">Health Cloud は患者と医療提供者の予約を管理します。この記事では、クリニックのそのほかの予定、つまり部屋と医療機器、ケアプランの日程、ケアチームのフォローアップを、今あるレコードの上に追加する方法を紹介します。</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">公開日 2026 年 12 月 1 日 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">クリニックを動かしているのは、診察の予約だけではありません。点滴室のチェアは 1 台ではなく 4 台あります。処置室は清掃のため火曜日の午後は使えません。人工膝関節置換術は 2 か月にわたる十数ステップの計画で、手術日が動けば、その後のすべてが動きます。ケアチームは、誰のフォローアップの電話が期限切れなのかを昼までに把握する必要があります。</p>
+
+                <p>Salesforce Health Cloud には、すでに患者、ケアプラン、診療の記録があります。MultiDatePick は、その周りに必要なビューを追加します。<strong>任意の Salesforce オブジェクトで使えるカレンダー、予約、ガントチャート、カンバンボードを、ノーコードで</strong>。このガイドでは、Health Cloud で何ができるか、MultiDatePick がその隣でどう役立つか、それぞれのビューがクリニックのデータでどう見えるかを説明します。</p>
+
+                <h2 style="margin-top:44px;">Health Cloud ですでにできること</h2>
+                <p>Health Cloud (Salesforce は Agentforce Health とも呼んでいます) は、Salesforce プラットフォーム上に構築された、ヘルスケア・ライフサイエンス向けの CRM です。予約管理に関わる部分は次のとおりです。</p>
+                <div class="tl-feats">
+                    <div class="tl-feat"><h3>患者</h3><p>患者や会員は個人取引先なので、すべての予約を患者自身のレコードに関連付けられます。</p></div>
+                    <div class="tl-feat"><h3>ケアプラン</h3><p>目標、問題、介入。介入は標準の ToDo レコード、Enhanced Care Plans では Care Plan Activity レコードです。</p></div>
+                    <div class="tl-feat"><h3>ケアプログラム</h3><p>開始日と終了日を持つ、治療、教育、ウェルネスのプログラム。</p></div>
+                    <div class="tl-feat"><h3>診療 (Clinical Encounter)</h3><p>開始日時と終了日時、状況、施設を持つ来院の記録。</p></div>
+                    <div class="tl-feat"><h3>診察・面談の予約</h3><p>Intelligent Appointment Management は、Salesforce Scheduler または電子カルテ (EHR) を通じて、患者と医療提供者の予約を管理します。</p></div>
+                    <div class="tl-feat"><h3>患者ポータル</h3><p>患者がログインして、またはゲストとして予約できる Experience Cloud サイト。</p></div>
+                </div>
+                <p>出典: Salesforce ヘルプの<a href="https://help.salesforce.com/s/articleView?id=ind.healthcare_admin.htm&amp;type=5" target="_blank" rel="noopener">Health Cloud</a>と<a href="https://help.salesforce.com/s/articleView?id=ind.hc_integrated_care_management_care_plan_parts.htm&amp;type=5" target="_blank" rel="noopener">ケアプラン</a>、Health Cloud 開発者ガイドの<a href="https://developer.salesforce.com/docs/industries/health-cloud-dev-guide/guide/hc-r4-api-objects-clinicalencounter.html" target="_blank" rel="noopener">Clinical Encounter</a>と<a href="https://developer.salesforce.com/docs/industries/health-cloud-dev-guide/guide/hc-appointment-management-data-model.html" target="_blank" rel="noopener">予約管理</a>。</p>
+
+                <h2 style="margin-top:44px;">Health Cloud と MultiDatePick の使い分け</h2>
+                <p>MultiDatePick は Salesforce Scheduler の代わりではなく、電子カルテ (EHR) にも接続しません。同じ組織の中で、日付を持つどのオブジェクトでも、両者と並んで動きます。それぞれ得意な用途で使い分けてください。</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:34%;">用途</th><th style="width:30%;">使うもの</th><th>理由</th></tr></thead>
+                    <tbody>
+                    <tr><td>医療提供者の実際の空き状況に基づく、患者と医療提供者の予約</td><td>Health Cloud の Intelligent Appointment Management と、Salesforce Scheduler または電子カルテ (EHR)</td><td>そのための製品です。電子カルテへのリアルタイムの予約にも対応します。</td></tr>
+                    <tr><td>定員のある部屋、チェア、医療機器</td><td>MultiDatePick の<a href="/ja/salesforce-booking-calendar.html">予約カレンダー</a></td><td>定員のカウント、一部時間帯の休業、ダブルブッキング防止を、自社のオブジェクトで。</td></tr>
+                    <tr><td>数週間にわたるケアプランのステップと、その前後関係</td><td>MultiDatePick の<a href="/ja/salesforce-gantt-chart.html">ガントチャート</a></td><td>各ステップは、日付、担当者、進捗を持つバーになります。ステップをカスタムオブジェクトのレコードにしておけば、1 つを動かすと、それを待つステップも一緒に動きます。</td></tr>
+                    <tr><td>期日ごとのケアチームのフォローアップ</td><td>MultiDatePick の<a href="/ja/salesforce-kanban-board.html">カンバンボード</a></td><td>「期限切れ」「今日」「今週」がひと目でわかり、1 人につき 1 行。</td></tr>
+                    <tr><td>一度に選ぶ一連のセッション (点滴 6 回、セラピー 12 回など)</td><td>MultiDatePick の<a href="/ja/multidatepickdatetime.html">Dates &amp; Times</a></td><td>複数の日付や繰り返しパターンを選び、日付ごとに 1 件のレコードを保存します。</td></tr>
+                    <tr><td>患者のレコード上で、患者の経過を日付順に</td><td>Health Cloud のタイムライン</td><td>患者のイベントを日付順に一覧表示します。</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">診察室・医療機器の予約: 定員と休業に対応</h2>
+                <p>診察室、処置室、点滴チェア、超音波装置はリソースです。それぞれ 1 件のレコードで、定員を持ちます。<strong>タイムライン</strong>ビューでは、リソースを行に、その日の時間を列に並べるので、受付はクリニック全体を 1 画面で確認できます。</p>
+                <figure class="sc-shot">
+                    <img src="/images/ja/blog/salesforce-clinic-room-booking-calendar.png" alt="Salesforce のクリニック部屋予約カレンダー: 診察室の 1 日、午後は閉鎖の処置室、最大 4 人で共有する点滴チェア、超音波装置" loading="lazy" decoding="async" width="1600" height="875" data-zoomable>
+                    <figcaption>サンプルのクリニックの 1 日: 処置室は午後が閉鎖で、点滴室は同時に 4 人まで受け入れます。</figcaption>
+                </figure>
+                <ul>
+                    <li><strong>ダブルブッキングなし。</strong>すべての来院は、保存の前に同じ部屋のほかの予約と照合されます。<a href="/ja/blog/prevent-double-booking-in-salesforce.html">競合の扱い方</a>。</li>
+                    <li><strong>定員。</strong>定員項目を使うと、点滴室は 4 人を同時に受け入れ、満員になるまで予約を受け付けます。</li>
+                    <li><strong>休業。</strong>終日または一部の時間帯、全部屋または 1 部屋だけを指定でき、自社の休業レコードから読み込みます。</li>
+                    <li><strong>バッファー、予約締切、上限。</strong>清掃のために来院の間に空ける時間、予約の締切 (何時間前まで受け付けるか)、何日先まで予約できるか、1 人の患者が持てる予約の数。</li>
+                </ul>
+
+                <h2 style="margin-top:44px;">ケアプランをガントチャートで管理</h2>
+                <p>ケアプランは、患者を中心に置いたプロジェクトです。術前評価、検査、手術、回復、訪問看護、理学療法、フォローアップ受診にはそれぞれ日付があり、そのほとんどは前のステップを待っています。<strong>ガント</strong>ビューでは、各ステップが日付、担当者、進捗を持つバーになり、フェーズとマイルストーンで計画をまとめます。ステップをカスタムオブジェクトのレコードとして (単独で、またはケースの下に) 持ち、それぞれを待っている前のステップに関連付けると、待ちの関係が線になり、手術を 2 日後ろにドラッグすれば、それを待つすべてのステップが一緒に動きます。介入も、標準の ToDo レコードでも Enhanced Care Plans の Care Plan Activity レコードでも、同じチャートに日付と担当者とともに表示されます。</p>
+                <figure class="sc-shot">
+                    <img src="/images/ja/blog/salesforce-care-plan-gantt-chart-poster.png" data-gif="/images/ja/blog/salesforce-care-plan-gantt-chart.webp" alt="Salesforce ケアプランのガントチャート (アニメーション): 人工膝関節置換術の計画で、手術を 2 日後ろに動かすと、それを待つ回復のステップも一緒に動く" loading="lazy" decoding="async" width="1200" height="518" data-zoomable>
+                    <figcaption>人工膝関節置換術のサンプル計画: 手術を 2 日動かすと、それを待つ回復のステップも一緒に動きます。</figcaption>
+                </figure>
+                <p>同じチャートで、進捗、クリティカルパス、元の計画と比べるための保存済みベースライン、ケアチームの誰に予定が詰め込まれすぎているかを示す作業負荷ビューも使えます。詳しくは<a href="/ja/salesforce-gantt-chart.html">Salesforce ガントチャート</a>のガイドをご覧ください。</p>
+
+                <h2 style="margin-top:44px;">ケアチームのためのケアコーディネーションボード</h2>
+                <p>ケアコーディネーターは、電話、紹介、事前承認のリストで仕事を進めます。それぞれに期日があります。<strong>カンバン</strong>ビューはそのリストをボードに変えます。列は期日 (期限切れ、今日、今週、来週、それ以降)、行はケアチームのメンバーごとです。カードを別の列にドラッグすると日付が変わり、別の行にドラッグすると担当を引き継げます。</p>
+                <figure class="sc-shot">
+                    <img src="/images/ja/blog/salesforce-care-team-kanban-board.png" alt="Salesforce ケアチームのカンバンボード: 患者のフォローアップを「期限切れ」「今日」「今週」「来週」「それ以降」の列に分け、ケアチームのメンバーごとに 1 行" loading="lazy" decoding="async" width="1600" height="1106" data-zoomable>
+                    <figcaption>3 人のケアチームのサンプルのフォローアップを期日ごとに表示。遅れているカードには何日遅れかが表示されます。</figcaption>
+                </figure>
+                <p>列はステータス、選択リスト、担当者から作ることもでき、列ごとに上限も設定できます。<a href="/ja/salesforce-kanban-board.html">Salesforce カンバンボード</a>をご覧ください。</p>
+
+                <div class="sc-note">
+                    <strong>画像について。</strong>画像は、Health Cloud のオブジェクトではなく、MultiDatePick 独自の予約・リソースオブジェクト上のサンプルのクリニックデータです。貴社の組織では、選んだどのオブジェクトでも同じビューが動きます。</div>
+
+                <h2 style="margin-top:44px;">Experience Cloud サイトでの患者の予約</h2>
+                <p>Experience Cloud サイトのページにカレンダーを置けば、患者がクラス、サポートグループ、セッションを自分で予約できます。ログインしても、ゲストのままでも予約できます。</p>
+                <ul>
+                    <li><strong>プライバシー。</strong>サイトのゲストには、ほかの人の予約を名前も詳細もない「利用不可」ブロックとしてだけ表示します。</li>
+                    <li><strong>自分のタイムゾーン。</strong>ゲストには自分のタイムゾーンで時刻が表示され、クリニックのタイムゾーンへの切り替えもできます。</li>
+                    <li><strong>崩れないルール。</strong>定員、予約締切、1 人あたりの上限は、保存のたびにサーバーで改めてチェックされます。</li>
+                </ul>
+                <p>手順は<a href="/ja/salesforce-calendar-experience-cloud-booking.html">Experience Cloud での予約</a>で詳しく説明しています。電子カルテの空き状況に基づく医療提供者とのセルフ予約には、Health Cloud 自身の予約管理機能が対応しています。</p>
+
+                <h2 style="margin-top:44px;">Health Cloud のオブジェクトを含む、任意のオブジェクトで</h2>
+                <p>セットアップウィザードには、管理者が作成・編集できるすべての標準・カスタムオブジェクトが表示されるため、組織内の Health Cloud オブジェクトもほかと同じように選べます。各ビューに必要なものは次のとおりです。</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">表示</th><th>必要なもの</th><th style="width:34%;">Health Cloud の例</th></tr></thead>
+                    <tbody>
+                    <tr><td>カレンダーと予定一覧</td><td>日付項目</td><td>ToDo または Care Plan Activity (ケアプランの介入)</td></tr>
+                    <tr><td>時刻付きの予約</td><td>開始時刻と終了時刻の項目、または日付/時間項目</td><td>Clinical Encounter</td></tr>
+                    <tr><td>ガントチャート</td><td>開始日と終了日</td><td>ケアプラン、ケアプログラム</td></tr>
+                    <tr><td>カンバンボード</td><td>日付項目 (ステータスで列を作る場合はステータスも)</td><td>ToDo、Clinical Encounter</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p>独自のカスタムオブジェクトも同じように使えます。多くの場合、それがいちばん簡単な始め方です。たとえば、患者の取引先への参照関係を持つ「部屋予約」オブジェクトなどです。</p>
+
+                <h2 style="margin-top:44px;">セキュリティ: データは組織の中に</h2>
+                <ul>
+                    <li><strong>Salesforce の中で動作。</strong>MultiDatePick は貴社の組織内で動作し、外部サーバーも外部へのコールアウトも使いません。<a href="/ja/trust.html">信頼性とセキュリティ</a>をご覧ください。</li>
+                    <li><strong>貴社のアクセスルールのまま。</strong>レコードを返すすべてのクエリとすべての保存は、その人自身のオブジェクト、項目、共有のアクセス権で行われます。システムモードで実行されるチェックもわずかにありますが、返すのは件数と休業時間だけで誰のレコードも返しません。たとえば、ダブルブッキングを防ぐために、その人が参照できない予約も含めて数える容量と競合のカウントです。誰の権限も引き上げることはありません。</li>
+                    <li><strong>Shield Platform Encryption。</strong>氏名などの暗号化されたテキストはそのまま表示されます。カレンダーが検索に使う日付・時刻項目は暗号化しないでおく必要があります。暗号化されている場合、カレンダーは推測で動くのではなく、その項目名を表示して保存を止めます。</li>
+                    <li><strong>コンプライアンスは貴社の管理下に。</strong>HIPAA などの義務は、Salesforce との契約と組織の設定によって決まります。MultiDatePick はそのどちらも変えません。また、このページは法的助言ではありません。</li>
+                </ul>
+
+                <h2 style="margin-top:44px;">チーム全員のために</h2>
+                <div class="tl-uses">
+                    <div class="tl-use"><div><strong>9 言語</strong><span>英語、ドイツ語、スペイン語、フランス語、イタリア語、ポルトガル語 (ブラジル)、日本語、中国語、ヒンディー語。各ユーザーの Salesforce の言語設定に従います。</span></div></div>
+                    <div class="tl-use"><div><strong>スマートフォンで</strong><span>カレンダーとボードはスマートフォンでも使えます。カンバンは 1 列ずつ表示します。</span></div></div>
+                    <div class="tl-use"><div><strong>紙に印刷</strong><span>その日の部屋、計画、ボードを印刷して、朝のミーティングや申し送りに使えます。</span></div></div>
+                    <div class="tl-use"><div><strong>ノーコード</strong><span>管理者がセットアップウィザードで設定するか、<a href="/ja/configlibrary.html#therapist-scheduling">セラピストの予約管理</a>のような既製の設定から始められます。</span></div></div>
+                </div>
+
+                <h2 style="margin-top:44px;">よくある質問</h2>
+                <div class="tl-faq">
+                    <details><summary>Salesforce Health Cloud に診察室や医療機器のカレンダーはありますか?</summary><p>Health Cloud の Intelligent Appointment Management は、Salesforce Scheduler または電子カルテ (EHR) を通じて、患者と医療提供者の予約を管理します。定員のある部屋、チェア、医療機器の予約、ガントチャートでのケアプラン管理、ケアチームのボードが必要なら、MultiDatePick が同じ組織の任意のオブジェクトにカレンダー、予約、ガントチャート、カンバンボードをノーコードで追加します。</p></details>
+                    <details><summary>MultiDatePick は Salesforce Scheduler や Intelligent Appointment Management の代わりになりますか?</summary><p>いいえ。MultiDatePick は電子カルテ (EHR) に接続せず、Scheduler の予約ルールも使いません。両者と併用する製品です。医療提供者の予約は今の仕組みのまま残し、部屋、医療機器、ケアプランの日程、ケアチームのフォローアップ、複数日の予約に MultiDatePick を使います。</p></details>
+                    <details><summary>MultiDatePick で Health Cloud のオブジェクトを使えますか?</summary><p>セットアップウィザードには、管理者が作成・編集できるすべての標準・カスタムオブジェクトが表示されるため、組織内の Health Cloud オブジェクトもほかのオブジェクトと同じように選べます。カレンダーには日付項目が、ガントチャートには開始日と終了日が必要です。Clinical Encounter とケアプランはどちらも開始日と終了日を持ちます。ケアプランの介入は標準の ToDo レコード、Enhanced Care Plans を使う組織では Care Plan Activity レコードで、MultiDatePick はどちらにも対応します。</p></details>
+                    <details><summary>HIPAA や患者データの扱いはどうなりますか?</summary><p>MultiDatePick は Salesforce 組織の中で動作し、外部サーバーも外部へのコールアウトも使いません。レコードを返すすべてのクエリとすべての保存は、各ユーザー自身のオブジェクト、項目、共有のアクセス権で行います。容量のカウントなど一部のチェックはシステムモードで実行されますが、返すのは件数と休業時間だけで、誰のレコードも返しません。コンプライアンスは Salesforce との契約と組織の設定によって決まるため、判断は貴社のコンプライアンス担当チームに委ねられます。MultiDatePick がそれを変えることはありません。</p></details>
+                    <details><summary>Shield Platform Encryption と一緒に使えますか?</summary><p>はい。ただし制限が 1 つあります。氏名などの暗号化されたテキストはそのまま表示されます。カレンダーが検索に使う日付・時刻項目は暗号化しないでおく必要があります。暗号化されている場合、カレンダーはその項目名を表示して保存をオフにし、サーバーも保存を拒否します。空いているように見えるだけの日に、誰かが予約を入れてしまうことはありません。</p></details>
+                    <details><summary>患者は Experience Cloud サイトから予約できますか?</summary><p>はい。Experience Cloud のページにカレンダーを配置します。サイトのゲストには、ほかの人の予約が名前のない「利用不可」ブロックとしてだけ表示され、時刻は自分のタイムゾーンで表示されます。定員、予約締切、1 人あたりの上限といったルールは、保存のたびにサーバーで改めてチェックされます。</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>実際の Salesforce データで確かめてください。</h2>
+                    <p>ログイン不要のライブデモを開いて、Health Cloud のある自社の Sandbox で試してみてください。</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/ja/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-health-cloud-scheduling" class="btn btn-demo" target="_blank" rel="noopener">ライブデモを試す</a> <a href="/ja/notify-me-at-launch.html" class="btn btn-primary">公開時に通知を受け取る</a> <a href="/ja/pricing.html" class="btn btn-secondary">料金を見る</a>
+                    </div>
+                    <ul class="check-list"><li>$25/ユーザー/月ですべての機能</li><li>30 日間無料、カード不要</li><li>コードを書く必要なし</li><li>クリックだけで設定</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">新機能のリリースを知りたい方は、<a href="#updates">新機能のお知らせをメールで受け取る</a>からご登録ください。年に5通まで、それ以外はお送りしません。</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>関連記事</h3>
+                    <ul>
+                        <li><a href="/ja/salesforce-booking-calendar.html">Salesforce 予約カレンダー</a></li>
+                        <li><a href="/ja/salesforce-gantt-chart.html">Salesforce ガントチャート</a></li>
+                        <li><a href="/ja/salesforce-kanban-board.html">Salesforce カンバンボード</a></li>
+                        <li><a href="/ja/salesforce-calendar-vs-lightning-scheduler.html">MultiDatePick と Salesforce Scheduler の比較</a></li>
+                        <li><a href="/ja/salesforce-calendar-experience-cloud-booking.html">Experience Cloud サイトでの予約</a></li>
+                        <li><a href="/ja/pricing.html">料金</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">MultiDatePick の新機能をメールでお知らせ</h2>
+                <p>送信は年に5通まで。新機能のお知らせだけで、それ以外はお送りしません。</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/ja/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="ja" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>この欄には入力しないでください<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">勤務先のメールアドレス</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="name@company.co.jp"> <button type="submit" class="ub-btn">登録する</button>
+                </div>
+                <p class="ub-fine"><a href="/ja/privacy.html#email-updates">配信はいつでも停止できます</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/ja/" class="logo">
+                        <img src="/images/logo.png" alt="MultiDatePick ロゴ: Salesforce の複数日付カレンダー・リソース予約コンポーネント" width="180" height="45">
+                    </a>
+                    <p>あらゆる Salesforce オブジェクトに予約、カレンダー、ガントチャートを。コードは不要です。</p>
+                </div>
+                <div class="footer-links">
+                    <h2>製品</h2>
+                    <ul>
+                        <li><a href="/ja/salesforce-booking-calendar.html">会議室や人を予約</a></li>
+                        <li><a href="/ja/multidatepickdates.html">複数の日付を選ぶ</a></li>
+                        <li><a href="/ja/multidatepickdatetime.html">日付と時刻を選ぶ</a></li>
+                        <li><a href="/ja/salesforce-gantt-chart.html">ガントチャートで計画</a></li>
+                        <li><a href="/ja/salesforce-kanban-board.html">カンバンボードで作業を管理</a></li>
+                        <li><a href="/ja/blog/salesforce-calendar-views.html">8 つのカレンダー表示</a></li>
+                        <li><a href="/ja/configlibrary.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>ソリューション</h2>
+                    <ul>
+                        <li><a href="/ja/salesforce-calendar.html">Salesforce カレンダー</a></li>
+                        <li><a href="/ja/salesforce-conference-room-booking-calendar.html">会議室予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-staffing-recruiting.html">人材派遣・採用</a></li>
+                        <li><a href="/ja/salesforce-timesheet-calendar.html">タイムシート</a></li>
+                        <li><a href="/ja/blog/salesforce-campaign-multiple-dates.html">キャンペーンカレンダー</a></li>
+                        <li><a href="/ja/blog/salesforce-section-508-government-calendar.html">官公庁 / Section 508</a></li>
+                        <li><a href="/ja/salesforce-class-scheduling.html">クラス・講座スケジュール</a></li>
+                        <li><a href="/ja/salesforce-calendar-experience-cloud-booking.html">Experience Cloud での予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-vs-lightning-scheduler.html">Lightning Scheduler との比較</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>ドキュメント</h2>
+                    <ul>
+                        <li><a href="/ja/gettingstarted.html">はじめに</a></li>
+                        <li><a href="/ja/user-guide.html">ユーザーガイド</a></li>
+                        <li><a href="/ja/flowcheatsheet.html">画面フロー (Screen Flow) ガイド</a></li>
+                        <li><a href="/ja/home-app-experience.html">アプリケーション・ホーム・Experience ページ</a></li>
+                        <li><a href="/ja/troubleshooting.html">トラブルシューティング</a></li>
+                        <li><a href="/ja/faq.html">よくある質問</a></li>
+                    </ul>
+                    <h2>開発者向け</h2>
+                    <ul>
+                        <li><a href="/ja/salesforce-calendar-developer-guide.html">開発者ガイド</a></li>
+                        <li><a href="/ja/deploy-flow-vscode.html">フローのデプロイ (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>会社情報</h2>
+                    <ul>
+                        <li><a href="/ja/pricing.html">料金</a></li>
+                        <li><a href="/ja/blog/">ブログ</a></li>
+                        <li><a href="/ja/trust.html">信頼性とセキュリティ</a></li>
+                        <li><a href="/ja/accessibility.html">アクセシビリティ</a></li>
+                        <li><a href="/ja/notify-me-at-launch.html">公開時に通知を受け取る</a></li>
+                        <li><a href="/ja/custom-config.html">無料カスタム設定</a></li>
+                        <li><a href="/ja/salesforce-partner-program.html">Salesforce パートナー</a></li>
+                        <li><a href="mailto:support@multidatepick.com">サポート</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. 無断転載を禁じます。</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/ja/privacy.html">プライバシーポリシー</a><a href="/ja/privacy.html#cookie-settings" data-mdp-consent="open">Cookie設定</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+<!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="言語" translate="no"><ul><li><a href="/blog/salesforce-health-cloud-scheduling.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/salesforce-health-cloud-terminplanung.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/agenda-salesforce-health-cloud-salas-planes-de-atencion.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/planning-salesforce-health-cloud.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/pianificazione-salesforce-health-cloud-sale-piani-di-cura.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/agendamento-salesforce-health-cloud.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-health-cloud-scheduling.html" hreflang="ja" lang="ja" aria-current="page">日本語</a></li><li><a href="/zh/blog/salesforce-health-cloud-scheduling.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/salesforce-health-cloud-scheduling.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">画像を拡大</p><p data-k="expand-diagram">図を拡大</p><p data-k="close">閉じる</p><p data-k="prev-image">前の画像</p><p data-k="next-image">次の画像</p><p data-k="image-viewer">画像ビューアー</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>

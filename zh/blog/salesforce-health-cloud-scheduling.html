@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce Health Cloud 排期：诊室与护理计划</title>
+    <meta name="description" content="为 Salesforce Health Cloud 添加诊室与医疗设备预订、护理计划甘特图和护理团队看板。适用于任何对象，无需编写代码。">
+    <link rel="canonical" href="https://multidatepick.com/zh/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Health Cloud post (2026-12-01): the implementation partner post's layout, cards without side bars. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .tl-wide { width: min(1080px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+        .tl-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 8px; }
+        .tl-feat { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        .tl-feat h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .tl-feat p { margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.55; }
+        .tl-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .tl-use { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(15, 45, 82, 0.04); }
+        .tl-use strong { display: block; color: #0F2D52; margin-bottom: 2px; }
+        .tl-use span { color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .tl-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .tl-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .tl-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .qa-list { counter-reset: qa; list-style: none; padding: 0; margin: 18px 0; }
+        .qa-list li { counter-increment: qa; position: relative; padding: 2px 0 16px 46px; color: #374151; line-height: 1.6; }
+        .qa-list li::before { content: counter(qa); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #0F2D52; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .qa-list li strong { display: block; color: #0F2D52; font-size: 1.04rem; }
+        .qa-list li em { color: #4B5563; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        .pt-box { margin: 28px 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        .pt-box h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .pt-box p { margin: 0; color: #374151; line-height: 1.6; }
+        .section ul li { margin: 6px 0; line-height: 1.6; color: #374151; }
+        @media (max-width: 860px) { .tl-feats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 640px) {
+            .tl-feats, .tl-uses { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:image:alt" content="Salesforce Health Cloud 排期：诊所房间、护理计划甘特图和护理团队看板">
+    <meta property="og:title" content="Salesforce Health Cloud 排期：诊室与护理计划">
+    <meta property="og:description" content="为 Salesforce Health Cloud 添加诊室与医疗设备预订、护理计划甘特图和护理团队看板。适用于任何对象，无需编写代码。">
+    <meta property="og:image" content="https://multidatepick.com/images/zh/blog/salesforce-health-cloud-scheduling-cover.png">
+    <meta property="og:url" content="https://multidatepick.com/zh/blog/salesforce-health-cloud-scheduling.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Salesforce Health Cloud 排期：诊室与护理计划">
+    <meta name="twitter:description" content="为 Salesforce Health Cloud 添加诊室与医疗设备预订、护理计划甘特图和护理团队看板。适用于任何对象，无需编写代码。">
+    <meta name="twitter:image" content="https://multidatepick.com/images/zh/blog/salesforce-health-cloud-scheduling-cover.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/salesforce-health-cloud-terminplanung.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/agenda-salesforce-health-cloud-salas-planes-de-atencion.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/planning-salesforce-health-cloud.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/pianificazione-salesforce-health-cloud-sale-piani-di-cura.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/agendamento-salesforce-health-cloud.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-health-cloud-scheduling.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-health-cloud-scheduling.html">
+    <!-- /i18n:alternates -->
+</head>
+
+
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Cookie 选择" hidden>
+        <p>仅在您同意后，我们才使用 Cookie 进行分析。<span class="mdp-cc-wide">数据绝不出售，也不用于广告。</span> <a href="/zh/privacy.html">隐私政策</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">设置</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">全部拒绝</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">全部接受</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Cookie 设置</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="关闭">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">选择本网站可以在您的浏览器中存储哪些内容。您可以随时通过每个页面底部的“Cookie 设置”进行更改。</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">网站运行所必需</span> <span class="mdp-cc-desc">仅记住您的 Cookie 选择。</span> <span class="mdp-cc-always">始终开启</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">分析</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics 统计访问量和浏览的页面，帮助我们改进网站。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">访问来源</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">记住最初将您带到本网站的链接或推广活动，并随表单一起发送。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">全部拒绝</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">保存选择</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">即将登陆 Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="关闭横幅" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/zh/" class="logo"><img src="/images/logo.png" alt="MultiDatePick 标志：Salesforce 多日期日历与资源预订组件" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="切换导航菜单"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">产品 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/zh/salesforce-booking-calendar.html">预订会议室和人员</a></li>
+                        <li><a href="/zh/multidatepickdates.html">选择多个日期</a></li>
+                        <li><a href="/zh/multidatepickdatetime.html">选择日期和时间</a></li>
+                        <li><a href="/zh/salesforce-gantt-chart.html">用甘特图规划项目</a></li>
+                        <li><a href="/zh/salesforce-kanban-board.html">在看板上跟踪工作</a></li>
+                        <li><a href="/zh/blog/salesforce-calendar-views.html">八种日历视图</a></li>
+                        <li><a href="/zh/configlibrary.html">Config Library</a></li>
+                        <li><a href="/zh/trust.html">信任与安全</a></li>
+                        <li><a href="/zh/accessibility.html">无障碍 (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">解决方案 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/zh/salesforce-calendar.html">Salesforce 日历</a></li>
+                        <li><a href="/zh/salesforce-conference-room-booking-calendar.html">会议室预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-staffing-recruiting.html">人力派遣与招聘</a></li>
+                        <li><a href="/zh/salesforce-timesheet-calendar.html">工时表</a></li>
+                        <li><a href="/zh/blog/salesforce-campaign-multiple-dates.html">市场活动日历</a></li>
+                        <li><a href="/zh/blog/salesforce-section-508-government-calendar.html">政府 / Section 508</a></li>
+                        <li><a href="/zh/salesforce-class-scheduling.html">课程排期</a></li>
+                        <li><a href="/zh/salesforce-calendar-experience-cloud-booking.html">Experience Cloud 预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-vs-lightning-scheduler.html">对比 Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/zh/pricing.html">价格</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">文档 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/zh/blog/no-code-salesforce-calendar.html">无代码设置</a></li>
+                        <li><a href="/zh/gettingstarted.html">入门指南</a></li>
+                        <li><a href="/zh/user-guide.html">用户指南</a></li>
+                        <li><a href="/zh/flowcheatsheet.html">屏幕 Flow 指南</a></li>
+                        <li><a href="/zh/home-app-experience.html">应用程序、主页与 Experience 页面</a></li>
+                        <li><a href="/zh/troubleshooting.html">故障排除</a></li>
+                        <li><a href="/zh/faq.html">常见问题</a></li>
+                    </ul>
+                </li>
+                <li><a href="/zh/blog/">博客</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/zh-CN/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">试用在线演示</a></li>
+                <li><a href="/zh/notify-me-at-launch.html" class="nav-cta">上线时通知我</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BlogPosting",
+                "headline": "Salesforce Health Cloud 排期：诊室、护理计划和护理团队",
+                "description": "为 Salesforce Health Cloud 添加诊室与医疗设备预订、护理计划甘特图和护理团队看板。适用于任何对象，无需编写代码。",
+                "datePublished": "2026-12-01",
+                "dateModified": "2026-12-01",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/zh/blog/salesforce-health-cloud-scheduling.html",
+                "image": "https://multidatepick.com/images/zh/blog/salesforce-health-cloud-scheduling-cover.png",
+                "about": [
+                    {
+                        "@type": "SoftwareApplication",
+                        "name": "Salesforce Health Cloud"
+                    },
+                    {
+                        "@type": "SoftwareApplication",
+                        "name": "MultiDatePick",
+                        "applicationCategory": "BusinessApplication",
+                        "operatingSystem": "Salesforce"
+                    }
+                ],
+                "keywords": "Salesforce Health Cloud 排期, Health Cloud 日历, Health Cloud 诊室预订, Health Cloud 护理计划甘特图, 护理协调看板 Salesforce, 诊所房间排期 Salesforce, Experience Cloud 患者预约",
+                "inLanguage": "zh-Hans"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Salesforce Health Cloud 有用于诊室和设备的日历吗？",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Health Cloud 的 Intelligent Appointment Management 通过 Salesforce Scheduler 或您的电子病历系统 (EHR) 为患者预约医护人员。如果您需要预订有固定容量的诊室、输液椅和设备，在甘特图上管理护理计划，或使用护理团队看板，MultiDatePick 可以在同一组织中为任何对象添加日历、预订、甘特图和看板，无需代码。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick 会取代 Salesforce Scheduler 或 Intelligent Appointment Management 吗？",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "不会。MultiDatePick 不连接电子病历系统 (EHR)，也不使用 Scheduler 的预约规则。它与二者配合使用：医护人员的预约保持现状，诊室、设备、护理计划日程、护理团队随访和多日期预订则交给 MultiDatePick。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick 能使用 Health Cloud 对象吗？",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "设置向导会列出管理员可以创建和编辑的所有标准对象和自定义对象，因此您组织中的 Health Cloud 对象会像其他对象一样出现在列表中。日历需要一个日期字段；甘特图需要开始日期和结束日期。Clinical Encounter 和 Care Plan 都有开始日期和结束日期；护理计划中的干预措施是标准的任务记录，启用 Enhanced Care Plans 后则是 Care Plan Activity 记录。MultiDatePick 两种都支持。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "HIPAA 与患者数据如何处理？",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "MultiDatePick 在您的 Salesforce 组织内运行，没有外部服务器，也没有外部调用 (callout)。每个返回记录的查询和每次保存都使用每位用户自己的对象、字段和共享访问权限；少数检查（例如容量计数）以系统模式运行，只返回计数和关闭时间，绝不返回任何人的记录。合规性取决于您与 Salesforce 的合同以及组织的配置方式，因此由您的合规团队负责；MultiDatePick 不会改变它。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "它能与 Shield Platform Encryption 一起使用吗？",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "能，但有一个限制。姓名等加密文本照常显示。日历用于搜索的日期和时间字段必须保持不加密：如果其中某个字段被加密，日历会指出该字段并关闭保存，服务器也会拒绝保存，这样就不会有人在看似空闲、实则已被占用的日子上预订。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "患者可以在 Experience Cloud 站点上预约吗？",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "可以。把日历放到 Experience Cloud 页面上即可。站点访客看到的他人预订只是一个不显示姓名的“不可用”块，时间按访客自己的时区显示；各项规则（容量、提前预约时间、每人上限）都会在每次保存时由服务器再次检查。"
+                        }
+                    }
+                ],
+                "inLanguage": "zh-Hans"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/blog/salesforce-clinic-room-booking-calendar.png",
+                "caption": "Salesforce 诊所房间预订日历：诊室的一天，下午关闭的治疗室，最多 4 人同时使用的输液椅，以及一台超声设备",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/blog/salesforce-care-plan-gantt-chart.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/zh/blog/salesforce-care-plan-gantt-chart-poster.png",
+                "caption": "Salesforce 护理计划甘特图动画：一份膝关节置换计划，手术推迟两天，等待它的康复步骤随之移动",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/blog/salesforce-care-team-kanban-board.png",
+                "caption": "Salesforce 护理团队看板：患者随访分为已逾期、今天、本周、下周和以后几列，每位护理团队成员一行",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Salesforce Health Cloud 排期：诊室、护理计划和护理团队</h1>
+                <p class="subtitle">Health Cloud 负责患者与医护人员的预约。本文介绍如何在您现有的记录上补齐诊所日历的其余部分：诊室和设备、护理计划日程，以及护理团队的随访。</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">发布于 2026 年 12 月 1 日 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">诊所的运转不只靠门诊预约。输液室有四把输液椅，而不是一把。治疗室周二下午要清洁消毒，暂停使用。一台膝关节置换手术是一份为期两个月、十几个步骤的计划，手术一改期，后面的一切都要跟着变。护理团队需要在午饭前知道谁的随访电话已经逾期。</p>
+
+                <p>Salesforce Health Cloud 已经保存了患者、护理计划和就诊记录。MultiDatePick 为它们添加周边视图：<strong>在任何 Salesforce 对象上提供日历、预订、甘特图和看板，无需代码</strong>。本指南梳理 Health Cloud 提供了什么、MultiDatePick 在它旁边扮演什么角色，以及每种视图在诊所数据上的样子。</p>
+
+                <h2 style="margin-top:44px;">Health Cloud 已经提供的功能</h2>
+                <p>Health Cloud（Salesforce 也称之为 Agentforce Health）是 Salesforce 面向医疗保健和生命科学行业的 CRM，构建在 Salesforce 平台之上。与排期相关的部分如下：</p>
+                <div class="tl-feats">
+                    <div class="tl-feat"><h3>患者</h3><p>患者和会员是个人客户，因此每条预订都可以指向患者自己的记录。</p></div>
+                    <div class="tl-feat"><h3>护理计划</h3><p>目标、问题和干预措施。干预措施是标准的任务记录，启用 Enhanced Care Plans 后则是 Care Plan Activity 记录。</p></div>
+                    <div class="tl-feat"><h3>护理项目</h3><p>带有开始日期和结束日期的治疗、教育或健康项目。</p></div>
+                    <div class="tl-feat"><h3>临床就诊 (Clinical Encounter)</h3><p>带有开始和结束日期时间、状态和医疗机构的就诊记录。</p></div>
+                    <div class="tl-feat"><h3>预约</h3><p>Intelligent Appointment Management 通过 Salesforce Scheduler 或您的电子病历系统 (EHR) 为患者预约医护人员。</p></div>
+                    <div class="tl-feat"><h3>患者门户</h3><p>患者登录或以访客身份预约的 Experience Cloud 站点。</p></div>
+                </div>
+                <p>资料来源：Salesforce 帮助中关于 <a href="https://help.salesforce.com/s/articleView?id=ind.healthcare_admin.htm&amp;type=5" target="_blank" rel="noopener">Health Cloud</a> 和<a href="https://help.salesforce.com/s/articleView?id=ind.hc_integrated_care_management_care_plan_parts.htm&amp;type=5" target="_blank" rel="noopener">护理计划</a>的文章，以及 Health Cloud 开发者指南中关于 <a href="https://developer.salesforce.com/docs/industries/health-cloud-dev-guide/guide/hc-r4-api-objects-clinicalencounter.html" target="_blank" rel="noopener">Clinical Encounter</a> 和<a href="https://developer.salesforce.com/docs/industries/health-cloud-dev-guide/guide/hc-appointment-management-data-model.html" target="_blank" rel="noopener">预约管理</a>的内容。</p>
+
+                <h2 style="margin-top:44px;">MultiDatePick 与 Health Cloud 如何分工</h2>
+                <p>MultiDatePick 不会取代 Salesforce Scheduler，也不连接电子病历系统。它在同一组织中与二者并行，适用于任何保存日期的对象。各取所长：</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:34%;">需求</th><th style="width:30%;">使用</th><th>原因</th></tr></thead>
+                    <tbody>
+                    <tr><td>根据医护人员的真实空闲时间，为患者预约医护人员</td><td>Health Cloud Intelligent Appointment Management，搭配 Salesforce Scheduler 或您的电子病历系统</td><td>专为此而建，包括在电子病历系统中实时预约。</td></tr>
+                    <tr><td>有容量限制的诊室、输液椅和设备</td><td>MultiDatePick <a href="/zh/salesforce-booking-calendar.html">预订日历</a></td><td>容量计数、部分时段关闭、杜绝重复预订，全部在您自己的对象上。</td></tr>
+                    <tr><td>护理计划跨越数周的步骤，以及步骤之间的等待关系</td><td>MultiDatePick <a href="/zh/salesforce-gantt-chart.html">甘特图</a></td><td>每个步骤是一个横条，显示日期、负责人和进度。步骤放在自定义对象上时，移动一个步骤，等待它的步骤随之移动。</td></tr>
+                    <tr><td>按截止日期查看护理团队的随访</td><td>MultiDatePick <a href="/zh/salesforce-kanban-board.html">看板</a></td><td>已逾期、今天、本周一目了然，每人一行。</td></tr>
+                    <tr><td>一次选定的一系列疗程（六次输液、十二次治疗）</td><td>MultiDatePick <a href="/zh/multidatepickdatetime.html">Dates &amp; Times</a></td><td>选择多个日期或一个循环模式，每个日期保存一条记录。</td></tr>
+                    <tr><td>在患者记录上按日期顺序查看患者的历史</td><td>Health Cloud 的时间轴</td><td>按日期顺序列出患者的事件。</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">诊室、输液椅和设备预订：支持容量与关闭时段</h2>
+                <p>诊室、治疗室、输液椅和超声设备都是资源：每个一条记录，带有容量。<strong>时间轴</strong>视图把资源排成行、当天的小时排成列，前台在一个屏幕上就能看到整个诊所。</p>
+                <figure class="sc-shot">
+                    <img src="/images/zh/blog/salesforce-clinic-room-booking-calendar.png" alt="Salesforce 诊所房间预订日历：诊室的一天，下午关闭的治疗室，最多 4 人同时使用的输液椅，以及一台超声设备" loading="lazy" decoding="async" width="1600" height="875" data-zoomable>
+                    <figcaption>示例诊所的一天：治疗室下午关闭，输液室最多可同时接待四位患者。</figcaption>
+                </figure>
+                <ul>
+                    <li><strong>杜绝重复预订。</strong>每次就诊在保存前都会与同一房间的其他预订进行核对。<a href="/zh/blog/prevent-double-booking-in-salesforce.html">冲突如何处理</a>。</li>
+                    <li><strong>容量。</strong>通过容量字段，输液室可以同时接待四位患者，满员之前都可以继续预订。</li>
+                    <li><strong>关闭时段。</strong>整天或部分时段，适用于所有房间或仅一个房间，读取自您自己的关闭记录。</li>
+                    <li><strong>缓冲、提前预约时间和上限。</strong>就诊之间留出的清洁时间、最短提前预约时间、最多可提前多久预约，以及每位患者最多可持有的预订数。</li>
+                </ul>
+
+                <h2 style="margin-top:44px;">用甘特图管理护理计划</h2>
+                <p>护理计划就是一个以患者为中心的项目。术前评估、化验、手术、康复、居家护理访视、物理治疗和复诊各有日期，而且大多要等前一步完成。在<strong>甘特图</strong>视图中，每个步骤是一个横条，显示日期、负责人和进度，阶段和里程碑把计划分组。把步骤存为自定义对象的记录（单独存放，或挂在某个个案下），并把每个步骤关联到它所等待的步骤：等待关系就成为连线，把手术往后拖两天，所有等待它的步骤都会随之移动。干预措施也会显示在同一张图上，带有日期和负责人，无论它们是标准的任务记录，还是启用 Enhanced Care Plans 后的 Care Plan Activity 记录。</p>
+                <figure class="sc-shot">
+                    <img src="/images/zh/blog/salesforce-care-plan-gantt-chart-poster.png" data-gif="/images/zh/blog/salesforce-care-plan-gantt-chart.webp" alt="Salesforce 护理计划甘特图动画：一份膝关节置换计划，手术推迟两天，等待它的康复步骤随之移动" loading="lazy" decoding="async" width="1200" height="518" data-zoomable>
+                    <figcaption>示例膝关节置换计划：手术推迟两天，等待它的康复步骤随之移动。</figcaption>
+                </figure>
+                <p>同一张图还能显示进度、关键路径、用于与原计划对比的已保存基线，以及显示护理团队中谁的工作排得过满的工作负荷视图。详见 <a href="/zh/salesforce-gantt-chart.html">Salesforce 甘特图</a>指南。</p>
+
+                <h2 style="margin-top:44px;">护理团队的护理协调看板</h2>
+                <p>护理协调员的工作是一份电话、转诊和授权清单，每项都有截止日期。<strong>看板</strong>视图把这份清单变成看板：列按截止日期划分（已逾期、今天、本周、下周、以后），每位护理团队成员一行。把卡片拖到另一列即可更改日期，拖到另一行即可移交给他人。</p>
+                <figure class="sc-shot">
+                    <img src="/images/zh/blog/salesforce-care-team-kanban-board.png" alt="Salesforce 护理团队看板：患者随访分为已逾期、今天、本周、下周和以后几列，每位护理团队成员一行" loading="lazy" decoding="async" width="1600" height="1106" data-zoomable>
+                    <figcaption>三人护理团队的示例随访，按截止日期排列。逾期卡片会显示逾期天数。</figcaption>
+                </figure>
+                <p>列也可以按状态、选项列表或人员划分，并可为每列设置上限。请参阅 <a href="/zh/salesforce-kanban-board.html">Salesforce 看板</a>。</p>
+
+                <div class="sc-note">
+                    <strong>关于图片。</strong>图片展示的是 MultiDatePick 自带的预订和资源对象上的示例诊所记录，而不是 Health Cloud 对象。在您的组织中，同样的视图可以在您选择的任何对象上运行。</div>
+
+                <h2 style="margin-top:44px;">患者在 Experience Cloud 站点上预约</h2>
+                <p>把日历放到 Experience Cloud 站点的页面上，患者就可以自行预约课程、互助小组或疗程，登录或以访客身份均可：</p>
+                <ul>
+                    <li><strong>隐私。</strong>对站点访客，他人的预订只显示为一个“不可用”块，不显示姓名和详情。</li>
+                    <li><strong>访客自己的时区。</strong>访客按自己的时区查看时间，也可以切换到诊所的时区。</li>
+                    <li><strong>规则始终有效。</strong>容量、提前预约时间和每人上限会在每次保存时由服务器再次检查。</li>
+                </ul>
+                <p>详细步骤请见 <a href="/zh/salesforce-calendar-experience-cloud-booking.html">Experience Cloud 预订</a>。如果要让患者根据电子病历系统中的空闲时间自助预约医护人员，Health Cloud 自带的预约管理就能满足。</p>
+
+                <h2 style="margin-top:44px;">任何对象，包括 Health Cloud 的对象</h2>
+                <p>设置向导会列出管理员可以创建和编辑的所有标准对象和自定义对象，因此您组织中的 Health Cloud 对象会像其他对象一样出现在列表中。每种视图的需求如下：</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">视图（View）</th><th>需要</th><th style="width:34%;">Health Cloud 示例</th></tr></thead>
+                    <tbody>
+                    <tr><td>日历和日程</td><td>一个日期字段</td><td>任务或 Care Plan Activity（护理计划干预措施）</td></tr>
+                    <tr><td>带时间的预订</td><td>开始和结束时间，或日期/时间字段</td><td>Clinical Encounter</td></tr>
+                    <tr><td>甘特图</td><td>开始日期和结束日期</td><td>Care Plan、Care Program</td></tr>
+                    <tr><td>看板</td><td>一个日期字段；按状态分列时还需要状态字段</td><td>任务、Clinical Encounter</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p>您自己的自定义对象也一样适用，而且往往是最简单的起点：例如一个通过查找关系指向患者客户的“房间预订”对象。</p>
+
+                <h2 style="margin-top:44px;">安全：数据留在您的组织内</h2>
+                <ul>
+                    <li><strong>在 Salesforce 内部运行。</strong>MultiDatePick 在您的组织内运行，没有外部服务器，也没有外部调用。请参阅<a href="/zh/trust.html">信任与安全</a>。</li>
+                    <li><strong>遵守您的访问规则。</strong>每个返回记录的查询和每次保存都使用该用户自己的对象、字段和共享访问权限。少数检查以系统模式运行，只返回计数和关闭时间，绝不返回任何人的记录，例如容量和冲突计数会包含该用户看不到的预订，以免重复预订。它绝不会提升任何人的权限。</li>
+                    <li><strong>Shield Platform Encryption。</strong>姓名等加密文本照常显示。日历用于搜索的日期和时间字段必须保持不加密；如果其中某个字段被加密，日历会指出该字段并停止保存，而不是去猜测。</li>
+                    <li><strong>合规由您掌控。</strong>HIPAA 及类似义务取决于您与 Salesforce 的协议以及组织的设置方式。MultiDatePick 不会改变其中任何一项，本页内容也不构成法律建议。</li>
+                </ul>
+
+                <h2 style="margin-top:44px;">为整个团队打造</h2>
+                <div class="tl-uses">
+                    <div class="tl-use"><div><strong>9 种语言</strong><span>英语、德语、西班牙语、法语、意大利语、葡萄牙语（巴西）、日语、中文和印地语，跟随每位用户的 Salesforce 语言。</span></div></div>
+                    <div class="tl-use"><div><strong>手机上使用</strong><span>日历和看板都能在手机上使用，看板一次显示一列。</span></div></div>
+                    <div class="tl-use"><div><strong>打印成纸</strong><span>打印当天的诊室安排、计划或看板，用于晨会或交接班。</span></div></div>
+                    <div class="tl-use"><div><strong>无需代码</strong><span>管理员在设置向导中完成设置，或从<a href="/zh/configlibrary.html#therapist-scheduling">治疗师排期</a>等现成配置开始。</span></div></div>
+                </div>
+
+                <h2 style="margin-top:44px;">常见问题</h2>
+                <div class="tl-faq">
+                    <details><summary>Salesforce Health Cloud 有用于诊室和设备的日历吗？</summary><p>Health Cloud 的 Intelligent Appointment Management 通过 Salesforce Scheduler 或您的电子病历系统 (EHR) 为患者预约医护人员。如果您需要预订有固定容量的诊室、输液椅和设备，在甘特图上管理护理计划，或使用护理团队看板，MultiDatePick 可以在同一组织中为任何对象添加日历、预订、甘特图和看板，无需代码。</p></details>
+                    <details><summary>MultiDatePick 会取代 Salesforce Scheduler 或 Intelligent Appointment Management 吗？</summary><p>不会。MultiDatePick 不连接电子病历系统 (EHR)，也不使用 Scheduler 的预约规则。它与二者配合使用：医护人员的预约保持现状，诊室、设备、护理计划日程、护理团队随访和多日期预订则交给 MultiDatePick。</p></details>
+                    <details><summary>MultiDatePick 能使用 Health Cloud 对象吗？</summary><p>设置向导会列出管理员可以创建和编辑的所有标准对象和自定义对象，因此您组织中的 Health Cloud 对象会像其他对象一样出现在列表中。日历需要一个日期字段；甘特图需要开始日期和结束日期。Clinical Encounter 和 Care Plan 都有开始日期和结束日期；护理计划中的干预措施是标准的任务记录，启用 Enhanced Care Plans 后则是 Care Plan Activity 记录。MultiDatePick 两种都支持。</p></details>
+                    <details><summary>HIPAA 与患者数据如何处理？</summary><p>MultiDatePick 在您的 Salesforce 组织内运行，没有外部服务器，也没有外部调用 (callout)。每个返回记录的查询和每次保存都使用每位用户自己的对象、字段和共享访问权限；少数检查（例如容量计数）以系统模式运行，只返回计数和关闭时间，绝不返回任何人的记录。合规性取决于您与 Salesforce 的合同以及组织的配置方式，因此由您的合规团队负责；MultiDatePick 不会改变它。</p></details>
+                    <details><summary>它能与 Shield Platform Encryption 一起使用吗？</summary><p>能，但有一个限制。姓名等加密文本照常显示。日历用于搜索的日期和时间字段必须保持不加密：如果其中某个字段被加密，日历会指出该字段并关闭保存，服务器也会拒绝保存，这样就不会有人在看似空闲、实则已被占用的日子上预订。</p></details>
+                    <details><summary>患者可以在 Experience Cloud 站点上预约吗？</summary><p>可以。把日历放到 Experience Cloud 页面上即可。站点访客看到的他人预订只是一个不显示姓名的“不可用”块，时间按访客自己的时区显示；各项规则（容量、提前预约时间、每人上限）都会在每次保存时由服务器再次检查。</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>用真实的 Salesforce 数据看看效果。</h2>
+                    <p>打开在线演示，无需登录；然后在您自己的沙盒中与 Health Cloud 一起试用。</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/zh-CN/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-health-cloud-scheduling" class="btn btn-demo" target="_blank" rel="noopener">试用在线演示</a> <a href="/zh/notify-me-at-launch.html" class="btn btn-primary">上线时通知我</a> <a href="/zh/pricing.html" class="btn btn-secondary">查看价格</a>
+                    </div>
+                    <ul class="check-list"><li>$25/用户/月，全部功能</li><li>30 天免费试用，无需信用卡</li><li>无需编写代码</li><li>点几下即可设置</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">想第一时间了解新功能？<a href="#updates">通过邮件订阅新功能通知</a>。每年最多五封，不发其他内容。</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>相关阅读</h3>
+                    <ul>
+                        <li><a href="/zh/salesforce-booking-calendar.html">Salesforce 预订日历</a></li>
+                        <li><a href="/zh/salesforce-gantt-chart.html">Salesforce 甘特图</a></li>
+                        <li><a href="/zh/salesforce-kanban-board.html">Salesforce 看板</a></li>
+                        <li><a href="/zh/salesforce-calendar-vs-lightning-scheduler.html">MultiDatePick 与 Salesforce Scheduler 对比</a></li>
+                        <li><a href="/zh/salesforce-calendar-experience-cloud-booking.html">在 Experience Cloud 站点上预订</a></li>
+                        <li><a href="/zh/pricing.html">价格</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">订阅 MultiDatePick 新功能通知</h2>
+                <p>每年最多五封邮件。只介绍新功能，不发其他内容。</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/zh/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="zh" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>请勿填写此项<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">您的工作邮箱</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="name@company.com"> <button type="submit" class="ub-btn">订阅</button>
+                </div>
+                <p class="ub-fine"><a href="/zh/privacy.html#email-updates">可随时退订</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/zh/" class="logo">
+                        <img src="/images/logo.png" alt="MultiDatePick 标志：Salesforce 多日期日历与资源预订组件" width="180" height="45">
+                    </a>
+                    <p>为任何 Salesforce 对象加上预订、日历和甘特图。无需代码。</p>
+                </div>
+                <div class="footer-links">
+                    <h2>产品</h2>
+                    <ul>
+                        <li><a href="/zh/salesforce-booking-calendar.html">预订会议室和人员</a></li>
+                        <li><a href="/zh/multidatepickdates.html">选择多个日期</a></li>
+                        <li><a href="/zh/multidatepickdatetime.html">选择日期和时间</a></li>
+                        <li><a href="/zh/salesforce-gantt-chart.html">用甘特图规划项目</a></li>
+                        <li><a href="/zh/salesforce-kanban-board.html">在看板上跟踪工作</a></li>
+                        <li><a href="/zh/blog/salesforce-calendar-views.html">八种日历视图</a></li>
+                        <li><a href="/zh/configlibrary.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>解决方案</h2>
+                    <ul>
+                        <li><a href="/zh/salesforce-calendar.html">Salesforce 日历</a></li>
+                        <li><a href="/zh/salesforce-conference-room-booking-calendar.html">会议室预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-staffing-recruiting.html">人力派遣与招聘</a></li>
+                        <li><a href="/zh/salesforce-timesheet-calendar.html">工时表</a></li>
+                        <li><a href="/zh/blog/salesforce-campaign-multiple-dates.html">市场活动日历</a></li>
+                        <li><a href="/zh/blog/salesforce-section-508-government-calendar.html">政府 / Section 508</a></li>
+                        <li><a href="/zh/salesforce-class-scheduling.html">课程排期</a></li>
+                        <li><a href="/zh/salesforce-calendar-experience-cloud-booking.html">Experience Cloud 预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-vs-lightning-scheduler.html">对比 Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>文档</h2>
+                    <ul>
+                        <li><a href="/zh/gettingstarted.html">入门指南</a></li>
+                        <li><a href="/zh/user-guide.html">用户指南</a></li>
+                        <li><a href="/zh/flowcheatsheet.html">屏幕 Flow 指南</a></li>
+                        <li><a href="/zh/home-app-experience.html">应用程序、主页与 Experience 页面</a></li>
+                        <li><a href="/zh/troubleshooting.html">故障排除</a></li>
+                        <li><a href="/zh/faq.html">常见问题</a></li>
+                    </ul>
+                    <h2>面向开发者</h2>
+                    <ul>
+                        <li><a href="/zh/salesforce-calendar-developer-guide.html">开发者指南</a></li>
+                        <li><a href="/zh/deploy-flow-vscode.html">部署 Flow (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>公司</h2>
+                    <ul>
+                        <li><a href="/zh/pricing.html">价格</a></li>
+                        <li><a href="/zh/blog/">博客</a></li>
+                        <li><a href="/zh/trust.html">信任与安全</a></li>
+                        <li><a href="/zh/accessibility.html">无障碍</a></li>
+                        <li><a href="/zh/notify-me-at-launch.html">上线时通知我</a></li>
+                        <li><a href="/zh/custom-config.html">免费定制配置</a></li>
+                        <li><a href="/zh/salesforce-partner-program.html">Salesforce 合作伙伴</a></li>
+                        <li><a href="mailto:support@multidatepick.com">支持</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. 保留所有权利。</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/zh/privacy.html">隐私政策</a><a href="/zh/privacy.html#cookie-settings" data-mdp-consent="open">Cookie 设置</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+<!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="语言" translate="no"><ul><li><a href="/blog/salesforce-health-cloud-scheduling.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/salesforce-health-cloud-terminplanung.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/agenda-salesforce-health-cloud-salas-planes-de-atencion.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/planning-salesforce-health-cloud.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/pianificazione-salesforce-health-cloud-sale-piani-di-cura.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/agendamento-salesforce-health-cloud.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-health-cloud-scheduling.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/salesforce-health-cloud-scheduling.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a></li><li><a href="/hi/blog/salesforce-health-cloud-scheduling.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">放大图片</p><p data-k="expand-diagram">放大示意图</p><p data-k="close">关闭</p><p data-k="prev-image">上一张图片</p><p data-k="next-image">下一张图片</p><p data-k="image-viewer">图片查看器</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>

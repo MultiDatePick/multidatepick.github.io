@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce カレンダーをノーコードで設定する</title>
+    <meta name="description" content="150 以上のプロパティと聞くと大仕事に思えます。実際は、可能性の高い選択肢を自動入力し、保存前にライブプレビューで確認できる 4 ステップのセットアップウィザードです。">
+    <link rel="canonical" href="https://multidatepick.com/ja/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Blog post kit (2026-10-21): short-rail headings, grid-line check tables, figure pairs, rail cards, FAQ, end CTA. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-no::before { content: "\2717"; color: #DC2626; font-weight: 700; margin-right: 7px; }
+        .bp-yes::before { content: "\2713"; color: #16A34A; font-weight: 700; margin-right: 7px; }
+        .bp-yes { color: #0F2D52 !important; font-weight: 500; }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+        .bp-card { position: relative; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px 14px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        
+        .bp-card h3 { margin: 0 0 4px; font-size: 1.02rem; color: #0F2D52; }
+        .bp-card p { margin: 0; color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .bp-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .bp-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .bp-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .bp-list { list-style: none; padding: 0; margin: 16px 0; } .bp-list li { position: relative; padding: 7px 0 7px 26px; border-bottom: 1px solid #F1F5F9; color: #374151; } .bp-list li:last-child { border-bottom: none; } .bp-list li::before { content: "\2713"; position: absolute; left: 2px; color: #16A34A; font-weight: 700; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="Salesforce カレンダーをノーコードで設定する">
+    <meta property="og:description" content="150 以上のプロパティと聞くと大仕事に思えます。実際は、可能性の高い選択肢を自動入力し、保存前にライブプレビューで確認できる 4 ステップのセットアップウィザードです。">
+    <meta property="og:image" content="https://multidatepick.com/images/ja/multidatepick-og-image.png">
+    <meta property="og:url" content="https://multidatepick.com/ja/blog/salesforce-calendar-setup-wizard.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Salesforce カレンダーをノーコードで設定する">
+    <meta name="twitter:description" content="150 以上のプロパティと聞くと大仕事に思えます。実際は、可能性の高い選択肢を自動入力し、保存前にライブプレビューで確認できる 4 ステップのセットアップウィザードです。">
+    <meta name="twitter:image" content="https://multidatepick.com/images/ja/multidatepick-twitter-card.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/salesforce-kalender-ohne-code-konfigurieren.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/asistente-configuracion-calendario-salesforce.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/assistant-configuration-calendrier-salesforce.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/configurazione-guidata-calendario-salesforce.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/assistente-de-configuracao-calendario-salesforce.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-calendar-setup-wizard.html">
+    <!-- /i18n:alternates -->
+</head>
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Cookieの選択" hidden>
+        <p>同意いただいた場合のみ、アクセス解析にCookieを使用します。<span class="mdp-cc-wide">データの販売や広告利用は一切ありません。</span> <a href="/ja/privacy.html">プライバシーポリシー</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">設定</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">すべて拒否</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">すべて許可</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Cookie設定</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="閉じる">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">このサイトがブラウザに保存してよい内容を選んでください。各ページ下部の「Cookie設定」からいつでも変更できます。</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">サイトの動作に必要</span> <span class="mdp-cc-desc">Cookieの選択内容だけを記憶します。</span> <span class="mdp-cc-always">常に有効</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">アクセス解析</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">サイト改善のため、Google Analyticsで訪問数と閲覧ページを集計します。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">流入元</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">最初にこのサイトへ来るきっかけになったリンクやキャンペーンを記憶し、フォーム送信時に一緒に送ります。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">すべて拒否</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">選択を保存</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">Salesforce AppExchange で近日公開 <button class="banner-close" id="bannerClose" aria-label="バナーを閉じる" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/ja/" class="logo"><img src="/images/logo.png" alt="MultiDatePick ロゴ: Salesforce の複数日付カレンダー・リソース予約コンポーネント" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="ナビゲーションの切り替え"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">製品 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/ja/salesforce-booking-calendar.html">会議室や人を予約</a></li>
+                        <li><a href="/ja/multidatepickdates.html">複数の日付を選ぶ</a></li>
+                        <li><a href="/ja/multidatepickdatetime.html">日付と時刻を選ぶ</a></li>
+                        <li><a href="/ja/salesforce-gantt-chart.html">ガントチャートで計画</a></li>
+                        <li><a href="/ja/salesforce-kanban-board.html">カンバンボードで作業を管理</a></li>
+                        <li><a href="/ja/blog/salesforce-calendar-views.html">8 つのカレンダー表示</a></li>
+                        <li><a href="/ja/configlibrary.html">Config Library</a></li>
+                        <li><a href="/ja/trust.html">信頼性とセキュリティ</a></li>
+                        <li><a href="/ja/accessibility.html">アクセシビリティ (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">ソリューション <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/ja/salesforce-calendar.html">Salesforce カレンダー</a></li>
+                        <li><a href="/ja/salesforce-conference-room-booking-calendar.html">会議室予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-staffing-recruiting.html">人材派遣・採用</a></li>
+                        <li><a href="/ja/salesforce-timesheet-calendar.html">タイムシート</a></li>
+                        <li><a href="/ja/blog/salesforce-campaign-multiple-dates.html">キャンペーンカレンダー</a></li>
+                        <li><a href="/ja/blog/salesforce-section-508-government-calendar.html">官公庁 / Section 508</a></li>
+                        <li><a href="/ja/salesforce-class-scheduling.html">クラス・講座スケジュール</a></li>
+                        <li><a href="/ja/salesforce-calendar-experience-cloud-booking.html">Experience Cloud での予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-vs-lightning-scheduler.html">Lightning Scheduler との比較</a></li>
+                    </ul>
+                </li>
+                <li><a href="/ja/pricing.html">料金</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">ドキュメント <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/ja/blog/no-code-salesforce-calendar.html">ノーコード設定</a></li>
+                        <li><a href="/ja/gettingstarted.html">はじめに</a></li>
+                        <li><a href="/ja/user-guide.html">ユーザーガイド</a></li>
+                        <li><a href="/ja/flowcheatsheet.html">画面フロー (Screen Flow) ガイド</a></li>
+                        <li><a href="/ja/home-app-experience.html">アプリケーション・ホーム・Experience ページ</a></li>
+                        <li><a href="/ja/troubleshooting.html">トラブルシューティング</a></li>
+                        <li><a href="/ja/faq.html">よくある質問</a></li>
+                    </ul>
+                </li>
+                <li><a href="/ja/blog/">ブログ</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/ja/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">ライブデモを試す</a></li>
+                <li><a href="/ja/notify-me-at-launch.html" class="nav-cta">公開時に通知を受け取る</a></li>
+                </ul></nav>
+        </div>
+    </header>
+
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Article",
+                "headline": "コードを書かずに Salesforce カレンダーを設定する",
+                "description": "150 以上のプロパティと聞くと大仕事に思えます。実際は、可能性の高い選択肢を自動入力し、保存前にライブプレビューで確認できる 4 ステップのセットアップウィザードです。",
+                "datePublished": "2026-08-19",
+                "dateModified": "2026-11-25",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/ja/blog/salesforce-calendar-setup-wizard.html",
+                "image": "https://multidatepick.com/images/ja/wizard/salesforce-setup-wizard-walkthrough.webp",
+                "inLanguage": "ja"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/marketing/salesforce-setup-wizard-where-it-lives-cards.png",
+                "caption": "コードなしで Salesforce カレンダーを設定、ステップ 1: レコードページ、アプリまたはホームページ、画面フロー、公開サイトから選び、オブジェクトとサイズへ",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/wizard/salesforce-setup-wizard-walkthrough.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/ja/wizard/salesforce-setup-wizard-walkthrough-poster.png",
+                "caption": "コードを書かずに Salesforce カレンダーを設定 (アニメーション): セットアップウィザードで取引先責任者のページから Advisor Appointment の項目、時間、確認まで",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/salesforce-setup-wizard-shape-questions.png",
+                "caption": "Salesforce カレンダー設定の「保存方法」ステップ: シフト向けの「時間帯ごとに1レコード」から、会議室、講師、備品向けの「部屋や人を1つ予約」まで 6 枚のカード",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/marketing/salesforce-setup-wizard-review-and-name.png",
+                "caption": "コードなしの Salesforce カレンダー、「確認」ステップ: リストでの名前と Config Name、設定の全セクションを「変更」リンク付きで一覧表示",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/wizard/salesforce-setup-wizard-field-pickers.png",
+                "caption": "Salesforce カレンダーの項目をコードなしで設定: 保存先に Advisor Appointment を選ぶと Client、Appointment Date、Appointment Number が自動入力",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/wizard/salesforce-setup-wizard-times-tab.png",
+                "caption": "Salesforce カレンダーの時間をコードなしで設定: 最小・最大時刻、30 分間隔、予約間のバッファー、開始・終了時刻項目、タイムグリッドのオプション",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/wizard/salesforce-setup-wizard-status-colors-tab.png",
+                "caption": "Salesforce カレンダーの状況の色をコードなしで設定: Confirmed、Tentative、Pending、Cancelled の色、時間を空ける状況と選べる状況",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/wizard/salesforce-import-config-to-lightning-page.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/ja/wizard/salesforce-import-config-to-lightning-page-poster.png",
+                "caption": "インポートで Salesforce カレンダーを設定 (アニメーション): Config Library の「会議室予約」をコピー、貼り付け、デプロイし、Resource Booking を Lightning ページに配置",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/wizard/salesforce-smart-field-mapping-auto-match.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/ja/wizard/salesforce-smart-field-mapping-auto-match-poster.png",
+                "caption": "新しい組織で Salesforce カレンダーを設定 (アニメーション): ガイド付きインポートが使うオブジェクトを尋ね、2 つ選ぶと項目とステータス値が型と名前で自動対応",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/ja/marketing/salesforce-setup-wizard-import-config.png",
+                "caption": "Salesforce の MultiDatePick セットアップウィザード: 設定 JSON の貼り付け欄とエクスポートのセクションがある [インポート / エクスポート] タブ",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+
+        <section class="guide-hero">
+            <div class="container">
+                <h1>コードを書かずに Salesforce カレンダーを設定する</h1>
+                <p class="subtitle">150 以上のプロパティと聞くと大仕事に思えます。実際は 4 つのステップのウィザードで、可能性の高い選択肢を自動で入力し、何かを保存する前にライブプレビューで確認できます。</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">2026 年 8 月 19 日公開 &middot; 2026 年 12 月 1 日更新 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">機能の豊富な Salesforce コンポーネントの多くは、2 回覚える必要があります。1 回目はプロパティを理解するため、2 回目は前回どの組み合わせを選んだかを思い出すためです。セットアップウィザードは、そのどちらも不要にします。カレンダーの配置場所と各選択で保存するものを尋ね、判断できる項目を入力し、設定をメタデータとして書き込み、どこでも使える名前を渡してくれます。</p>
+
+                <h2 style="margin-top:44px;">入口は 1 つ、近道が 2 つ</h2>
+                <p>「新規作成」タブを開くとガイド付き設定が始まります。隣の 2 つのタブは、作成済みの設定用です。</p>
+                <div class="bp-cards">
+                    <div class="bp-card" style="--c:#0176D3;"><h3>ガイド付き設定</h3><p>カレンダーの配置場所と各選択で保存するものを選ぶと、可能性の高い項目が入力されます。ほとんどの設定に最適です。</p></div>
+                    <div class="bp-card"><h3>すべての設定を1ページで</h3><p>150 以上の設定すべてを 1 ページに、ライブプレビュー付きで表示します。欲しい設定が明確なときに最適です。</p></div>
+                    <div class="bp-card" style="--c:#16A34A;"><h3>既存の設定</h3><p>保存済みの設定とそのコンポーネント種別の一覧。開いて編集やコピーができます。</p></div>
+                    <div class="bp-card" style="--c:#7C3AED;"><h3>インポート / エクスポート</h3><p>Config Library や別の組織から設定を貼り付けます。</p></div>
+                </div>
+
+                <figure class="sc-shot">
+                    <img src="/images/ja/marketing/salesforce-setup-wizard-where-it-lives-cards.png" alt="コードなしで Salesforce カレンダーを設定、ステップ 1: レコードページ、アプリまたはホームページ、画面フロー、公開サイトから選び、オブジェクトとサイズへ" loading="lazy" data-zoomable width="1872" height="1100">
+                    <figcaption>ステップ 1: 任意のオブジェクトのレコードページ、アプリページまたはホームページ、画面フロー、公開サイト。</figcaption>
+                </figure>
+                <figure class="sc-shot">
+                    <img src="/images/ja/wizard/salesforce-setup-wizard-walkthrough-poster.png" data-gif="/images/ja/wizard/salesforce-setup-wizard-walkthrough.webp" alt="コードを書かずに Salesforce カレンダーを設定 (アニメーション): セットアップウィザードで取引先責任者のページから Advisor Appointment の項目、時間、確認まで" width="1000" height="740" loading="lazy" decoding="async" data-zoomable>
+                    <figcaption>予約の設定を最初から最後まで。判断できる項目はウィザードが入力するので、API 名を入力する必要は一切ありません。</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">最初から最後まで 4 ステップ</h2>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">ステップ</th><th>設定するもの</th></tr></thead>
+                    <tbody>
+                    <tr><td>1. 配置場所</td><td>任意のオブジェクトのレコードページ、アプリページまたはホームページ、画面フロー、公開サイトと、カレンダーのサイズ。</td></tr>
+                    <tr><td>2. 保存方法</td><td>各選択で保存するもの: 1 日に 1 レコード、範囲ごと、時間ブロックごと、休憩を含む 1 レコード、またはリソース 1 つか複数の予約。</td></tr>
+                    <tr><td>3. クイックスタート</td><td>保存先オブジェクトを選ぶと、リンク、日付、タイトル、ステータス、時間、リソースの項目が自動入力されます。ルール、休業日、ビュー (<a href="/ja/salesforce-gantt-chart.html">ガントビュー</a>を含む)、ホバーカード、ステータスなど、その他すべての設定はタブで。各ステップの「項目が見つかりませんか?」バーから、そのオブジェクトのオブジェクトマネージャーを開けます。</td></tr>
+                    <tr><td>4. 確認</td><td>各セクションの「変更」リンクとライブプレビューを確認して保存。ウィザードが貼り付け用の Config Name を表示します。</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">すべては保存方法で決まる</h2>
+                <p>ガイド付き設定が尋ねるのは、プロパティではなく、レコードの<em>保存方法</em>です。6 枚のカードに、選ぶものと Salesforce に保存されるものが小さな図で示されています:</p>
+                <ol>
+                    <li><strong>1 日に 1 レコードか、範囲ごとに 1 レコードか?</strong> 月曜から金曜を 6 週間なら、30 レコードにも 6 レコードにもなります。</li>
+                    <li><strong>時間ブロックごとに 1 レコードか、休憩を含む 1 レコードか?</strong> 昼休みのある研修日は、2 レコードにも、1 レコード + 休憩にもできます。</li>
+                    <li><strong>部屋や人を予約しますか?</strong> 1 つずつ、複数をまとめて、または範囲・時間ブロック・休憩付きの日に 1 つ追加できます。</li>
+                </ol>
+                <p>これは、データが存在する前に、あえてここで選びます。保存方法によって適切なコンポーネントも決まるので、ほかに決めることはありません。</p>
+                <figure class="sc-shot">
+                    <img src="/images/ja/salesforce-setup-wizard-shape-questions.png" alt="Salesforce カレンダー設定の「保存方法」ステップ: シフト向けの「時間帯ごとに1レコード」から、会議室、講師、備品向けの「部屋や人を1つ予約」まで 6 枚のカード" loading="lazy" data-zoomable width="1872" height="1166">
+                    <figcaption>各カードには、その選択で作られるレコードの小さな図が付いています。</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">保存する前にライブプレビュー</h2>
+                <p>「確認」ステップのプレビューは、選んだ内容で動作するカレンダーを表示します。2 か月表示をオンにすればすぐに反映され、ステータスの色を追加すればセルが色付きます。実際のコンポーネントなので、承認したものがそのままデプロイされます。</p>
+                <p>日程管理の設定で高くつく失敗は、実際のレコードができるまで見えないレコードの形の判断ミスです。決めている最中にカレンダーの反応を確認できれば、そのリスクの大半はなくなります。</p>
+                <figure class="sc-shot">
+                    <img src="/images/ja/marketing/salesforce-setup-wizard-review-and-name.png" alt="コードなしの Salesforce カレンダー、「確認」ステップ: リストでの名前と Config Name、設定の全セクションを「変更」リンク付きで一覧表示" loading="lazy" data-zoomable width="1872" height="1319">
+                    <figcaption>プレビューは本物のコンポーネント。見たとおりのものがデプロイされます。</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">クイックスタートの中身: 項目、時間、ステータス</h2>
+                <figure class="sc-shot">
+                    <img src="/images/ja/wizard/salesforce-setup-wizard-field-pickers.png" alt="Salesforce カレンダーの項目をコードなしで設定: 保存先に Advisor Appointment を選ぶと Client、Appointment Date、Appointment Number が自動入力" loading="lazy" data-zoomable width="2000" height="1192">
+                    <figcaption>保存先オブジェクトを選ぶと、リンク、日付、タイトルが入力されます。各リストは適合する型の項目だけに絞り込まれています。</figcaption>
+                </figure>
+                <p>予約やスケジュールの設定で中心になるのは 2 つのタブです。「時間」タブでは、予約できる時間帯、枠の長さ、予約後の間隔、最低事前通知、そして時刻項目を設定します。ウィザードが対応付けられる項目を入力し、空欄のままのものは自分で選びます。「状況」タブは見た目を仕上げる場所で、ステータスごとの色、非表示にするステータス、ユーザーが選べるステータスを設定します。</p>
+                <div class="bp-pair">
+                    <figure class="sc-shot">
+                        <img src="/images/ja/wizard/salesforce-setup-wizard-times-tab.png" alt="Salesforce カレンダーの時間をコードなしで設定: 最小・最大時刻、30 分間隔、予約間のバッファー、開始・終了時刻項目、タイムグリッドのオプション" loading="lazy" data-zoomable width="1872" height="1509">
+                        <figcaption>時間: 受付時間、枠の長さ、間隔、最低事前通知。対応付けられた時刻項目は入力済みです。</figcaption>
+                    </figure>
+                    <figure class="sc-shot">
+                        <img src="/images/ja/wizard/salesforce-setup-wizard-status-colors-tab.png" alt="Salesforce カレンダーの状況の色をコードなしで設定: Confirmed、Tentative、Pending、Cancelled の色、時間を空ける状況と選べる状況" loading="lazy" data-zoomable width="1872" height="2574">
+                        <figcaption>ステータス: 値ごとの色、非表示にするもの、選択できるもの。</figcaption>
+                    </figure>
+                </div>
+                <p>「状況」タブでステータス項目を選び、値ごとに色を割り当て、その色でカレンダーのセル、時間枠のグリッド、またはその両方を塗るかを選びます。「ホバーカード」は別のタブです。そこに項目を追加すると、予約にポインターを合わせたときに詳細がプレビューされます。</p>
+                <p><strong>すべての設定がウィザードに。</strong>Lightning App Builder でコンポーネントに設定できる項目は、すべてここでも設定でき、設定 (config) に保存されます。そのため、ページに必要なのは Config Name だけです。ウィザードは、ワイドモニターからタブレット、狭いページ領域まで、使える幅に合わせて表示されます。</p>
+
+                <p>「その他の設定」では、カレンダーを自社ブランドに合わせられます。「ヘッダー」セクションで、ロゴ、名前、バーとボタンの色、バナー写真を追加でき、専用のライブプレビューも付いています。<a href="/ja/blog/brand-your-salesforce-calendar.html">ロゴ、色、バナー写真で Salesforce カレンダーを自社ブランドに</a>。</p>
+
+                <h2 style="margin-top:44px;">実際に書き出されるもの</h2>
+                <p>保存すると、カスタムメタデータのレコードがデプロイされます。その結果、3 つのことが言えます:</p>
+                <ul class="bp-list">
+                    <li><strong>デプロイできる。</strong> カスタムメタデータは、ほかのコンポーネントと同じように、Sandbox から本番まで通常のデプロイパイプラインで移行できます。</li>
+                    <li><strong>再利用できる。</strong> どのコンポーネントでも <strong>Config Name</strong>（設定名） にその名前を入れれば、設定全体が読み込まれます。1 つの設定を、いくつもの場所で。</li>
+                    <li><strong>組織の中にとどまる。</strong> ベンダーのサーバーには何も保存されないので、設定は自社のものであり、[設定] からも確認できます。</li>
+                </ul>
+                <div class="sc-note">
+                    <strong>デプロイについて。</strong>カスタムメタデータのデプロイはバックグラウンドで実行されます。ウィザードはこの保存そのものを見守り、反映されたらお知らせします。組織で別の変更が実行中なら、保存がその後ろで順番待ちになっていることを伝え、そのまま待ち続けます。Salesforce が保存を拒否した場合は、その理由をご利用の言語で表示するので、修正してもう一度保存できます。10 分たっても応答がない場合は、デプロイ ID と「設定 &rarr; デプロイ状況」へのリンクを表示します。</div>
+                <div class="sc-note">
+                    <strong>実行できるユーザー。</strong> 設定を作成する管理者には <strong>MultiDatePick&nbsp;-&nbsp;Setup</strong> を割り当てます。セットアップウィザードが含まれます。設定の保存には、システム管理者が持つユーザー権限「メタデータ API 関数を使用したメタデータの変更」も必要です。カレンダーを使う全員には <strong>MultiDatePick&nbsp;-&nbsp;User</strong> を割り当てます。<strong>MultiDatePick&nbsp;-&nbsp;All&nbsp;Access</strong> は両方をカバーします。</div>
+
+                <h2 style="margin-top:44px;">インポート、エクスポート、見落とされがちな対応付けのステップ</h2>
+                <p>[インポート / エクスポート] タブでは、JSON の設定を受け取って保存済みの設定に変換します。<a href="/ja/configlibrary.html">Config Library</a> はこの仕組みで動いています。休暇申請、会議室予約、フリーアドレス、シフト表、社用車の予約など、48 種類の既製の設定が揃っています。</p>
+                <figure class="sc-shot">
+                    <img src="/images/ja/wizard/salesforce-import-config-to-lightning-page-poster.png" data-gif="/images/ja/wizard/salesforce-import-config-to-lightning-page.webp" alt="インポートで Salesforce カレンダーを設定 (アニメーション): Config Library の「会議室予約」をコピー、貼り付け、デプロイし、Resource Booking を Lightning ページに配置" width="1200" height="760" loading="lazy" decoding="async" data-zoomable>
+                    <figcaption>Config Library から動く Lightning ページまで: コピーして貼り付け、デプロイし、コンポーネントをページにドロップして設定名を入力。</figcaption>
+                </figure>
+                <p>最も時間を節約できるのは<strong>ガイド付きインポート</strong>です。ライブラリの設定はデモ用のオブジェクトを参照していますが、組織には独自の名前があり、インポートはそれを前提にしています。貼り付けた時点でわかりやすい質問が表示され、どれも組織内で最も近いものがあらかじめ回答されています。予約を保持するオブジェクトと予約対象のオブジェクトはどれか。日付、開始時刻、ステータスなど、各役割を担う自社の項目はどれか。設定のステータス値と同じ意味を持つ自社の値はどれか。どのボタン用フローを残し、どれを省くか。設定で使われていれば、絞り込みの値、リンクの種類、レコードタイプも尋ねられます。回答を変えて <strong>適用してデプロイ</strong> をクリックすれば、書き換えた JSON でデプロイされます。テキストエディターも、検索と置換も、再アップロードも不要です。</p>
+                <figure class="sc-shot">
+                    <img src="/images/ja/wizard/salesforce-smart-field-mapping-auto-match-poster.png" data-gif="/images/ja/wizard/salesforce-smart-field-mapping-auto-match.webp" alt="新しい組織で Salesforce カレンダーを設定 (アニメーション): ガイド付きインポートが使うオブジェクトを尋ね、2 つ選ぶと項目とステータス値が型と名前で自動対応" width="1024" height="688" loading="lazy" decoding="async" data-zoomable>
+                    <figcaption>オブジェクトを選ぶと、項目とステータス値はすべて型と名前で対応付けられます。合わない答えはいつでも変更できます。</figcaption>
+                </figure>
+                <p>エクスポートはその逆の流れで、設定を共有できるようにします。ある組織で動いている設定は、貼り付けるだけで別の組織でも動きます。</p>
+
+                <h2 style="margin-top:44px;">設定ができたら使ってみる</h2>
+                <p>その設定用の MultiDatePick コンポーネントを Lightning のレコードページ、アプリケーションページ、ホームページ、または Experience Cloud サイトにドロップし、<strong>Config Name</strong> に付けた名前を入力して、ほかのプロパティはすべて空欄のままにします。値は設定から読み込まれます。入力したプロパティのほとんどは、そのページでは保存済みの設定より優先されます (サーバーがチェックするルールは常に設定のものです)。そのページで変えたい場合を除き、プロパティは空欄のままにしてください。アプリケーションページ、ホームページ、Experience のページで <strong>Static Parent Record Id</strong> が必要なのは、ウィザードで「誰のレコードですか?」に <strong>特定のレコード</strong> と答えた場合だけです。</p>
+                <p>画面フローでも同じです。<strong>Config Name</strong> に設定の名前を入力すれば、オン/オフの設定はすべて設定から読み込まれます。Flow Builder では各チェックボックスの横に True と False の選択肢が表示されますが、どちらも選ばずにおきます。Required と Show Inline はウィザードでも設定できます。ウィザードで未設定の場合はここで選んだ値が使われ、True にするまではオフのままです。レコードに保存するには、そのレコードを <strong>Parent Record Id</strong> に渡します。新しい画面フローには recordId 変数がないので、<a href="/ja/flowcheatsheet.html#record-id">先に作成してください</a>。</p>
+
+                <div class="bp-end">
+                    <h2>空の組織から動くカレンダーまで、クリックだけで</h2>
+                    <p>ライブデモでコンポーネントを試してから、「はじめに」に沿って自社の組織でウィザードを実行してください。</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/ja/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-calendar-setup-wizard" class="btn btn-demo" target="_blank" rel="noopener">ライブデモを試す</a> <a href="/ja/notify-me-at-launch.html" class="btn btn-primary">公開時に通知を受け取る</a> <a href="/ja/gettingstarted.html" class="btn btn-secondary">はじめに</a>
+                    </div>
+                    <ul class="check-list"><li>$25/ユーザー/月ですべての機能</li><li>30 日間無料、カード不要</li><li>100% Salesforce ネイティブ</li><li>コードを書く必要なし</li><li>Salesforce セキュリティレビューに合格</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">新機能のリリースを知りたい方は、<a href="#updates">新機能のお知らせをメールで受け取る</a>からご登録ください。年に5通まで、それ以外はお送りしません。</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>関連記事</h3>
+                    <ul>
+                        <li><a href="/ja/blog/no-code-salesforce-calendar.html">ノーコードの Salesforce カレンダー: 45 の作業を設定だけで</a></li>
+                        <li><a href="/ja/configlibrary.html">Config Library: インポートできる 48 種類の設定</a></li>
+                        <li><a href="/ja/gettingstarted.html">はじめに: 最初から最後まで</a></li>
+                        <li><a href="/ja/blog/multiple-dates-in-a-salesforce-screen-flow.html">画面フローの中で複数の日付を入力する</a></li>
+                        <li><a href="/ja/blog/salesforce-calendar-views.html">8 つのカレンダー表示を 1 つのコンポーネントで</a></li>
+                        <li><a href="/ja/salesforce-calendar.html">Salesforce カレンダーのすべて</a></li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">MultiDatePick の新機能をメールでお知らせ</h2>
+                <p>送信は年に5通まで。新機能のお知らせだけで、それ以外はお送りしません。</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/ja/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="ja" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>この欄には入力しないでください<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">勤務先のメールアドレス</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="name@company.co.jp"> <button type="submit" class="ub-btn">登録する</button>
+                </div>
+                <p class="ub-fine"><a href="/ja/privacy.html#email-updates">配信はいつでも停止できます</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/ja/" class="logo">
+                        <img src="/images/logo.png" alt="MultiDatePick ロゴ: Salesforce の複数日付カレンダー・リソース予約コンポーネント" width="180" height="45">
+                    </a>
+                    <p>あらゆる Salesforce オブジェクトに予約、カレンダー、ガントチャートを。コードは不要です。</p>
+                </div>
+                <div class="footer-links">
+                    <h2>製品</h2>
+                    <ul>
+                        <li><a href="/ja/salesforce-booking-calendar.html">会議室や人を予約</a></li>
+                        <li><a href="/ja/multidatepickdates.html">複数の日付を選ぶ</a></li>
+                        <li><a href="/ja/multidatepickdatetime.html">日付と時刻を選ぶ</a></li>
+                        <li><a href="/ja/salesforce-gantt-chart.html">ガントチャートで計画</a></li>
+                        <li><a href="/ja/salesforce-kanban-board.html">カンバンボードで作業を管理</a></li>
+                        <li><a href="/ja/blog/salesforce-calendar-views.html">8 つのカレンダー表示</a></li>
+                        <li><a href="/ja/configlibrary.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>ソリューション</h2>
+                    <ul>
+                        <li><a href="/ja/salesforce-calendar.html">Salesforce カレンダー</a></li>
+                        <li><a href="/ja/salesforce-conference-room-booking-calendar.html">会議室予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-staffing-recruiting.html">人材派遣・採用</a></li>
+                        <li><a href="/ja/salesforce-timesheet-calendar.html">タイムシート</a></li>
+                        <li><a href="/ja/blog/salesforce-campaign-multiple-dates.html">キャンペーンカレンダー</a></li>
+                        <li><a href="/ja/blog/salesforce-section-508-government-calendar.html">官公庁 / Section 508</a></li>
+                        <li><a href="/ja/salesforce-class-scheduling.html">クラス・講座スケジュール</a></li>
+                        <li><a href="/ja/salesforce-calendar-experience-cloud-booking.html">Experience Cloud での予約</a></li>
+                        <li><a href="/ja/salesforce-calendar-vs-lightning-scheduler.html">Lightning Scheduler との比較</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>ドキュメント</h2>
+                    <ul>
+                        <li><a href="/ja/gettingstarted.html">はじめに</a></li>
+                        <li><a href="/ja/user-guide.html">ユーザーガイド</a></li>
+                        <li><a href="/ja/flowcheatsheet.html">画面フロー (Screen Flow) ガイド</a></li>
+                        <li><a href="/ja/home-app-experience.html">アプリケーション・ホーム・Experience ページ</a></li>
+                        <li><a href="/ja/troubleshooting.html">トラブルシューティング</a></li>
+                        <li><a href="/ja/faq.html">よくある質問</a></li>
+                    </ul>
+                    <h2>開発者向け</h2>
+                    <ul>
+                        <li><a href="/ja/salesforce-calendar-developer-guide.html">開発者ガイド</a></li>
+                        <li><a href="/ja/deploy-flow-vscode.html">フローのデプロイ (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>会社情報</h2>
+                    <ul>
+                        <li><a href="/ja/pricing.html">料金</a></li>
+                        <li><a href="/ja/blog/">ブログ</a></li>
+                        <li><a href="/ja/trust.html">信頼性とセキュリティ</a></li>
+                        <li><a href="/ja/accessibility.html">アクセシビリティ</a></li>
+                        <li><a href="/ja/notify-me-at-launch.html">公開時に通知を受け取る</a></li>
+                        <li><a href="/ja/custom-config.html">無料カスタム設定</a></li>
+                        <li><a href="/ja/salesforce-partner-program.html">Salesforce パートナー</a></li>
+                        <li><a href="mailto:support@multidatepick.com">サポート</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. 無断転載を禁じます。</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/ja/privacy.html">プライバシーポリシー</a><a href="/ja/privacy.html#cookie-settings" data-mdp-consent="open">Cookie設定</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+    <!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="言語" translate="no"><ul><li><a href="/blog/salesforce-calendar-setup-wizard.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/salesforce-kalender-ohne-code-konfigurieren.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/asistente-configuracion-calendario-salesforce.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/assistant-configuration-calendrier-salesforce.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/configurazione-guidata-calendario-salesforce.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/assistente-de-configuracao-calendario-salesforce.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-calendar-setup-wizard.html" hreflang="ja" lang="ja" aria-current="page">日本語</a></li><li><a href="/zh/blog/salesforce-calendar-setup-wizard.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/salesforce-calendar-setup-wizard.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">画像を拡大</p><p data-k="expand-diagram">図を拡大</p><p data-k="close">閉じる</p><p data-k="prev-image">前の画像</p><p data-k="next-image">次の画像</p><p data-k="image-viewer">画像ビューアー</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mostrare solo le fasce orarie disponibili in Salesforce</title>
+    <meta name="description" content="Come mostrare solo le fasce orarie disponibili in Salesforce: orari occupati nascosti, posti liberi aggiornati, margini e preavviso minimo. Senza codice.">
+    <link rel="canonical" href="https://multidatepick.com/it/blog/selettore-fasce-orarie-salesforce.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Blog post kit (2026-10-21): short-rail headings, grid-line check tables, figure pairs, rail cards, FAQ, end CTA. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-no::before { content: "\2717"; color: #DC2626; font-weight: 700; margin-right: 7px; }
+        .bp-yes::before { content: "\2713"; color: #16A34A; font-weight: 700; margin-right: 7px; }
+        .bp-yes { color: #0F2D52 !important; font-weight: 500; }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+        .bp-card { position: relative; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px 14px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        
+        .bp-card h3 { margin: 0 0 4px; font-size: 1.02rem; color: #0F2D52; }
+        .bp-card p { margin: 0; color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .bp-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .bp-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .bp-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .bp-list { list-style: none; padding: 0; margin: 16px 0; } .bp-list li { position: relative; padding: 7px 0 7px 26px; border-bottom: 1px solid #F1F5F9; color: #374151; } .bp-list li:last-child { border-bottom: none; } .bp-list li::before { content: "\2713"; position: absolute; left: 2px; color: #16A34A; font-weight: 700; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="Mostrare solo le fasce orarie disponibili in Salesforce">
+    <meta property="og:description" content="Come mostrare solo le fasce orarie disponibili in Salesforce: orari occupati nascosti, posti liberi aggiornati, margini e preavviso minimo. Senza codice.">
+    <meta property="og:image" content="https://multidatepick.com/images/it/multidatepick-og-image.png">
+    <meta property="og:url" content="https://multidatepick.com/it/blog/selettore-fasce-orarie-salesforce.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="it_IT">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mostrare solo le fasce orarie disponibili in Salesforce">
+    <meta name="twitter:description" content="Come mostrare solo le fasce orarie disponibili in Salesforce: orari occupati nascosti, posti liberi aggiornati, margini e preavviso minimo. Senza codice.">
+    <meta name="twitter:image" content="https://multidatepick.com/images/it/multidatepick-twitter-card.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-calendar-time-slot-picker.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/salesforce-kalender-zeitfenster-auswahl.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/selector-franjas-horarias-calendario-salesforce.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/selecteur-creneaux-horaires-salesforce.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/selettore-fasce-orarie-salesforce.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/seletor-de-horarios-calendario-salesforce.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-calendar-time-slot-picker.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-calendar-time-slot-picker.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-calendar-time-slot-picker.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-calendar-time-slot-picker.html">
+    <!-- /i18n:alternates -->
+</head>
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Preferenze cookie" hidden>
+        <p>Usiamo cookie statistici solo con il tuo consenso. <span class="mdp-cc-wide">Nulla viene venduto o usato per la pubblicità.</span> <a href="/it/informativa-privacy.html">Informativa sulla privacy</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">Personalizza</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">Rifiuta tutto</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">Accetta tutto</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Impostazioni cookie</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="Chiudi">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">Scegli cosa può salvare questo sito nel tuo browser. Puoi cambiare idea quando vuoi da Impostazioni cookie, in fondo a ogni pagina.</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">Necessari al funzionamento del sito</span> <span class="mdp-cc-desc">Ricordano solo la tua scelta sui cookie.</span> <span class="mdp-cc-always">Sempre attivi</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">Statistiche</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics conta le visite e le pagine viste per aiutarci a migliorare il sito.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">Da dove arrivi</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">Ricorda il link o la campagna che ti ha portato qui la prima volta e lo invia con i nostri moduli.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">Rifiuta tutto</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">Salva preferenze</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">Presto disponibile su Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="Chiudi banner" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/it/" class="logo"><img src="/images/logo.png" alt="Logo MultiDatePick: componente calendario a più date e prenotazione risorse per Salesforce" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="Apri/chiudi menu di navigazione"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Prodotto <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/calendario-prenotazioni-salesforce.html">Prenota sale e persone</a></li>
+                        <li><a href="/it/selettore-date-multiple-salesforce.html">Scegli più date</a></li>
+                        <li><a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">Scegli date e orari</a></li>
+                        <li><a href="/it/diagramma-gantt-salesforce.html">Pianifica con il diagramma di Gantt</a></li>
+                        <li><a href="/it/kanban-board-salesforce.html">Gestisci il lavoro su una bacheca Kanban</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Otto viste calendario</a></li>
+                        <li><a href="/it/configurazioni-calendario-salesforce.html">Config Library</a></li>
+                        <li><a href="/it/affidabilita-e-sicurezza.html">Affidabilità e sicurezza</a></li>
+                        <li><a href="/it/accessibilita-vpat.html">Accessibilità (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Soluzioni <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/calendario-salesforce.html">Calendario Salesforce</a></li>
+                        <li><a href="/it/prenotazione-sale-riunioni-salesforce.html">Prenotazione sale riunioni</a></li>
+                        <li><a href="/it/calendario-salesforce-staffing-recruiting.html">Staffing e recruiting</a></li>
+                        <li><a href="/it/calendario-timesheet-salesforce.html">Timesheet</a></li>
+                        <li><a href="/it/blog/date-multiple-campagne-salesforce.html">Calendario delle campagne</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">Pubblica amministrazione / Section 508</a></li>
+                        <li><a href="/it/pianificazione-corsi-salesforce.html">Pianificazione di lezioni e corsi</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce-experience-cloud.html">Prenotazioni su Experience Cloud</a></li>
+                        <li><a href="/it/alternativa-salesforce-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/it/prezzi.html">Prezzi</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Documentazione <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/blog/calendario-salesforce-no-code.html">Configurazione no-code</a></li>
+                        <li><a href="/it/per-iniziare.html">Per iniziare</a></li>
+                        <li><a href="/it/guida-utente.html">Guida utente</a></li>
+                        <li><a href="/it/guida-flussi-su-schermo-salesforce.html">Guida ai flussi su schermo</a></li>
+                        <li><a href="/it/pagine-app-home-experience.html">Pagine app, iniziali ed Experience</a></li>
+                        <li><a href="/it/risoluzione-problemi.html">Risoluzione dei problemi</a></li>
+                        <li><a href="/it/domande-frequenti.html">FAQ</a></li>
+                    </ul>
+                </li>
+                <li><a href="/it/blog/">Blog</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/it/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">Prova la demo live</a></li>
+                <li><a href="/it/avvisami-al-lancio.html" class="nav-cta">Avvisami al lancio</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Article",
+                "headline": "Come mostrare solo le fasce orarie disponibili in Salesforce",
+                "description": "Come mostrare solo le fasce orarie disponibili in Salesforce: orari occupati nascosti, posti liberi aggiornati, margini e preavviso minimo. Senza codice.",
+                "datePublished": "2026-06-27",
+                "dateModified": "2026-11-17",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/it/blog/selettore-fasce-orarie-salesforce.html",
+                "image": "https://multidatepick.com/images/it/salesforce-calendario-prenotazioni-attrezzature-demo.webp",
+                "inLanguage": "it"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Come mostro solo le fasce orarie disponibili in Salesforce?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Usa un calendario che legge le prenotazioni esistenti prima che qualcuno faccia clic. MultiDatePick segna gli orari occupati come non disponibili, mostra conteggi in tempo reale come 3/5 sulle fasce con capacità e applica margini, preavviso minimo e chiusure, così si può scegliere solo un orario libero. È un'impostazione della configurazione guidata, senza codice."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Salesforce ha un selettore di fasce orarie?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Non per i tuoi oggetti. Un campo Data/ora standard è un campo data con un menu a discesa per l'ora, e non vede gli altri record. MultiDatePick aggiunge un selettore di fasce orarie che legge le prenotazioni esistenti al caricamento del calendario e propone solo ciò che è libero."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Le fasce orarie possono avere qualsiasi durata?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Sì. L'intervallo è un numero qualsiasi di minuti. I più comuni sono 15, 30 o 60 minuti, ma una fascia da 45 minuti per un intervento di assistenza funziona allo stesso modo."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Servono Apex o uno sviluppatore per aggiungere un selettore di fasce orarie?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "No. La configurazione guidata scrive la configurazione, e il componente si inserisce in una pagina record, una pagina app, un sito Experience Cloud o un flusso su schermo (Screen Flow) impostando Config Name. Non c'è codice da scrivere."
+                        }
+                    }
+                ],
+                "inLanguage": "it"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/it/salesforce-calendario-prenotazioni-attrezzature-demo.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/it/salesforce-calendario-prenotazioni-attrezzature-demo-poster.png",
+                "caption": "Mostrare solo le fasce orarie disponibili in Salesforce, animato: Equipment Booking con il proiettore, un giorno e due fasce libere da 30 minuti prenotate",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/it/components/salesforce-pianificare-date-e-orari-demo.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/it/components/salesforce-pianificare-date-e-orari-demo-poster.png",
+                "caption": "Fasce orarie di Salesforce per i timesheet, animato: quattro giorni trascinati registrando le ore, 9:00-12:00 in una griglia, quattro record salvati",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/it/marketing/salesforce-calendario-fasce-orarie.png",
+                "caption": "Selettore di fasce orarie Salesforce per un team di assistenza sul campo: il mese di un tecnico per stato, un giorno scelto e le sue fasce da 30 minuti raggruppate in Mattina e Pomeriggio, interventi prenotati accanto alle fasce libere e una selezionata",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Come mostrare solo le fasce orarie disponibili in Salesforce</h1>
+                <p class="subtitle">Salesforce ti dà un selettore di date e un campo ora. Nessuno dei due sa quali orari sono già occupati. Ecco come offrire solo le fasce disponibili, con i posti liberi in tempo reale, e come arrivarci senza svilupparlo.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">Pubblicato il 27 giugno 2026 &middot; Aggiornato il 10 novembre 2026 &middot; MultiDatePick</p>
+                <div class="sc-answer"><p class="sc-answer__q">Come mostro solo le fasce orarie disponibili in Salesforce?</p><p>Usa un calendario che legge le prenotazioni esistenti prima che qualcuno faccia clic. MultiDatePick segna gli orari occupati come non disponibili, mostra conteggi in tempo reale come 3/5 sulle fasce con capacità e applica margini, preavviso minimo e chiusure, così si può scegliere solo un orario libero. È un'impostazione della configurazione guidata, senza codice.</p></div>
+                <p class="sc-lead">Un selettore di fasce orarie è un'interfaccia precisa: un calendario in cui scegli il giorno e, sotto, una griglia che divide quella giornata in intervalli prenotabili, con quelli occupati ben visibili come non disponibili. Lo riconoscono tutti, perché lo usa ogni sito di prenotazione su internet. Salesforce non ne include uno. Il componente che lo fa è il <a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">selettore di fasce orarie per Salesforce</a> in Dates &amp; Times; questo articolo parla della parte che lo rende affidabile: offrire solo gli orari ancora liberi.</p>
+
+                <div class="bp-pair">
+                    <figure class="sc-shot">
+                        <img src="/images/it/salesforce-calendario-prenotazioni-attrezzature-demo-poster.png" data-gif="/images/it/salesforce-calendario-prenotazioni-attrezzature-demo.webp" alt="Mostrare solo le fasce orarie disponibili in Salesforce, animato: Equipment Booking con il proiettore, un giorno e due fasce libere da 30 minuti prenotate" width="700" height="1230" loading="lazy" decoding="async" data-zoomable>
+                        <figcaption>Scegli un proiettore, un giorno e due fasce libere. Una fascia piena mostra 3/3 prima di qualsiasi clic.</figcaption>
+                    </figure>
+                    <figure class="sc-shot">
+                        <img src="/images/it/components/salesforce-pianificare-date-e-orari-demo-poster.png" data-gif="/images/it/components/salesforce-pianificare-date-e-orari-demo.webp" alt="Fasce orarie di Salesforce per i timesheet, animato: quattro giorni trascinati registrando le ore, 9:00-12:00 in una griglia, quattro record salvati" width="700" height="1310" loading="lazy" decoding="async" data-zoomable>
+                        <figcaption>Trascina su quattro giorni, trascina dalle 9:00 alle 12:00, salva un record al giorno.</figcaption>
+                    </figure>
+                </div>
+
+                <h2 style="margin-top:44px;">Cosa ti dà davvero Salesforce</h2>
+                <p>Un campo Data/ora standard appare come un campo data più un menu a discesa per l'ora. È un controllo di modulo, e non sa cos'altro è prenotato. Niente impedisce a un utente di scegliere una fascia già presa, perché il campo non sa che esistono altri record. Il controllo arriva dopo, in una regola di convalida o in un flusso, quando l'utente ha già fatto la sua scelta.</p>
+                <p>Ecco la lacuna. Un selettore di fasce orarie interroga i record esistenti <em>prima</em> che l'utente scelga, e propone solo ciò che è libero.</p>
+
+                <h2 style="margin-top:44px;">Cosa deve fare un vero selettore di fasce orarie</h2>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">Requisito</th><th style="width:30%;">Campi standard</th><th>Con MultiDatePick</th></tr></thead>
+                    <tbody>
+                    <tr><td>Dividere la giornata in intervalli</td><td class="bp-no">Nessun concetto di intervallo</td><td class="bp-yes">Qualsiasi intervallo (di solito 15, 30 o 60 minuti)</td></tr>
+                    <tr><td>Conoscere l'orario di lavoro</td><td class="bp-no">Qualsiasi orario è valido</td><td class="bp-yes">Ora minima e massima, oppure l'orario lavorativo di ogni risorsa</td></tr>
+                    <tr><td>Mostrare cosa è occupato</td><td class="bp-no">Non viene mostrato nulla</td><td class="bp-yes">Prenotazioni esistenti disegnate sulla griglia</td></tr>
+                    <tr><td>Più persone per fascia</td><td class="bp-no">Non esprimibile</td><td class="bp-yes">Capacità con badge prenotati su capacità in tempo reale</td></tr>
+                    <tr><td>Orari diversi in giorni diversi</td><td class="bp-no">Un campo, un valore</td><td class="bp-yes">Consenti orari diversi per data</td></tr>
+                    <tr><td>Bloccare una sovrapposizione al salvataggio</td><td class="bp-no">Solo con logica personalizzata</td><td class="bp-yes">Conflict Behavior (Quando un orario è occupato): blocca, salta o consenti</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">Perché svilupparlo da soli è più lavoro di quanto sembri</h2>
+                <p>La grafica è la parte facile. Queste sono le parti che nessuno mette in preventivo:</p>
+                <div class="bp-cards">
+                    <div class="bp-card"><h3>Interrogare le prenotazioni</h3><p>In modo efficiente, senza sforare i governor limit quando qualcuno apre una vista di due mesi.</p></div>
+                    <div class="bp-card" style="--c:#0176D3;"><h3>Calcolo delle sovrapposizioni</h3><p>Si complica appena le prenotazioni hanno durate diverse.</p></div>
+                    <div class="bp-card" style="--c:#7C3AED;"><h3>Fusi orari</h3><p>Il fuso orario dell'utente e quello del record non sempre coincidono.</p></div>
+                    <div class="bp-card" style="--c:#E11D48;"><h3>Accessi concorrenti</h3><p>Due persone che guardano la stessa fascia libera nello stesso momento.</p></div>
+                    <div class="bp-card" style="--c:#0F766E;"><h3>Sicurezza a livello di campo</h3><p>Il componente deve rispettare ciò che l'utente può vedere.</p></div>
+                    <div class="bp-card" style="--c:#16A34A;"><h3>Accessibilità</h3><p>Una griglia di div cliccabili non è navigabile da tastiera di default.</p></div>
+                </div>
+                <p>L'accessibilità richiede più attenzione di tutto. Una griglia di fasce orarie ha bisogno di vera semantica ARIA di griglia, navigazione con i tasti freccia e uno stato comunicato non solo dal colore. È la parte che quasi tutti gli sviluppi interni saltano, ed è quella su cui una revisione di procurement fa domande.</p>
+
+                <h2 style="margin-top:44px;">Raggruppare le fasce perché si leggano davvero</h2>
+                <p>Una giornata dalle 9 alle 17 a intervalli di 15 minuti fa 32 fasce. In un elenco piatto è un muro. Raggrupparle per periodo (mattina, pomeriggio, sera) le trasforma in tre blocchi brevi. Aiuta soprattutto quando a scegliere è un cliente dal telefono.</p>
+                <figure class="sc-shot">
+                    <img src="/images/it/marketing/salesforce-calendario-fasce-orarie.png" alt="Selettore di fasce orarie Salesforce per un team di assistenza sul campo: il mese di un tecnico per stato, un giorno scelto e le sue fasce da 30 minuti raggruppate in Mattina e Pomeriggio, interventi prenotati accanto alle fasce libere e una selezionata" loading="lazy" data-zoomable width="1360" height="2142">
+                    <figcaption>Interventi di assistenza: i gruppi Mattina e Pomeriggio rendono la giornata di un tecnico leggibile a colpo d’occhio, con gli interventi prenotati nel colore del loro stato.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Quando il calendario non serve proprio</h2>
+                <p>A volte la data è già implicita. Nella pagina record di un appuntamento che ha già una data, un calendario mensile è superfluo. Time Grid Only (Solo gli orari di un giorno, senza calendario) elimina il calendario e mostra solo la griglia delle fasce per quella data, presa da un campo del record che ospita il componente o impostata direttamente.</p>
+
+                <h2 style="margin-top:44px;">Le impostazioni che compongono il selettore</h2>
+                <p>Ognuna è un campo della configurazione guidata. Niente di tutto ciò richiede codice.</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:34%;">Impostazione</th><th>Cosa fa</th><th style="width:24%;">Nome API</th></tr></thead>
+                    <tbody>
+                    <tr><td>Intervallo di tempo (Time Slot Interval, minuti)</td><td>La durata di ogni fascia. Un numero qualsiasi di minuti.</td><td><code>timeInterval</code></td></tr>
+                    <tr><td>Primo orario / Ultimo orario (Earliest Time / Latest Time)</td><td>La finestra coperta dalla griglia nel componente Dates &amp; Times.</td><td><code>minTime</code>, <code>maxTime</code></td></tr>
+                    <tr><td>Campo inizio / fine orario lavorativo (Business Hours Start / End Field)</td><td>Orario di lavoro per singola risorsa nel componente Resource Booking.</td><td><code>businessHoursStartField</code></td></tr>
+                    <tr><td>Capacity Field (Quanti alla volta)</td><td>Quante prenotazioni può accogliere una risorsa per fascia.</td><td><code>capacityField</code></td></tr>
+                    <tr><td>Raggruppa fasce orarie per periodo (Group Time Slots by Period)</td><td>Sezioni Mattina, Pomeriggio e Sera.</td><td><code>groupTimeSlotsByPeriod</code></td></tr>
+                    <tr><td>Conflict Behavior (Quando un orario è occupato)</td><td>Blocca, salta o consenti una sovrapposizione al salvataggio.</td><td><code>conflictBehavior</code></td></tr>
+                    <tr><td>Time Grid Only (Solo gli orari di un giorno, senza calendario)</td><td>Solo la griglia delle fasce, per una data implicita.</td><td><code>timeGridOnly</code></td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <div class="sc-note">
+                    <strong>Un selettore di fasce orarie che configuri tu.</strong> Ne includono uno sia <a href="/it/calendario-prenotazioni-salesforce.html">Prenota</a> sia <a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">Scegli con orari</a>. Funzionano su pagine record, pagine app, siti Experience Cloud e all'interno dei flussi su schermo.</div>
+
+                <h2 style="margin-top:44px;">Domande frequenti</h2>
+                <div class="bp-faq">
+                    <details><summary>Come mostro solo le fasce orarie disponibili in Salesforce?</summary><p>Usa un calendario che legge le prenotazioni esistenti prima che qualcuno faccia clic. MultiDatePick segna gli orari occupati come non disponibili, mostra conteggi in tempo reale come 3/5 sulle fasce con capacità e applica margini, preavviso minimo e chiusure, così si può scegliere solo un orario libero. È un'impostazione della configurazione guidata, senza codice.</p></details>
+                    <details><summary>Salesforce ha un selettore di fasce orarie?</summary><p>Non per i tuoi oggetti. Un campo Data/ora standard è un campo data con un menu a discesa per l'ora, e non vede gli altri record. MultiDatePick aggiunge un selettore di fasce orarie che legge le prenotazioni esistenti al caricamento del calendario e propone solo ciò che è libero.</p></details>
+                    <details><summary>Le fasce orarie possono avere qualsiasi durata?</summary><p>Sì. L'intervallo è un numero qualsiasi di minuti. I più comuni sono 15, 30 o 60 minuti, ma una fascia da 45 minuti per un intervento di assistenza funziona allo stesso modo.</p></details>
+                    <details><summary>Servono Apex o uno sviluppatore per aggiungere un selettore di fasce orarie?</summary><p>No. La configurazione guidata scrive la configurazione, e il componente si inserisce in una pagina record, una pagina app, un sito Experience Cloud o un flusso su schermo (Screen Flow) impostando Config Name. Non c'è codice da scrivere.</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>Il tuo selettore di fasce orarie Salesforce, pronto da configurare</h2>
+                    <p>Scegli una fascia libera nella demo live, poi segui Per iniziare per averne uno nella tua organizzazione.</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/it/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-calendar-time-slot-picker" class="btn btn-demo" target="_blank" rel="noopener">Prova la demo live</a> <a href="/it/avvisami-al-lancio.html" class="btn btn-primary">Avvisami al lancio</a> <a href="/it/per-iniziare.html" class="btn btn-secondary">Per iniziare</a>
+                    </div>
+                    <ul class="check-list"><li>$25/utente/mese, tutte le funzionalità</li><li>Prova gratuita di 30 giorni, senza carta</li><li>100% nativo Salesforce</li><li>Nessun codice da scrivere</li><li>Ha superato la Security Review di Salesforce</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">Vuoi sapere quando arrivano nuove funzionalità? <a href="#updates">Ricevi le novità via email</a>. Cinque all'anno, nient'altro.</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>Letture correlate</h3>
+                    <ul>
+                        <li><a href="/it/blog/prenotazione-appuntamenti-salesforce.html">Prenotazione appuntamenti in Salesforce a orari fissi per consulente</a></li>
+                        <li><a href="/it/blog/aggiungi-al-calendario-salesforce.html">Aggiungi al calendario: prenotazioni in Outlook e Google</a></li>
+                        <li><a href="/it/blog/evitare-doppie-prenotazioni-salesforce.html">Evitare le doppie prenotazioni in Salesforce</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Otto viste calendario, inclusa la griglia Settimana</a></li>
+                        <li><a href="/it/calendario-salesforce-staffing-recruiting.html">Pianificazione turni su un calendario Salesforce</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce.html">Il calendario di prenotazione Salesforce</a></li>
+                        <li><a href="/it/calendario-salesforce.html">Il calendario Salesforce, nel dettaglio</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">Ricevi le novità di MultiDatePick</h2>
+                <p>Cinque email all'anno. Solo le nuove funzionalità, nient'altro.</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/it/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="it" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>Non compilare questo campo<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">La tua email di lavoro</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="nome@azienda.it"> <button type="submit" class="ub-btn">Iscriviti</button>
+                </div>
+                <p class="ub-fine"><a href="/it/informativa-privacy.html#email-updates">Puoi annullare l'iscrizione quando vuoi</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/it/" class="logo">
+                        <img src="/images/logo.png" alt="Logo MultiDatePick: componente calendario a più date e prenotazione risorse per Salesforce" width="180" height="45">
+                    </a>
+                    <p>Prenotazioni, calendari e diagrammi di Gantt su qualsiasi oggetto Salesforce. Senza codice.</p>
+                </div>
+                <div class="footer-links">
+                    <h2>Prodotto</h2>
+                    <ul>
+                        <li><a href="/it/calendario-prenotazioni-salesforce.html">Prenota sale e persone</a></li>
+                        <li><a href="/it/selettore-date-multiple-salesforce.html">Scegli più date</a></li>
+                        <li><a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">Scegli date e orari</a></li>
+                        <li><a href="/it/diagramma-gantt-salesforce.html">Pianifica con il diagramma di Gantt</a></li>
+                        <li><a href="/it/kanban-board-salesforce.html">Gestisci il lavoro su una bacheca Kanban</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Otto viste calendario</a></li>
+                        <li><a href="/it/configurazioni-calendario-salesforce.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Soluzioni</h2>
+                    <ul>
+                        <li><a href="/it/calendario-salesforce.html">Calendario Salesforce</a></li>
+                        <li><a href="/it/prenotazione-sale-riunioni-salesforce.html">Prenotazione sale riunioni</a></li>
+                        <li><a href="/it/calendario-salesforce-staffing-recruiting.html">Staffing e recruiting</a></li>
+                        <li><a href="/it/calendario-timesheet-salesforce.html">Timesheet</a></li>
+                        <li><a href="/it/blog/date-multiple-campagne-salesforce.html">Calendario delle campagne</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">Pubblica amministrazione / Section 508</a></li>
+                        <li><a href="/it/pianificazione-corsi-salesforce.html">Pianificazione di lezioni e corsi</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce-experience-cloud.html">Prenotazioni su Experience Cloud</a></li>
+                        <li><a href="/it/alternativa-salesforce-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Documentazione</h2>
+                    <ul>
+                        <li><a href="/it/per-iniziare.html">Per iniziare</a></li>
+                        <li><a href="/it/guida-utente.html">Guida utente</a></li>
+                        <li><a href="/it/guida-flussi-su-schermo-salesforce.html">Guida ai flussi su schermo</a></li>
+                        <li><a href="/it/pagine-app-home-experience.html">Pagine app, iniziali ed Experience</a></li>
+                        <li><a href="/it/risoluzione-problemi.html">Risoluzione dei problemi</a></li>
+                        <li><a href="/it/domande-frequenti.html">FAQ</a></li>
+                    </ul>
+                    <h2>Per sviluppatori</h2>
+                    <ul>
+                        <li><a href="/it/guida-sviluppatori-calendario-salesforce.html">Guida per sviluppatori</a></li>
+                        <li><a href="/it/distribuire-flusso-vs-code.html">Distribuire un flusso (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Azienda</h2>
+                    <ul>
+                        <li><a href="/it/prezzi.html">Prezzi</a></li>
+                        <li><a href="/it/blog/">Blog</a></li>
+                        <li><a href="/it/affidabilita-e-sicurezza.html">Affidabilità e sicurezza</a></li>
+                        <li><a href="/it/accessibilita-vpat.html">Accessibilità</a></li>
+                        <li><a href="/it/avvisami-al-lancio.html">Avvisami al lancio</a></li>
+                        <li><a href="/it/configurazione-gratuita-calendario-salesforce.html">Configurazione gratuita su misura</a></li>
+                        <li><a href="/it/programma-partner-salesforce.html">Partner Salesforce</a></li>
+                        <li><a href="mailto:support@multidatepick.com">Supporto</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. Tutti i diritti riservati.</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/it/informativa-privacy.html">Informativa sulla privacy</a><a href="/it/informativa-privacy.html#cookie-settings" data-mdp-consent="open">Impostazioni cookie</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+    <!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="Lingua" translate="no"><ul><li><a href="/blog/salesforce-calendar-time-slot-picker.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/salesforce-kalender-zeitfenster-auswahl.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/selector-franjas-horarias-calendario-salesforce.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/selecteur-creneaux-horaires-salesforce.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/selettore-fasce-orarie-salesforce.html" hreflang="it" lang="it" aria-current="page">Italiano</a></li><li><a href="/pt-br/blog/seletor-de-horarios-calendario-salesforce.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-calendar-time-slot-picker.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/salesforce-calendar-time-slot-picker.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/salesforce-calendar-time-slot-picker.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">Ingrandisci immagine</p><p data-k="expand-diagram">Ingrandisci diagramma</p><p data-k="close">Chiudi</p><p data-k="prev-image">Immagine precedente</p><p data-k="next-image">Immagine successiva</p><p data-k="image-viewer">Visualizzatore di immagini</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>

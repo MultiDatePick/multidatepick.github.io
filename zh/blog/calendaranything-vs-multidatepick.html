@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalendarAnything 与 MultiDatePick：Salesforce 日历对比</title>
+    <meta name="description" content="Salesforce 上的 CalendarAnything 与 MultiDatePick 对比：视图、预订规则、多日期选择和公开预订，以及 MultiDatePick 胜出的原因。">
+    <link rel="canonical" href="https://multidatepick.com/zh/blog/calendaranything-vs-multidatepick.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Same look as the other posts. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .tl-wide { width: min(1080px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+        .tl-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 8px; }
+        .tl-feat { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); position: relative; } 
+        .tl-feat h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .tl-feat p { margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.55; }
+        .tl-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .tl-use { display: flex; gap: 12px; align-items: flex-start; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px 14px 20px; position: relative; } 
+        .tl-use strong { display: block; color: #0F2D52; margin-bottom: 2px; }
+        .tl-use span { color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .tl-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .tl-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .tl-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .cp-steps { counter-reset: cp; list-style: none; padding: 0; margin: 18px 0; }
+        .cp-steps li { counter-increment: cp; position: relative; padding: 2px 0 14px 46px; color: #374151; line-height: 1.6; }
+        .cp-steps li::before { content: counter(cp); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #F97316; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .cp-steps li strong { color: #0F2D52; }
+        @media (max-width: 860px) { .tl-feats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 600px) { .tl-feats, .tl-uses { grid-template-columns: 1fr; } }
+            /* Blog post kit (2026-10-21): short-rail headings, grid-line check tables, figure pairs, rail cards, FAQ, end CTA. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-no::before { content: "\2717"; color: #DC2626; font-weight: 700; margin-right: 7px; }
+        .bp-yes::before { content: "\2713"; color: #16A34A; font-weight: 700; margin-right: 7px; }
+        .bp-yes { color: #0F2D52 !important; font-weight: 500; }
+        /* Who wins: scorecard over the comparison table, winning cell per row. */
+        .bp-score { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin: 18px 0 4px; }
+        .bp-score-tile { border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; gap: 2px; }
+        .bp-score-tile.is-win { background: #0F2D52; border-color: #0F2D52; box-shadow: 0 10px 26px -12px rgba(15, 45, 82, 0.55); }
+        .bp-score-name { font-weight: 700; color: #0F2D52; font-size: 0.95rem; }
+        .bp-score-n { font-size: 2.2rem; font-weight: 800; line-height: 1.1; color: #94A3B8; }
+        .bp-score-l { font-size: 0.82rem; color: #64748B; }
+        .is-win .bp-score-name, .is-win .bp-score-n { color: #fff; }
+        .is-win .bp-score-l { color: #CBD5E1; }
+        .bp-pill { align-self: flex-start; background: #F97316; color: #fff; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; padding: 3px 9px; margin-bottom: 4px; white-space: nowrap; }
+        .bp-grid th.bp-best { background: #0F2D52; color: #fff; border-bottom-color: #F97316; }
+        .bp-grid th.bp-best .bp-pill { margin: 0 0 0 8px; vertical-align: 2px; }
+        .bp-grid td.bp-win, .bp-grid tr:hover td.bp-win { background: #F0FDF4; color: #0F2D52; font-weight: 600; }
+        .bp-grid td.bp-win::before { content: "\2713"; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #16A34A; color: #fff; font-size: 0.7rem; font-weight: 800; margin-right: 8px; vertical-align: 1px; }
+        .bp-grid td.bp-lose { color: #94A3B8; }
+        @media (max-width: 600px) { .bp-score { grid-template-columns: 1fr; } }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+        .bp-card { position: relative; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px 14px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        
+        .bp-card h3 { margin: 0 0 4px; font-size: 1.02rem; color: #0F2D52; }
+        .bp-card p { margin: 0; color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .bp-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .bp-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .bp-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .bp-list { list-style: none; padding: 0; margin: 16px 0; } .bp-list li { position: relative; padding: 7px 0 7px 26px; border-bottom: 1px solid #F1F5F9; color: #374151; } .bp-list li:last-child { border-bottom: none; } .bp-list li::before { content: "\2713"; position: absolute; left: 2px; color: #16A34A; font-weight: 700; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="CalendarAnything 与 MultiDatePick">
+    <meta property="og:description" content="Salesforce 上的 CalendarAnything 与 MultiDatePick 对比：视图、预订规则、多日期选择和公开预订，以及 MultiDatePick 胜出的原因。">
+    <meta property="og:image" content="https://multidatepick.com/images/zh/multidatepick-og-image.png">
+    <meta property="og:url" content="https://multidatepick.com/zh/blog/calendaranything-vs-multidatepick.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CalendarAnything 与 MultiDatePick">
+    <meta name="twitter:description" content="Salesforce 上的 CalendarAnything 与 MultiDatePick 对比：视图、预订规则、多日期选择和公开预订，以及 MultiDatePick 胜出的原因。">
+    <meta name="twitter:image" content="https://multidatepick.com/images/zh/multidatepick-twitter-card.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/calendaranything-vs-multidatepick.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/calendaranything-alternative-salesforce-kalender.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/calendaranything-comparativa-multidatepick.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/calendaranything-vs-multidatepick-comparatif.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/calendaranything-vs-multidatepick-alternativa-calendario-salesforce.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/calendaranything-vs-multidatepick-calendario-salesforce.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/calendaranything-vs-multidatepick.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/calendaranything-vs-multidatepick.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/calendaranything-vs-multidatepick.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/calendaranything-vs-multidatepick.html">
+    <!-- /i18n:alternates -->
+</head>
+
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Cookie 选择" hidden>
+        <p>仅在您同意后，我们才使用 Cookie 进行分析。<span class="mdp-cc-wide">数据绝不出售，也不用于广告。</span> <a href="/zh/privacy.html">隐私政策</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">设置</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">全部拒绝</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">全部接受</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Cookie 设置</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="关闭">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">选择本网站可以在您的浏览器中存储哪些内容。您可以随时通过每个页面底部的“Cookie 设置”进行更改。</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">网站运行所必需</span> <span class="mdp-cc-desc">仅记住您的 Cookie 选择。</span> <span class="mdp-cc-always">始终开启</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">分析</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics 统计访问量和浏览的页面，帮助我们改进网站。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">访问来源</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">记住最初将您带到本网站的链接或推广活动，并随表单一起发送。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">全部拒绝</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">保存选择</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">即将登陆 Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="关闭横幅" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/zh/" class="logo"><img src="/images/logo.png" alt="MultiDatePick 标志：Salesforce 多日期日历与资源预订组件" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="切换导航菜单"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">产品 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/zh/salesforce-booking-calendar.html">预订会议室和人员</a></li>
+                        <li><a href="/zh/multidatepickdates.html">选择多个日期</a></li>
+                        <li><a href="/zh/multidatepickdatetime.html">选择日期和时间</a></li>
+                        <li><a href="/zh/salesforce-gantt-chart.html">用甘特图规划项目</a></li>
+                        <li><a href="/zh/salesforce-kanban-board.html">在看板上跟踪工作</a></li>
+                        <li><a href="/zh/blog/salesforce-calendar-views.html">八种日历视图</a></li>
+                        <li><a href="/zh/configlibrary.html">Config Library</a></li>
+                        <li><a href="/zh/trust.html">信任与安全</a></li>
+                        <li><a href="/zh/accessibility.html">无障碍 (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">解决方案 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/zh/salesforce-calendar.html">Salesforce 日历</a></li>
+                        <li><a href="/zh/salesforce-conference-room-booking-calendar.html">会议室预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-staffing-recruiting.html">人力派遣与招聘</a></li>
+                        <li><a href="/zh/salesforce-timesheet-calendar.html">工时表</a></li>
+                        <li><a href="/zh/blog/salesforce-campaign-multiple-dates.html">市场活动日历</a></li>
+                        <li><a href="/zh/blog/salesforce-section-508-government-calendar.html">政府 / Section 508</a></li>
+                        <li><a href="/zh/salesforce-class-scheduling.html">课程排期</a></li>
+                        <li><a href="/zh/salesforce-calendar-experience-cloud-booking.html">Experience Cloud 预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-vs-lightning-scheduler.html">对比 Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/zh/pricing.html">价格</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">文档 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/zh/blog/no-code-salesforce-calendar.html">无代码设置</a></li>
+                        <li><a href="/zh/gettingstarted.html">入门指南</a></li>
+                        <li><a href="/zh/user-guide.html">用户指南</a></li>
+                        <li><a href="/zh/flowcheatsheet.html">屏幕 Flow 指南</a></li>
+                        <li><a href="/zh/home-app-experience.html">应用程序、主页与 Experience 页面</a></li>
+                        <li><a href="/zh/troubleshooting.html">故障排除</a></li>
+                        <li><a href="/zh/faq.html">常见问题</a></li>
+                    </ul>
+                </li>
+                <li><a href="/zh/blog/">博客</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/zh-CN/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">试用在线演示</a></li>
+                <li><a href="/zh/notify-me-at-launch.html" class="nav-cta">上线时通知我</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/views/salesforce-calendar-status-fill.png",
+                "caption": "适合您团队的 Salesforce 日历：Priya Nair 的顾问预约，每天以状态颜色填充，状态混合的日子沿对角线分割",
+                "width": 900,
+                "height": 764,
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "Article",
+                "headline": "CalendarAnything 与 MultiDatePick：哪款 Salesforce 日历适合您的团队？",
+                "description": "Salesforce 上的 CalendarAnything 与 MultiDatePick 对比：视图、预订规则、多日期选择和公开预订，以及 MultiDatePick 胜出的原因。",
+                "datePublished": "2026-11-02",
+                "dateModified": "2026-11-17",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/zh/blog/calendaranything-vs-multidatepick.html",
+                "image": "https://multidatepick.com/images/zh/views/salesforce-calendar-status-fill.png",
+                "inLanguage": "zh-Hans"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick 能替代 CalendarAnything 吗？",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "可以，而且在排期方面它更强：多日期选择、容量和冲突检查、公开预约页面以及屏幕 Flow (Screen Flow) 输出全部内置，还有八种日历视图，其中包括甘特图。CalendarAnything 额外提供日历双向同步，但只有当浏览就是全部需求时这才有意义。MultiDatePick 的甘特图还能链接任务并显示关键路径，其看板移动记录时也会执行与日历相同的容量和停业日检查。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick 能与 Outlook 或 Google 日历同步吗？",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "每次保存后会提供“添加到日历”文件，可在 Outlook、Google 日历和 Apple 日历中打开。它不提供双向同步。"
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick 能显示任意对象的记录吗？",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "能。任何带有日期或日期/时间字段的标准对象或自定义对象都可以，包括任务和事件；借助 Rollup Field，还能显示最多相隔五层查找关系的记录。"
+                        }
+                    }
+                ],
+                "inLanguage": "zh-Hans"
+            }
+        ]
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>CalendarAnything 与 MultiDatePick：哪款 Salesforce 日历适合您的团队？</h1>
+                <p class="subtitle">CalendarAnything 把 Salesforce 记录放到日历上供查看。MultiDatePick 同样能显示这些记录，还能让用户在规则约束下预订时间、选择日期并保存记录。在 Salesforce 中做排期，MultiDatePick 是更好的选择。</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">发布于 2026 年 11 月 2 日 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">搜索 Salesforce 日历应用，CalendarAnything 往往排在前面。它在 AppExchange 上已有多年历史，也很擅长它的本职工作：把多种 Salesforce 记录放到共享日历上，供团队浏览、筛选和打印。MultiDatePick 则从另一端出发：有人选择日期或预订时间的那一刻，以及由此生成的记录。</p>
+
+                <p>两者都是原生应用，都支持标准对象和自定义对象，也都无需代码即可配置。但一个只能看的日历，会把真正的工作留给别人：不重复预订、一次选择多个日期、让客户自助预约。<strong>这正是 MultiDatePick 领先的地方。</strong></p>
+
+                <h2 style="margin-top:44px;">并排对比</h2>
+                <p>CalendarAnything 的信息来自 2026 年 11 月 Silverline 官方的产品页和常见问题页，最新情况请以其官网为准。</p>
+                <div class="bp-score">
+                    <div class="bp-score-tile is-win"><span class="bp-pill">最佳选择</span><span class="bp-score-name">MultiDatePick</span><span class="bp-score-n">7</span><span class="bp-score-l">项领先</span></div>
+                    <div class="bp-score-tile"><span class="bp-score-name">CalendarAnything</span><span class="bp-score-n">1</span><span class="bp-score-l">项领先</span></div>
+                    <div class="bp-score-tile"><span class="bp-score-name">持平</span><span class="bp-score-n">5</span><span class="bp-score-l">项</span></div>
+                </div>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:26%;"></th><th class="bp-best" style="width:37%;">MultiDatePick<span class="bp-pill">最佳选择</span></th><th style="width:37%;">CalendarAnything</th></tr></thead>
+                    <tbody>
+                    <tr><td>主要用途</td><td class="bp-yes">选择日期和时间、预订资源、保存记录</td><td class="bp-yes">在共享日历上查看来自多个对象的记录</td></tr>
+                    <tr><td>视图</td><td class="bp-yes">月历、资源时间轴、按小时的周视图、使用率热力图、日程、地图、甘特图（含任务依赖关系）、看板（含 WIP 限制）</td><td class="bp-yes">日视图和周视图，另有甘特图、泳道和看板等视图</td></tr>
+                    <tr><td>一次选择多个日期</td><td class="bp-win">零散日期、日期范围和循环模式，保存为记录</td><td class="bp-lose">非其重点</td></tr>
+                    <tr><td>预订规则</td><td class="bp-win">按资源设置容量、保存时检查冲突、最短提前通知、预订时间窗、缓冲时间、营业时间、屏蔽日期、每位客户的预订上限</td><td class="bp-lose">基于用户自行维护的空闲时间进行排程</td></tr>
+                    <tr><td>指定开始时间</td><td class="bp-yes">只提供您列出的开始时间，可用于整个日历或每个资源</td><td class="bp-yes">按资源设置的可用时间模板，可设时段长度和间隔步长</td></tr>
+                    <tr><td>甘特图任务依赖关系</td><td class="bp-win">一个任务延误时，关联任务随之移动，并有关键路径、浮动时间、计划日期和命名基线</td><td class="bp-lose">以甘特图视图显示记录；其帮助文档未列出任务链接、关键路径或基线</td></tr>
+                    <tr><td>撤消拖动</td><td class="bp-win">“撤消”可将移动的横条还原，被它推移的每个任务也一并还原</td><td class="bp-lose">放下后、保存前可选加一步确认；其帮助文档中没有撤消功能</td></tr>
+                    <tr><td>颜色</td><td class="bp-yes">为每个选项列表值设置颜色：条形、圆点、颜色填充或数字徽章</td><td class="bp-yes">条件着色，每条记录最多三种额外颜色</td></tr>
+                    <tr><td>筛选</td><td class="bp-yes">状态筛选标签、记录筛选、资源筛选</td><td class="bp-yes">筛选面板、筛选集、颜色图例筛选、搜索</td></tr>
+                    <tr><td>屏幕 Flow</td><td class="bp-win">屏幕 Flow 组件：所选内容作为 Flow 变量输出</td><td class="bp-lose">从弹出窗口运行 Flow</td></tr>
+                    <tr><td>公开预约页面</td><td class="bp-win">支持访客用户的 Experience Cloud 站点</td><td class="bp-lose">站点日历需要为站点用户购买许可证</td></tr>
+                    <tr><td>Outlook 和 Google</td><td class="bp-lose">每次保存后提供“添加到日历”文件（.ics）</td><td class="bp-win">列出与 Google、Outlook、Teams、Slack 和 Zoom 的集成</td></tr>
+                    <tr><td>设置</td><td class="bp-win">带实时预览的设置向导，48 个现成配置</td><td class="bp-lose">应用内置的日历构建器</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <figure class="sc-shot">
+                    <img src="/images/zh/views/salesforce-calendar-status-fill.png" alt="适合您团队的 Salesforce 日历：Priya Nair 的顾问预约，每天以状态颜色填充，状态混合的日子沿对角线分割" loading="lazy" width="900" height="764" data-zoomable>
+                    <figcaption>以填充显示状态颜色：同一天有两种状态时沿对角线分开。</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">为什么 MultiDatePick 是更好的选择</h2>
+                <div class="tl-feats tl-wide">
+                    <div class="tl-feat"><h3>多个日期，一次完成</h3><p>点击零散日期、拖选日期范围或添加循环模式，一次性保存为子记录。</p></div>
+                    <div class="tl-feat"><h3>可靠的预订</h3><p>实时容量标记、保存时检查冲突，一次预订可包含多个资源。</p></div>
+                    <div class="tl-feat"><h3>每次选择都受规则约束</h3><p>提前通知、预订时间窗、缓冲时间、营业时间和停业日，在选择和拖动时都会强制执行。</p></div>
+                    <div class="tl-feat"><h3>在屏幕 Flow 中使用</h3><p>所选内容成为 Flow 变量，Flow 可以按自己的方式路由、审批或保存。</p></div>
+                    <div class="tl-feat"><h3>公开预订</h3><p>访客在 Experience Cloud 站点上预订，遵循与员工相同的规则。</p></div>
+                    <div class="tl-feat"><h3>六种保存方式</h3><p>每个日期、每个范围、每个时间块或每个资源各一条记录，或一条父记录加子块。</p></div>
+                </div>
+
+                <h2 style="margin-top:44px;">什么情况下 CalendarAnything 仍然适合</h2>
+                <p>如果您只需要同时浏览大量日历，或与 Google、Outlook 双向同步，CalendarAnything 可以满足。如果您的团队需要安排任何事情（会议室、人员、拜访、休假），这些只是附加功能，不是选择它的理由：排期本身正是 MultiDatePick 能做而 CalendarAnything 做不到的。</p>
+
+                <h2 style="margin-top:44px;">切换风险很低</h2>
+                <p>MultiDatePick 在您自己的对象上保存普通的 Salesforce 记录。报表、Flow、列表视图以及其他读取这些对象的功能都照常运行，所以试用只需一次配置，而不是一次迁移。</p>
+
+                <div class="sc-note">
+                    <strong>在线查看预订功能。</strong>在<a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/zh-CN/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=calendaranything-vs-multidatepick" target="_blank" rel="noopener">在线演示</a>中，ACME 员工按实时容量预订会议室和设备，客户则避开已屏蔽的时间预约顾问。</div>
+
+                <h2 style="margin-top:44px;">常见问题</h2>
+                <div class="tl-faq">
+                    <details><summary>MultiDatePick 能替代 CalendarAnything 吗？</summary><p>可以，而且在排期方面它更强：多日期选择、容量和冲突检查、公开预约页面以及屏幕 Flow (Screen Flow) 输出全部内置，还有八种日历视图，其中包括甘特图。CalendarAnything 额外提供日历双向同步，但只有当浏览就是全部需求时这才有意义。MultiDatePick 的甘特图还能链接任务并显示关键路径，其看板移动记录时也会执行与日历相同的容量和停业日检查。</p></details>
+                    <details><summary>MultiDatePick 能与 Outlook 或 Google 日历同步吗？</summary><p>每次保存后会提供“添加到日历”文件，可在 Outlook、Google 日历和 Apple 日历中打开。它不提供双向同步。</p></details>
+                    <details><summary>MultiDatePick 能显示任意对象的记录吗？</summary><p>能。任何带有日期或日期/时间字段的标准对象或自定义对象都可以，包括任务和事件；借助 Rollup Field，还能显示最多相隔五层查找关系的记录。</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>先预订，再查看。</h2>
+                    <p>在在线演示中随意体验，或从 <a href="/zh/configlibrary.html">Config Library</a> 中的现成配置开始。</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/zh-CN/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=calendaranything-vs-multidatepick" class="btn btn-demo" target="_blank" rel="noopener">试用在线演示</a> <a href="/zh/notify-me-at-launch.html" class="btn btn-primary">上线时通知我</a> <a href="/zh/gettingstarted.html" class="btn btn-secondary">入门指南</a>
+                    </div>
+                    <ul class="check-list"><li>$25/用户/月，全部功能</li><li>30 天免费试用，无需信用卡</li><li>100% Salesforce 原生</li><li>无需编写代码</li><li>已通过 Salesforce 安全审查</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">想第一时间了解新功能？<a href="#updates">通过邮件订阅新功能通知</a>。每年最多五封，不发其他内容。</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>相关阅读</h3>
+                    <ul>
+                        <li><a href="/zh/blog/best-gantt-chart-for-salesforce.html">最佳 Salesforce 甘特图（2026）</a></li>
+                        <li><a href="/zh/blog/best-salesforce-calendar-apps.html">最佳 Salesforce 日历应用与 LWC 日历（2026）</a></li>
+                        <li><a href="/zh/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html">Salesforce 中的 FullCalendar 与 MultiDatePick 对比</a></li>
+                        <li><a href="/zh/blog/avonni-calendar-vs-multidatepick.html">Avonni Calendar 与 MultiDatePick 对比</a></li>
+                        <li><a href="/zh/salesforce-calendar-vs-lightning-scheduler.html">MultiDatePick 与 Salesforce Lightning Scheduler 对比</a></li>
+                        <li><a href="/zh/blog/prevent-double-booking-in-salesforce.html">在 Salesforce 中防止重复预订</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">订阅 MultiDatePick 新功能通知</h2>
+                <p>每年最多五封邮件。只介绍新功能，不发其他内容。</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/zh/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="zh" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>请勿填写此项<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">您的工作邮箱</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="name@company.com"> <button type="submit" class="ub-btn">订阅</button>
+                </div>
+                <p class="ub-fine"><a href="/zh/privacy.html#email-updates">可随时退订</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/zh/" class="logo">
+                        <img src="/images/logo.png" alt="MultiDatePick 标志：Salesforce 多日期日历与资源预订组件" width="180" height="45">
+                    </a>
+                    <p>为任何 Salesforce 对象加上预订、日历和甘特图。无需代码。</p>
+                </div>
+                <div class="footer-links">
+                    <h2>产品</h2>
+                    <ul>
+                        <li><a href="/zh/salesforce-booking-calendar.html">预订会议室和人员</a></li>
+                        <li><a href="/zh/multidatepickdates.html">选择多个日期</a></li>
+                        <li><a href="/zh/multidatepickdatetime.html">选择日期和时间</a></li>
+                        <li><a href="/zh/salesforce-gantt-chart.html">用甘特图规划项目</a></li>
+                        <li><a href="/zh/salesforce-kanban-board.html">在看板上跟踪工作</a></li>
+                        <li><a href="/zh/blog/salesforce-calendar-views.html">八种日历视图</a></li>
+                        <li><a href="/zh/configlibrary.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>解决方案</h2>
+                    <ul>
+                        <li><a href="/zh/salesforce-calendar.html">Salesforce 日历</a></li>
+                        <li><a href="/zh/salesforce-conference-room-booking-calendar.html">会议室预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-staffing-recruiting.html">人力派遣与招聘</a></li>
+                        <li><a href="/zh/salesforce-timesheet-calendar.html">工时表</a></li>
+                        <li><a href="/zh/blog/salesforce-campaign-multiple-dates.html">市场活动日历</a></li>
+                        <li><a href="/zh/blog/salesforce-section-508-government-calendar.html">政府 / Section 508</a></li>
+                        <li><a href="/zh/salesforce-class-scheduling.html">课程排期</a></li>
+                        <li><a href="/zh/salesforce-calendar-experience-cloud-booking.html">Experience Cloud 预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-vs-lightning-scheduler.html">对比 Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>文档</h2>
+                    <ul>
+                        <li><a href="/zh/gettingstarted.html">入门指南</a></li>
+                        <li><a href="/zh/user-guide.html">用户指南</a></li>
+                        <li><a href="/zh/flowcheatsheet.html">屏幕 Flow 指南</a></li>
+                        <li><a href="/zh/home-app-experience.html">应用程序、主页与 Experience 页面</a></li>
+                        <li><a href="/zh/troubleshooting.html">故障排除</a></li>
+                        <li><a href="/zh/faq.html">常见问题</a></li>
+                    </ul>
+                    <h2>面向开发者</h2>
+                    <ul>
+                        <li><a href="/zh/salesforce-calendar-developer-guide.html">开发者指南</a></li>
+                        <li><a href="/zh/deploy-flow-vscode.html">部署 Flow (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>公司</h2>
+                    <ul>
+                        <li><a href="/zh/pricing.html">价格</a></li>
+                        <li><a href="/zh/blog/">博客</a></li>
+                        <li><a href="/zh/trust.html">信任与安全</a></li>
+                        <li><a href="/zh/accessibility.html">无障碍</a></li>
+                        <li><a href="/zh/notify-me-at-launch.html">上线时通知我</a></li>
+                        <li><a href="/zh/custom-config.html">免费定制配置</a></li>
+                        <li><a href="/zh/salesforce-partner-program.html">Salesforce 合作伙伴</a></li>
+                        <li><a href="mailto:support@multidatepick.com">支持</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. 保留所有权利。</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/zh/privacy.html">隐私政策</a><a href="/zh/privacy.html#cookie-settings" data-mdp-consent="open">Cookie 设置</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+<!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="语言" translate="no"><ul><li><a href="/blog/calendaranything-vs-multidatepick.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/calendaranything-alternative-salesforce-kalender.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/calendaranything-comparativa-multidatepick.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/calendaranything-vs-multidatepick-comparatif.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/calendaranything-vs-multidatepick-alternativa-calendario-salesforce.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/calendaranything-vs-multidatepick-calendario-salesforce.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/calendaranything-vs-multidatepick.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/calendaranything-vs-multidatepick.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a></li><li><a href="/hi/blog/calendaranything-vs-multidatepick.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">放大图片</p><p data-k="expand-diagram">放大示意图</p><p data-k="close">关闭</p><p data-k="prev-image">上一张图片</p><p data-k="next-image">下一张图片</p><p data-k="image-viewer">图片查看器</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>

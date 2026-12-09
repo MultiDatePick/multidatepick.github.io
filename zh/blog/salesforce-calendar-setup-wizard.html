@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无需代码配置 Salesforce 日历</title>
+    <meta name="description" content="150 多个属性听起来像个大项目。其实只是一个四步设置向导：自动填好最可能的选项，保存前还能实时预览。">
+    <link rel="canonical" href="https://multidatepick.com/zh/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Blog post kit (2026-10-21): short-rail headings, grid-line check tables, figure pairs, rail cards, FAQ, end CTA. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-no::before { content: "\2717"; color: #DC2626; font-weight: 700; margin-right: 7px; }
+        .bp-yes::before { content: "\2713"; color: #16A34A; font-weight: 700; margin-right: 7px; }
+        .bp-yes { color: #0F2D52 !important; font-weight: 500; }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+        .bp-card { position: relative; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px 14px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        
+        .bp-card h3 { margin: 0 0 4px; font-size: 1.02rem; color: #0F2D52; }
+        .bp-card p { margin: 0; color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .bp-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .bp-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .bp-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .bp-list { list-style: none; padding: 0; margin: 16px 0; } .bp-list li { position: relative; padding: 7px 0 7px 26px; border-bottom: 1px solid #F1F5F9; color: #374151; } .bp-list li:last-child { border-bottom: none; } .bp-list li::before { content: "\2713"; position: absolute; left: 2px; color: #16A34A; font-weight: 700; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="无需代码配置 Salesforce 日历">
+    <meta property="og:description" content="150 多个属性听起来像个大项目。其实只是一个四步设置向导：自动填好最可能的选项，保存前还能实时预览。">
+    <meta property="og:image" content="https://multidatepick.com/images/zh/multidatepick-og-image.png">
+    <meta property="og:url" content="https://multidatepick.com/zh/blog/salesforce-calendar-setup-wizard.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="无需代码配置 Salesforce 日历">
+    <meta name="twitter:description" content="150 多个属性听起来像个大项目。其实只是一个四步设置向导：自动填好最可能的选项，保存前还能实时预览。">
+    <meta name="twitter:image" content="https://multidatepick.com/images/zh/multidatepick-twitter-card.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/salesforce-kalender-ohne-code-konfigurieren.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/asistente-configuracion-calendario-salesforce.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/assistant-configuration-calendrier-salesforce.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/configurazione-guidata-calendario-salesforce.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/assistente-de-configuracao-calendario-salesforce.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-calendar-setup-wizard.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-calendar-setup-wizard.html">
+    <!-- /i18n:alternates -->
+</head>
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Cookie 选择" hidden>
+        <p>仅在您同意后，我们才使用 Cookie 进行分析。<span class="mdp-cc-wide">数据绝不出售，也不用于广告。</span> <a href="/zh/privacy.html">隐私政策</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">设置</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">全部拒绝</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">全部接受</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Cookie 设置</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="关闭">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">选择本网站可以在您的浏览器中存储哪些内容。您可以随时通过每个页面底部的“Cookie 设置”进行更改。</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">网站运行所必需</span> <span class="mdp-cc-desc">仅记住您的 Cookie 选择。</span> <span class="mdp-cc-always">始终开启</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">分析</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics 统计访问量和浏览的页面，帮助我们改进网站。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">访问来源</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">记住最初将您带到本网站的链接或推广活动，并随表单一起发送。</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">全部拒绝</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">保存选择</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">即将登陆 Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="关闭横幅" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/zh/" class="logo"><img src="/images/logo.png" alt="MultiDatePick 标志：Salesforce 多日期日历与资源预订组件" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="切换导航菜单"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">产品 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/zh/salesforce-booking-calendar.html">预订会议室和人员</a></li>
+                        <li><a href="/zh/multidatepickdates.html">选择多个日期</a></li>
+                        <li><a href="/zh/multidatepickdatetime.html">选择日期和时间</a></li>
+                        <li><a href="/zh/salesforce-gantt-chart.html">用甘特图规划项目</a></li>
+                        <li><a href="/zh/salesforce-kanban-board.html">在看板上跟踪工作</a></li>
+                        <li><a href="/zh/blog/salesforce-calendar-views.html">八种日历视图</a></li>
+                        <li><a href="/zh/configlibrary.html">Config Library</a></li>
+                        <li><a href="/zh/trust.html">信任与安全</a></li>
+                        <li><a href="/zh/accessibility.html">无障碍 (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">解决方案 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/zh/salesforce-calendar.html">Salesforce 日历</a></li>
+                        <li><a href="/zh/salesforce-conference-room-booking-calendar.html">会议室预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-staffing-recruiting.html">人力派遣与招聘</a></li>
+                        <li><a href="/zh/salesforce-timesheet-calendar.html">工时表</a></li>
+                        <li><a href="/zh/blog/salesforce-campaign-multiple-dates.html">市场活动日历</a></li>
+                        <li><a href="/zh/blog/salesforce-section-508-government-calendar.html">政府 / Section 508</a></li>
+                        <li><a href="/zh/salesforce-class-scheduling.html">课程排期</a></li>
+                        <li><a href="/zh/salesforce-calendar-experience-cloud-booking.html">Experience Cloud 预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-vs-lightning-scheduler.html">对比 Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/zh/pricing.html">价格</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">文档 <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/zh/blog/no-code-salesforce-calendar.html">无代码设置</a></li>
+                        <li><a href="/zh/gettingstarted.html">入门指南</a></li>
+                        <li><a href="/zh/user-guide.html">用户指南</a></li>
+                        <li><a href="/zh/flowcheatsheet.html">屏幕 Flow 指南</a></li>
+                        <li><a href="/zh/home-app-experience.html">应用程序、主页与 Experience 页面</a></li>
+                        <li><a href="/zh/troubleshooting.html">故障排除</a></li>
+                        <li><a href="/zh/faq.html">常见问题</a></li>
+                    </ul>
+                </li>
+                <li><a href="/zh/blog/">博客</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/zh-CN/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">试用在线演示</a></li>
+                <li><a href="/zh/notify-me-at-launch.html" class="nav-cta">上线时通知我</a></li>
+                </ul></nav>
+        </div>
+    </header>
+
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Article",
+                "headline": "无需编写代码，配置 Salesforce 日历",
+                "description": "150 多个属性听起来像个大项目。其实只是一个四步设置向导：自动填好最可能的选项，保存前还能实时预览。",
+                "datePublished": "2026-08-19",
+                "dateModified": "2026-11-25",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/zh/blog/salesforce-calendar-setup-wizard.html",
+                "image": "https://multidatepick.com/images/zh/wizard/salesforce-setup-wizard-walkthrough.webp",
+                "inLanguage": "zh-Hans"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/marketing/salesforce-setup-wizard-where-it-lives-cards.png",
+                "caption": "无需代码配置 Salesforce 日历第 1 步：记录页面、应用或主页、屏幕 Flow 或公共站点，再选对象和大小",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/wizard/salesforce-setup-wizard-walkthrough.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/zh/wizard/salesforce-setup-wizard-walkthrough-poster.png",
+                "caption": "无需代码配置 Salesforce 日历的动画：设置向导从联系人记录页面到 Advisor Appointment 字段、时间和检查",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/salesforce-setup-wizard-shape-questions.png",
+                "caption": "Salesforce 日历配置的“保存方式”步骤：六张卡片，从适合班次的每个时间块一条记录，到适合房间、讲师和设备的“预订一个房间或人员”",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/marketing/salesforce-setup-wizard-review-and-name.png",
+                "caption": "无代码 Salesforce 日历的“检查”步骤：列表中的名称和配置名称，以及带“更改”链接的每个设置部分",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/wizard/salesforce-setup-wizard-field-pickers.png",
+                "caption": "无需代码配置 Salesforce 日历字段：保存为 Advisor Appointment，Client、Appointment Date 和 Appointment Number 自动填好",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/wizard/salesforce-setup-wizard-times-tab.png",
+                "caption": "无需代码设置 Salesforce 日历时间：最早和最晚时间、30 分钟间隔、预订之间的缓冲时间、开始和结束时间字段、时间网格选项",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/wizard/salesforce-setup-wizard-status-colors-tab.png",
+                "caption": "无需代码设置 Salesforce 日历状态颜色：为 Confirmed、Tentative、Pending 和 Cancelled 设颜色，以及释放时间的状态和可选择的状态",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/wizard/salesforce-import-config-to-lightning-page.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/zh/wizard/salesforce-import-config-to-lightning-page-poster.png",
+                "caption": "通过导入配置 Salesforce 日历（动画）：从 Config Library 复制“会议室预订”，粘贴、部署，然后把 Resource Booking 放到 Lightning 页面上",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/wizard/salesforce-smart-field-mapping-auto-match.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/zh/wizard/salesforce-smart-field-mapping-auto-match-poster.png",
+                "caption": "在新组织中配置 Salesforce 日历的动画：引导式导入询问要用哪些对象，选好两个后，字段和状态值按类型和名称自动匹配",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/marketing/salesforce-setup-wizard-import-config.png",
+                "caption": "Salesforce 中的 MultiDatePick 设置向导：“导入 / 导出”选项卡，包含配置 JSON 粘贴框和导出区域",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+
+        <section class="guide-hero">
+            <div class="container">
+                <h1>无需编写代码，配置 Salesforce 日历</h1>
+                <p class="subtitle">150 多个属性听起来像个大项目。其实只是一个四步向导：自动为您填好最可能的选项，保存任何内容之前都能实时预览。</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">发布于 2026 年 8 月 19 日 &middot; 更新于 2026 年 12 月 1 日 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">大多数功能强大的 Salesforce 组件都要学两遍：一遍弄懂属性，一遍记住上次选的是哪种组合。设置向导让您两遍都不用学。它询问日历放在哪里、每次选择保存什么，填好能推断出的字段，把配置写成元数据，再交给您一个随处可用的名称。</p>
+
+                <h2 style="margin-top:44px;">一个入口，外加两条捷径</h2>
+                <p>“新建”选项卡打开的是引导式设置。旁边另有两个选项卡，用于已有的配置。</p>
+                <div class="bp-cards">
+                    <div class="bp-card" style="--c:#0176D3;"><h3>引导式设置</h3><p>先定日历放在哪里、每次选择保存什么，再自动填好最可能的字段。适合大多数场景。</p></div>
+                    <div class="bp-card"><h3>所有设置在一个页面上</h3><p>150 多项设置全部在一个页面上，并可实时预览。适合清楚知道自己要什么的时候。</p></div>
+                    <div class="bp-card" style="--c:#16A34A;"><h3>现有</h3><p>列出您已保存的配置及其组件类型。打开一个即可编辑或克隆。</p></div>
+                    <div class="bp-card" style="--c:#7C3AED;"><h3>导入 / 导出</h3><p>粘贴来自 Config Library 或其他组织的配置。</p></div>
+                </div>
+
+                <figure class="sc-shot">
+                    <img src="/images/zh/marketing/salesforce-setup-wizard-where-it-lives-cards.png" alt="无需代码配置 Salesforce 日历第 1 步：记录页面、应用或主页、屏幕 Flow 或公共站点，再选对象和大小" loading="lazy" data-zoomable width="1872" height="1071">
+                    <figcaption>第 1 步：任意对象的记录页面、应用页面或主页、屏幕流或公共站点。</figcaption>
+                </figure>
+                <figure class="sc-shot">
+                    <img src="/images/zh/wizard/salesforce-setup-wizard-walkthrough-poster.png" data-gif="/images/zh/wizard/salesforce-setup-wizard-walkthrough.webp" alt="无需代码配置 Salesforce 日历的动画：设置向导从联系人记录页面到 Advisor Appointment 字段、时间和检查" width="1000" height="740" loading="lazy" decoding="async" data-zoomable>
+                    <figcaption>从头到尾完成一个完整的预订配置。向导填好能推断出的字段，没有人需要输入 API 名称。</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">四步完成，从头到尾</h2>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">步骤</th><th>您需要设置的内容</th></tr></thead>
+                    <tbody>
+                    <tr><td>1. 放置位置</td><td>任意对象的记录页面、应用页面或主页、屏幕流或公共站点，以及日历大小。</td></tr>
+                    <tr><td>2. 保存方式</td><td>每次选择保存什么：每天一条记录、每个时间段一条、每个时间段块一条、含休息的一条，或者预订一个或多个资源。</td></tr>
+                    <tr><td>3. 快速开始</td><td>选择保存对象，关联、日期、标题、状态、时间和资源字段会自动填好。规则、关闭日、视图（包括<a href="/zh/salesforce-gantt-chart.html">甘特图视图</a>）、悬停卡片、状态以及其他所有设置都有各自的选项卡。每一步都有“缺少字段？”栏，可为您的对象打开对象管理器。</td></tr>
+                    <tr><td>4. 检查</td><td>每个设置部分都有“更改”链接和实时预览，确认后保存。向导会显示要粘贴的 Config Name。</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">保存方式决定一切</h2>
+                <p>引导式设置询问的是您想要的记录<em>如何保存</em>，而不是属性。六张卡片，每张都配有小图，展示用户选择的内容和保存到 Salesforce 的内容：</p>
+                <ol>
+                    <li><strong>每天一条记录，还是每个时间段一条？</strong>连续六周的周一到周五，可以是三十条记录，也可以是六条。</li>
+                    <li><strong>每个时间段块一条记录，还是一条记录内含休息？</strong>有午休的培训日，可以是两条记录，也可以是一条记录加一次休息。</li>
+                    <li><strong>要预订房间或人员吗？</strong>一次一个、一次多个，或者给时间段、时间段块或含休息的一天外加一个。</li>
+                </ol>
+                <p>这一点有意安排在这里决定，在任何数据产生之前。保存方式还会选好合适的组件，因此不需要再做其他决定。</p>
+                <figure class="sc-shot">
+                    <img src="/images/zh/salesforce-setup-wizard-shape-questions.png" alt="Salesforce 日历配置的“保存方式”步骤：六张卡片，从适合班次的每个时间块一条记录，到适合房间、讲师和设备的“预订一个房间或人员”" loading="lazy" data-zoomable width="1872" height="1166">
+                    <figcaption>每张卡片都配有小图，展示该选项生成的记录。</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">保存之前就能看到实时预览</h2>
+                <p>“检查”步骤中的预览会根据您的选择呈现一个可实际操作的日历。打开双月视图，它就会出现；添加状态颜色，单元格就会着色。这就是真实的组件，所见即所部署。</p>
+                <p>排期配置中代价最高的错误，是那些要等真实记录出现后才看得见的形状决策。在您还在考虑时就能看到日历的反应，大部分风险就消除了。</p>
+                <figure class="sc-shot">
+                    <img src="/images/zh/marketing/salesforce-setup-wizard-review-and-name.png" alt="无代码 Salesforce 日历的“检查”步骤：列表中的名称和配置名称，以及带“更改”链接的每个设置部分" loading="lazy" data-zoomable width="1872" height="1287">
+                    <figcaption>预览就是真实的组件。所见即所部署。</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">快速开始的内部：字段、时间、状态</h2>
+                <figure class="sc-shot">
+                    <img src="/images/zh/wizard/salesforce-setup-wizard-field-pickers.png" alt="无需代码配置 Salesforce 日历字段：保存为 Advisor Appointment，Client、Appointment Date 和 Appointment Number 自动填好" loading="lazy" data-zoomable width="2000" height="1120">
+                    <figcaption>选择保存对象后，关联、日期和标题都会自动填好。每个列表都只显示类型合适的字段。</figcaption>
+                </figure>
+                <p>在预订或排程配置中，两个标签页承担了大部分工作。“时间”标签页设置可预订的时段、时间段长度、每项预订后的间隔、最短提前通知以及时间字段：向导会填入它能匹配的字段，留空的由您来选。“状态”标签页负责视觉效果：每个状态的颜色、要隐藏的状态，以及用户可以选择的状态。</p>
+                <div class="bp-pair">
+                    <figure class="sc-shot">
+                        <img src="/images/zh/wizard/salesforce-setup-wizard-times-tab.png" alt="无需代码设置 Salesforce 日历时间：最早和最晚时间、30 分钟间隔、预订之间的缓冲时间、开始和结束时间字段、时间网格选项" loading="lazy" data-zoomable width="1872" height="1478">
+                        <figcaption>时间：可预订时段、时间段长度、间隔和最短提前通知，能匹配的时间字段已自动填好。</figcaption>
+                    </figure>
+                    <figure class="sc-shot">
+                        <img src="/images/zh/wizard/salesforce-setup-wizard-status-colors-tab.png" alt="无需代码设置 Salesforce 日历状态颜色：为 Confirmed、Tentative、Pending 和 Cancelled 设颜色，以及释放时间的状态和可选择的状态" loading="lazy" data-zoomable width="1872" height="2574">
+                        <figcaption>状态：每个值的颜色、要隐藏的内容和用户可选的内容。</figcaption>
+                    </figure>
+                </div>
+                <p>在“状态”标签页中选择状态字段，为每个值指定颜色，并选择颜色显示在日历单元格、时间段网格还是两者上。“悬停卡片”是单独的标签页：在那里添加字段，指针悬停在预订上时就会预览详细信息。</p>
+                <p><strong>每项设置都在向导中。</strong>在 Lightning App Builder 中可以为组件设置的任何内容，都能在这里设置并保存到配置中，因此页面只需要 Config Name。向导会适应它所在的空间，无论是宽屏显示器、平板电脑还是狭窄的页面区域。</p>
+
+                <p>在“其他设置”中，日历可以换上您的品牌。其中的“标题栏”设置区可以添加您的徽标、名称、标题栏和按钮颜色以及横幅图片，并带有自己的实时预览。<a href="/zh/blog/brand-your-salesforce-calendar.html">用徽标、颜色和横幅图片为 Salesforce 日历定制品牌</a>。</p>
+
+                <h2 style="margin-top:44px;">它实际写入了什么</h2>
+                <p>保存会部署一条自定义元数据记录。由此带来三点：</p>
+                <ul class="bp-list">
+                    <li><strong>可以部署。</strong>自定义元数据和其他组件一样，可以通过您常规的发布流程从沙盒迁移到生产环境。</li>
+                    <li><strong>可以复用。</strong>在任何组件的 <strong>Config Name</strong>（配置名称）中填入这个名称，它就会采用整套配置。一个配置，多处使用。</li>
+                    <li><strong>留在您的组织中。</strong>不会存储在供应商的服务器上，所以配置归您所有，并且在“设置”中可见。</li>
+                </ul>
+                <div class="sc-note">
+                    <strong>关于部署。</strong>自定义元数据的部署在后台运行。向导会跟踪这一次保存，并在生效时告诉您。如果组织中正在运行另一项更改，它会提示您的保存正在其后排队，并继续等待。如果 Salesforce 拒绝了这次保存，向导会用您的语言说明原因，您修正后可以再次保存。如果 10 分钟仍无结果，它会显示部署 ID 以及指向“设置 &rarr; 部署状态”的链接。</div>
+                <div class="sc-note">
+                    <strong>谁可以运行。</strong>将 <strong>MultiDatePick&nbsp;-&nbsp;Setup</strong> 分配给创建配置的管理员，其中包含设置向导；保存配置还需要用户权限“通过元数据 API 函数，修改元数据”，系统管理员拥有该权限。所有使用日历的人分配 <strong>MultiDatePick&nbsp;-&nbsp;User</strong>，<strong>MultiDatePick&nbsp;-&nbsp;All&nbsp;Access</strong> 则涵盖两者。</div>
+
+                <h2 style="margin-top:44px;">导入、导出，以及容易被忽略的映射步骤</h2>
+                <p>“导入 / 导出”选项卡接收一份 JSON 配置，并把它变成已保存的配置。<a href="/zh/configlibrary.html">Config Library</a> 就是这样运作的：48 个现成配置，涵盖休假申请、会议室预订、共享工位、员工排班表、车队预订等。</p>
+                <figure class="sc-shot">
+                    <img src="/images/zh/wizard/salesforce-import-config-to-lightning-page-poster.png" data-gif="/images/zh/wizard/salesforce-import-config-to-lightning-page.webp" alt="通过导入配置 Salesforce 日历（动画）：从 Config Library 复制“会议室预订”，粘贴、部署，然后把 Resource Booking 放到 Lightning 页面上" width="1200" height="760" loading="lazy" decoding="async" data-zoomable>
+                    <figcaption>从 Config Library 到可用的 Lightning 页面：复制、粘贴、部署，把组件拖到页面上并填入配置名称。</figcaption>
+                </figure>
+                <p>最省时间的一步是<strong>引导式导入</strong>。库配置引用的是演示对象，而您的组织有自己的名称，导入功能正是为此设计的。粘贴之后，它会立即提出几个简单的问题，并且每个问题都已预先填好您组织中最接近的匹配项：哪些对象保存预订、预订的是什么；您的哪个字段承担哪项工作（日期、开始时间、状态）；您的哪些状态值与配置中的含义相同；保留或跳过哪些按钮 Flow。如果配置用到了筛选值、链接类型和记录类型，也会一并询问。修改任意答案，单击<strong>应用并部署</strong>，它就会用改写后的 JSON 进行部署。无需文本编辑器，无需查找替换，也无需重新上传。</p>
+                <figure class="sc-shot">
+                    <img src="/images/zh/wizard/salesforce-smart-field-mapping-auto-match-poster.png" data-gif="/images/zh/wizard/salesforce-smart-field-mapping-auto-match.webp" alt="在新组织中配置 Salesforce 日历的动画：引导式导入询问要用哪些对象，选好两个后，字段和状态值按类型和名称自动匹配" width="1024" height="688" loading="lazy" decoding="async" data-zoomable>
+                    <figcaption>选择您的对象，每个字段和状态值都会按类型和名称匹配。任何不合适的答案都可以修改。</figcaption>
+                </figure>
+                <p>导出的流程正好相反，这让配置可以共享。在一个组织中可用的配置，粘贴一下就能在另一个组织中使用。</p>
+
+                <h2 style="margin-top:44px;">配置建好之后如何使用</h2>
+                <p>将该配置所对应的 MultiDatePick 组件拖到 Lightning 记录页面、应用程序页面、主页或 Experience Cloud 站点上，把 <strong>Config Name</strong> 设为您起的名称，其他属性全部留空，由配置提供。您填写的大多数属性会在该页面上覆盖已保存的配置（服务器检查的规则始终来自配置），所以除非您确实想在该页面上更改，否则请将属性留空。在应用程序页面、主页和 Experience 页面上，只有当向导中“谁的记录？”的答案是<strong>某一条记录的</strong>时，才需要 <strong>Static Parent Record Id</strong>。</p>
+                <p>在屏幕 Flow 中也是如此：在 <strong>Config Name</strong> 中填入配置名称，所有开关类设置都来自配置。Flow Builder 会在每个复选框旁显示 True 和 False 选项，请都不要设置。Required 和 Show Inline 也可以在向导中设置；如果向导中未设置，则采用您在此处的选择，在您设为 True 之前保持关闭。要保存到某条记录上，请将它传入 <strong>Parent Record Id</strong>：新的屏幕 Flow 没有 recordId 变量，因此请<a href="/zh/flowcheatsheet.html#record-id">先创建一个</a>。</p>
+
+                <div class="bp-end">
+                    <h2>从空白组织到可用的日历，只需点几下</h2>
+                    <p>先在在线演示中试用组件，再按照入门指南在您自己的组织中运行向导。</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/zh-CN/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-calendar-setup-wizard" class="btn btn-demo" target="_blank" rel="noopener">试用在线演示</a> <a href="/zh/notify-me-at-launch.html" class="btn btn-primary">上线时通知我</a> <a href="/zh/gettingstarted.html" class="btn btn-secondary">入门指南</a>
+                    </div>
+                    <ul class="check-list"><li>$25/用户/月，全部功能</li><li>30 天免费试用，无需信用卡</li><li>100% Salesforce 原生</li><li>无需编写代码</li><li>已通过 Salesforce 安全审查</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">想第一时间了解新功能？<a href="#updates">通过邮件订阅新功能通知</a>。每年最多五封，不发其他内容。</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>相关阅读</h3>
+                    <ul>
+                        <li><a href="/zh/blog/no-code-salesforce-calendar.html">无代码 Salesforce 日历：45 项任务，零代码</a></li>
+                        <li><a href="/zh/configlibrary.html">Config Library：48 个可导入的配置</a></li>
+                        <li><a href="/zh/gettingstarted.html">入门指南：从头到尾</a></li>
+                        <li><a href="/zh/blog/multiple-dates-in-a-salesforce-screen-flow.html">在屏幕 Flow 中输入多个日期</a></li>
+                        <li><a href="/zh/blog/salesforce-calendar-views.html">八种日历视图，一个组件</a></li>
+                        <li><a href="/zh/salesforce-calendar.html">Salesforce 日历全面解读</a></li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">订阅 MultiDatePick 新功能通知</h2>
+                <p>每年最多五封邮件。只介绍新功能，不发其他内容。</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/zh/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="zh" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>请勿填写此项<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">您的工作邮箱</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="name@company.com"> <button type="submit" class="ub-btn">订阅</button>
+                </div>
+                <p class="ub-fine"><a href="/zh/privacy.html#email-updates">可随时退订</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/zh/" class="logo">
+                        <img src="/images/logo.png" alt="MultiDatePick 标志：Salesforce 多日期日历与资源预订组件" width="180" height="45">
+                    </a>
+                    <p>为任何 Salesforce 对象加上预订、日历和甘特图。无需代码。</p>
+                </div>
+                <div class="footer-links">
+                    <h2>产品</h2>
+                    <ul>
+                        <li><a href="/zh/salesforce-booking-calendar.html">预订会议室和人员</a></li>
+                        <li><a href="/zh/multidatepickdates.html">选择多个日期</a></li>
+                        <li><a href="/zh/multidatepickdatetime.html">选择日期和时间</a></li>
+                        <li><a href="/zh/salesforce-gantt-chart.html">用甘特图规划项目</a></li>
+                        <li><a href="/zh/salesforce-kanban-board.html">在看板上跟踪工作</a></li>
+                        <li><a href="/zh/blog/salesforce-calendar-views.html">八种日历视图</a></li>
+                        <li><a href="/zh/configlibrary.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>解决方案</h2>
+                    <ul>
+                        <li><a href="/zh/salesforce-calendar.html">Salesforce 日历</a></li>
+                        <li><a href="/zh/salesforce-conference-room-booking-calendar.html">会议室预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-staffing-recruiting.html">人力派遣与招聘</a></li>
+                        <li><a href="/zh/salesforce-timesheet-calendar.html">工时表</a></li>
+                        <li><a href="/zh/blog/salesforce-campaign-multiple-dates.html">市场活动日历</a></li>
+                        <li><a href="/zh/blog/salesforce-section-508-government-calendar.html">政府 / Section 508</a></li>
+                        <li><a href="/zh/salesforce-class-scheduling.html">课程排期</a></li>
+                        <li><a href="/zh/salesforce-calendar-experience-cloud-booking.html">Experience Cloud 预订</a></li>
+                        <li><a href="/zh/salesforce-calendar-vs-lightning-scheduler.html">对比 Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>文档</h2>
+                    <ul>
+                        <li><a href="/zh/gettingstarted.html">入门指南</a></li>
+                        <li><a href="/zh/user-guide.html">用户指南</a></li>
+                        <li><a href="/zh/flowcheatsheet.html">屏幕 Flow 指南</a></li>
+                        <li><a href="/zh/home-app-experience.html">应用程序、主页与 Experience 页面</a></li>
+                        <li><a href="/zh/troubleshooting.html">故障排除</a></li>
+                        <li><a href="/zh/faq.html">常见问题</a></li>
+                    </ul>
+                    <h2>面向开发者</h2>
+                    <ul>
+                        <li><a href="/zh/salesforce-calendar-developer-guide.html">开发者指南</a></li>
+                        <li><a href="/zh/deploy-flow-vscode.html">部署 Flow (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>公司</h2>
+                    <ul>
+                        <li><a href="/zh/pricing.html">价格</a></li>
+                        <li><a href="/zh/blog/">博客</a></li>
+                        <li><a href="/zh/trust.html">信任与安全</a></li>
+                        <li><a href="/zh/accessibility.html">无障碍</a></li>
+                        <li><a href="/zh/notify-me-at-launch.html">上线时通知我</a></li>
+                        <li><a href="/zh/custom-config.html">免费定制配置</a></li>
+                        <li><a href="/zh/salesforce-partner-program.html">Salesforce 合作伙伴</a></li>
+                        <li><a href="mailto:support@multidatepick.com">支持</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. 保留所有权利。</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/zh/privacy.html">隐私政策</a><a href="/zh/privacy.html#cookie-settings" data-mdp-consent="open">Cookie 设置</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+    <!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="语言" translate="no"><ul><li><a href="/blog/salesforce-calendar-setup-wizard.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/salesforce-kalender-ohne-code-konfigurieren.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/asistente-configuracion-calendario-salesforce.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/assistant-configuration-calendrier-salesforce.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/configurazione-guidata-calendario-salesforce.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/assistente-de-configuracao-calendario-salesforce.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-calendar-setup-wizard.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/salesforce-calendar-setup-wizard.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a></li><li><a href="/hi/blog/salesforce-calendar-setup-wizard.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">放大图片</p><p data-k="expand-diagram">放大示意图</p><p data-k="close">关闭</p><p data-k="prev-image">上一张图片</p><p data-k="next-image">下一张图片</p><p data-k="image-viewer">图片查看器</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>

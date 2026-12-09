@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce-Gantt-Diagramm: mehrere Basispläne vergleichen</title>
+    <meta name="description" content="Basisplan (Baseline) im Salesforce-Gantt-Diagramm festlegen, bis zu 20 benannte Basispläne pro Projektplan speichern und jederzeit vergleichen. Ohne Code.">
+    <link rel="canonical" href="https://multidatepick.com/de/blog/basisplan-salesforce-gantt-diagramm.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Baselines post: same look as the critical path, Timeline and Utilization posts. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .tl-wide { width: min(1080px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+        .tl-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 8px; }
+        .tl-feat { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); position: relative; } 
+        .tl-feat h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .tl-feat p { margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.55; }
+        .tl-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .tl-use { display: flex; gap: 12px; align-items: flex-start; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px 14px 20px; position: relative; } 
+        .tl-use strong { display: block; color: #0F2D52; margin-bottom: 2px; }
+        .tl-use span { color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .tl-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .tl-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .tl-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .cp-steps { counter-reset: cp; list-style: none; padding: 0; margin: 18px 0; }
+        .cp-steps li { counter-increment: cp; position: relative; padding: 2px 0 14px 46px; color: #374151; line-height: 1.6; }
+        .cp-steps li::before { content: counter(cp); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #F97316; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .cp-steps li strong { color: #0F2D52; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        .sc-shot.ts-narrow { max-width: 720px; margin-left: auto; margin-right: auto; }
+        .tl-feats.cp-four { grid-template-columns: repeat(2, 1fr); }
+        .section ul li { margin: 6px 0; line-height: 1.6; color: #374151; }
+        @media (max-width: 860px) { .tl-feats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 640px) {
+            .tl-feats, .tl-uses, .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="Salesforce-Gantt-Diagramm: mehrere Basispläne vergleichen">
+    <meta property="og:description" content="Basisplan (Baseline) im Salesforce-Gantt-Diagramm festlegen, bis zu 20 benannte Basispläne pro Projektplan speichern und jederzeit vergleichen. Ohne Code.">
+    <meta property="og:image" content="https://multidatepick.com/images/de/blog/basisplan-salesforce-gantt-cover.png">
+    <meta property="og:url" content="https://multidatepick.com/de/blog/basisplan-salesforce-gantt-diagramm.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Salesforce-Gantt-Diagramm: mehrere Basispläne vergleichen">
+    <meta name="twitter:description" content="Basisplan (Baseline) im Salesforce-Gantt-Diagramm festlegen, bis zu 20 benannte Basispläne pro Projektplan speichern und jederzeit vergleichen. Ohne Code.">
+    <meta name="twitter:image" content="https://multidatepick.com/images/de/blog/basisplan-salesforce-gantt-cover.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/basisplan-salesforce-gantt-diagramm.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/lineas-base-diagrama-de-gantt-salesforce.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/baseline-diagramme-gantt-salesforce.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/baseline-diagramma-gantt-salesforce.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/linha-de-base-salesforce-grafico-de-gantt.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-gantt-chart-baselines.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-gantt-chart-baselines.html">
+    <!-- /i18n:alternates -->
+</head>
+
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Cookie-Auswahl" hidden>
+        <p>Cookies für Statistik nur mit Ihrer Zustimmung. <span class="mdp-cc-wide">Kein Verkauf, keine Werbung.</span> <a href="/de/datenschutz.html">Datenschutzerklärung</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">Einstellungen</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">Alle ablehnen</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">Alle akzeptieren</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Cookie-Einstellungen</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="Schließen">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">Legen Sie fest, was diese Website in Ihrem Browser speichern darf. Sie können das jederzeit über Cookie-Einstellungen unten auf jeder Seite ändern.</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">Technisch notwendig</span> <span class="mdp-cc-desc">Speichert nur Ihre Cookie-Auswahl.</span> <span class="mdp-cc-always">Immer aktiv</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">Statistik</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics zählt Besuche und Seitenaufrufe, damit wir die Website verbessern können.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">Woher Sie kommen</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">Merkt sich den Link oder die Kampagne, über die Sie zuerst zu uns gekommen sind, und sendet diese Angabe mit unseren Formularen.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">Alle ablehnen</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">Auswahl speichern</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">Demnächst auf der Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="Banner schließen" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/de/" class="logo"><img src="/images/logo.png" alt="MultiDatePick-Logo: Salesforce-Kalender für mehrere Termine und Ressourcenbuchung" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="Navigation ein-/ausblenden"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Produkt <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/de/salesforce-buchungskalender.html">Räume und Personen buchen</a></li>
+                        <li><a href="/de/salesforce-mehrfach-datumsauswahl.html">Viele Termine wählen</a></li>
+                        <li><a href="/de/salesforce-datum-zeitfenster-auswahl.html">Termine und Uhrzeiten wählen</a></li>
+                        <li><a href="/de/salesforce-gantt-diagramm.html">Planen mit Gantt-Diagramm</a></li>
+                        <li><a href="/de/salesforce-kanban-board.html">Arbeit auf einem Kanban-Board verfolgen</a></li>
+                        <li><a href="/de/blog/salesforce-kalenderansichten.html">Acht Kalenderansichten</a></li>
+                        <li><a href="/de/salesforce-kalender-konfigurationen.html">Config Library</a></li>
+                        <li><a href="/de/vertrauen-sicherheit.html">Vertrauen &amp; Sicherheit</a></li>
+                        <li><a href="/de/barrierefreiheit-vpat.html">Barrierefreiheit (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Lösungen <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/de/salesforce-kalender.html">Salesforce-Kalender</a></li>
+                        <li><a href="/de/salesforce-besprechungsraum-buchung.html">Besprechungsraum-Buchung</a></li>
+                        <li><a href="/de/salesforce-kalender-personaldienstleister-recruiting.html">Personaldienstleistung &amp; Recruiting</a></li>
+                        <li><a href="/de/salesforce-stundenzettel-kalender.html">Zeiterfassung</a></li>
+                        <li><a href="/de/blog/salesforce-kampagne-mehrere-termine.html">Kampagnenkalender</a></li>
+                        <li><a href="/de/blog/salesforce-barrierefreier-kalender-behoerden.html">Behörden / Section 508</a></li>
+                        <li><a href="/de/salesforce-kursplanung-schulungen.html">Kurs- &amp; Schulungsplanung</a></li>
+                        <li><a href="/de/salesforce-experience-cloud-buchungskalender.html">Buchung in Experience Cloud</a></li>
+                        <li><a href="/de/salesforce-lightning-scheduler-alternative.html">vs. Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/de/preise.html">Preise</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Doku <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/de/blog/no-code-salesforce-kalender.html">No-Code-Einrichtung</a></li>
+                        <li><a href="/de/erste-schritte.html">Erste Schritte</a></li>
+                        <li><a href="/de/benutzerhandbuch.html">Benutzerhandbuch</a></li>
+                        <li><a href="/de/salesforce-bildschirm-flow-leitfaden.html">Leitfaden Bildschirm-Flow</a></li>
+                        <li><a href="/de/app-start-experience-seiten.html">App-, Start- &amp; Experience-Seiten</a></li>
+                        <li><a href="/de/fehlerbehebung.html">Fehlerbehebung</a></li>
+                        <li><a href="/de/haeufige-fragen.html">FAQ</a></li>
+                    </ul>
+                </li>
+                <li><a href="/de/blog/">Blog</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/de/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">Live-Demo testen</a></li>
+                <li><a href="/de/zum-start-benachrichtigen.html" class="nav-cta">Zum Start benachrichtigen</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BlogPosting",
+                "headline": "Basisplan im Salesforce-Gantt-Diagramm: mehrere Pläne speichern und vergleichen",
+                "description": "Basisplan (Baseline) im Salesforce-Gantt-Diagramm festlegen, bis zu 20 benannte Basispläne pro Projektplan speichern und jederzeit vergleichen. Ohne Code.",
+                "datePublished": "2026-11-28",
+                "dateModified": "2026-11-29",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/de/blog/basisplan-salesforce-gantt-diagramm.html",
+                "image": "https://multidatepick.com/images/de/blog/basisplan-salesforce-gantt-cover.png",
+                "keywords": "Basisplan Salesforce Gantt-Diagramm, Salesforce Gantt Baseline, mehrere Basispläne Salesforce Projektplan, Basisplan festlegen Salesforce, Soll-Ist-Vergleich Gantt-Diagramm, Projekt-Baseline Salesforce, Basisplan vergleichen",
+                "inLanguage": "de"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Was ist ein Basisplan im Gantt-Diagramm?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Ein Basisplan (englisch Baseline) ist eine gespeicherte Kopie der Termine eines Projekts zu einem bestimmten Zeitpunkt, meist dann, wenn der Plan abgestimmt ist. Das Gantt-Diagramm zeichnet den gespeicherten Plan unter die heutigen Balken. So sehen Sie, welche Aufgaben sich verschoben haben, um wie viele Arbeitstage und wie weit das Projekt hinter seinem geplanten Ende liegt."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Kann ein Salesforce-Gantt-Diagramm mehrere Basispläne haben?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Ja. In MultiDatePick speichert jeder Klick auf „Basisplan festlegen“ die Termine aller Aufgaben unter einem Namen Ihrer Wahl, und ein Projektplan behält bis zu 20 benannte Basispläne. Über die Liste „Vergleichen mit“ in der Gantt-Symbolleiste wählen Sie, woran das Diagramm gemessen wird: an den geplanten Terminen oder an einem gespeicherten Basisplan, der neueste zuerst."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Wie lege ich in Salesforce einen Basisplan fest?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Öffnen Sie den Projektplan in der Gantt-Ansicht von MultiDatePick und klicken Sie auf „Basisplan festlegen“. Geben Sie dem Basisplan einen Namen (Basisplan und das heutige Datum sind schon eingetragen), und die aktuellen Termine aller Aufgaben werden unter diesem Namen gespeichert. Sind Felder für geplante Termine eingerichtet, füllt „Basisplan festlegen“ sie wie bisher mit. Ein Klick auf „Rückgängig“ macht alles rückgängig."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Ändert der Vergleich mit einem Basisplan meine Aufgaben?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Nein. „Vergleichen mit“ ändert nur, woran Planbalken, Projektzustand und die Planspalten gemessen werden, und das nur in Ihrer Sitzung. Kein Datensatz ändert sich. „Basisplan umbenennen“ und „Basisplan löschen“ ändern nur die gespeicherte Kopie, und eine Aufgabe behält immer ihre eigenen Termine."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Brauche ich Felder für geplante Termine, um Basispläne zu nutzen?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Nein. Benannte Basispläne werden in einem eigenen Objekt von MultiDatePick gespeichert, daher funktioniert „Basisplan festlegen“ auch bei einem Aufgabenobjekt ganz ohne Felder für geplante Termine. Wenn Sie Felder für Gantt Planned Start und End zuordnen, bleibt „Geplante Termine“ der Standardvergleich des Diagramms, und jeder benannte Basisplan ist eine weitere Auswahl in „Vergleichen mit“."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Wer kann Basispläne speichern, umbenennen und löschen?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Wer Aufgaben im Plan bearbeiten darf und Zugriff auf das Basisplan-Objekt von MultiDatePick hat, das in den Berechtigungssätzen von MultiDatePick enthalten ist. Wer den Plan nur lesen darf, kann trotzdem jeden Basisplan unter „Vergleichen mit“ auswählen, bekommt aber „Basisplan festlegen“, „Basisplan umbenennen“ und „Basisplan löschen“ nicht angeboten. Besucher einer Experience Cloud-Site sehen nie Basispläne."
+                        }
+                    }
+                ],
+                "inLanguage": "de"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/de/blog/salesforce-gantt-diagramm-basisplaene-vergleichen.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/de/blog/salesforce-gantt-diagramm-basisplaene-vergleichen-poster.png",
+                "caption": "Basispläne im Salesforce-Gantt-Diagramm, animiert: „Vergleichen mit“ wechselt von Geplante Termine zu Ursprünglicher Plan und Nach Umfangsänderung, Planbalken und Verzug ändern sich jeweils mit",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/de/blog/salesforce-gantt-basisplan-vergleichen-mit.png",
+                "caption": "Salesforce-Gantt-Diagramm mit geöffneter Liste „Vergleichen mit“: Geplante Termine, dann die gespeicherten Basispläne Nach Umfangsänderung und Ursprünglicher Plan, jeweils mit dem Tag der Speicherung",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/de/blog/salesforce-gantt-mehrere-basisplaene-abweichung.png",
+                "caption": "Salesforce-Gantt-Diagramm im Vergleich mit dem Basisplan Ursprünglicher Plan: ein Planbalken unter jeder Aufgabe der Filialeröffnung Plano, verschobene Tage, eine Spalte Abweichung und der Verzug am Projekt",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Basisplan im Salesforce-Gantt-Diagramm: mehrere Pläne speichern und vergleichen</h1>
+                <p class="subtitle">Speichern Sie bei jeder Planänderung einen benannten Basisplan, behalten Sie bis zu 20 pro Projekt und vergleichen Sie die heutigen Termine im Salesforce-Gantt-Diagramm mit jedem davon. Ohne Code.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">Veröffentlicht am 28. November 2026 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">„Wie lege ich in Salesforce einen Basisplan fest?“ „Kann ich den ursprünglichen Plan und die Neuplanung nach einem Änderungsauftrag behalten?“ „Wie weit sind wir seit dem Kickoff in Verzug?“ Ein Plan ändert sich viele Male, bevor ein Projekt endet. Ein einziger gespeicherter Plan beantwortet nur eine dieser Fragen. Für die anderen brauchen Sie den Plan so, wie er an jedem Wendepunkt aussah.</p>
+
+                <p>MultiDatePick bringt ein <strong>Gantt-Diagramm auf jedes Salesforce-Objekt</strong> und speichert <strong>benannte Basispläne</strong> für jeden Projektplan. Klicken Sie auf <strong>Basisplan festlegen</strong>, geben Sie einen Namen ein, etwa <em>Ursprünglicher Plan</em>, und die Termine jeder Aufgabe werden darunter gespeichert. Später misst <strong>Vergleichen mit</strong> in der Symbolleiste das Diagramm an den geplanten Terminen oder an jedem gespeicherten Basisplan. <strong>Kein Code, keine zusätzliche Projekt-App.</strong></p>
+
+                <figure class="sc-shot">
+                    <img src="/images/de/blog/salesforce-gantt-diagramm-basisplaene-vergleichen-poster.png" data-gif="/images/de/blog/salesforce-gantt-diagramm-basisplaene-vergleichen.webp" alt="Basispläne im Salesforce-Gantt-Diagramm, animiert: „Vergleichen mit“ wechselt von Geplante Termine zu Ursprünglicher Plan und Nach Umfangsänderung, Planbalken und Verzug ändern sich jeweils mit" loading="lazy" decoding="async" width="1280" height="800" data-zoomable>
+                    <figcaption>Ein Plan, drei Maßstäbe: Wechseln Sie bei „Vergleichen mit“, und Planbalken, verschobene Tage und Verzug folgen.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Was ein Basisplan ist und warum einer nicht reicht</h2>
+                <p>Ein <strong>Basisplan</strong> (Baseline) ist eine gespeicherte Kopie der Termine eines Projekts zu einem bestimmten Zeitpunkt, meist an dem Tag, an dem der Plan abgestimmt wird. Das Gantt-Diagramm zeichnet diesen gespeicherten Plan als schmalen Balken unter jede Aufgabe, so ist jede Verzögerung auf einen Blick sichtbar: Eine Aufgabe, die zwei Arbeitstage später endet als geplant, zeigt <em>+2 Tage</em>, und ein Projekt, das über sein geplantes Ende hinausläuft, sagt in seinem Zustand, um wie viel: <em>2 Tage im Verzug</em>.</p>
+                <p>Echte Projekte werden neu geplant. Ein Kunde erweitert den Umfang, eine Genehmigung kommt zu spät, eine Phase wird in zwei geteilt. Überschreiben Sie den einen Basisplan, ist das ursprüngliche Versprechen weg; behalten Sie nur den ursprünglichen, sieht nach dem Änderungsauftrag jeder Bericht verspätet aus. <strong>Mehrere Basispläne</strong> bewahren jede Fassung, und jede beantwortet eine andere Frage:</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">Vergleichen mit</th><th>Die Frage, die er beantwortet</th></tr></thead>
+                    <tbody>
+                    <tr><td>Ursprünglicher Plan</td><td>Wie weit sind wir von dem entfernt, was wir beim Kickoff zugesagt haben?</td></tr>
+                    <tr><td>Nach Umfangsänderung</td><td>Sind wir in Verzug, seit der neue Umfang genehmigt wurde?</td></tr>
+                    <tr><td>Geplante Termine</td><td>Liegen wir heute im Plan, der in den Feldern für geplante Termine der Aufgabe steht?</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">Was benannte Basispläne leisten</h2>
+                <div class="tl-feats">
+                    <div class="tl-feat"><h3>Ein Name für jeden Basisplan</h3><p>„Basisplan festlegen“ fragt nach einem Namen, mit <em>Basisplan 28. Nov. 2026</em> schon eingetragen. Nennen Sie ihn Kickoff-Plan, Version 2 oder Nach Umfangsänderung.</p></div>
+                    <div class="tl-feat"><h3>Bis zu 20 pro Plan</h3><p>Ein Gantt-Diagramm auf der Datensatzseite eines Projekts behält die Basispläne dieses Projekts. Ein Gantt-Diagramm auf einer Listenseite behält eine Liste für das ganze Diagramm.</p></div>
+                    <div class="tl-feat"><h3>Mit jedem davon vergleichen</h3><p>Die Liste in der Symbolleiste zeigt Geplante Termine und jeden gespeicherten Basisplan, den neuesten zuerst, jeweils mit dem Tag der Speicherung.</p></div>
+                    <div class="tl-feat"><h3>Jede Kennzahl folgt</h3><p>Planbalken, verschobene Tage, Projektzustand, die Karte Hinter dem Plan und die Spalten Geplanter Beginn, Geplantes Ende und Abweichung.</p></div>
+                    <div class="tl-feat"><h3>Vergleichen ändert keinen Datensatz</h3><p>Die Wahl eines Basisplans ändert nur, woran das Diagramm misst. Ihre Aufgaben behalten ihre Termine.</p></div>
+                    <div class="tl-feat"><h3>Ein Klick auf Rückgängig</h3><p>„Rückgängig“ nimmt nach „Basisplan festlegen“ den gespeicherten Basisplan und die dabei gefüllten geplanten Termine in einem Schritt zurück.</p></div>
+                </div>
+
+                <h2 style="margin-top:44px;">So legen Sie in Salesforce einen Basisplan fest</h2>
+                <p>Das <a href="/de/salesforce-gantt-diagramm.html">Gantt-Diagramm für Salesforce</a> von MultiDatePick liest Ihre eigenen Aufgabendatensätze, auf jedem Standard- oder benutzerdefinierten Objekt. Einen Basisplan speichern Sie mit einer Schaltfläche:</p>
+                <ol class="cp-steps">
+                    <li><strong>Plan öffnen.</strong> Öffnen Sie das Gantt-Diagramm auf der Datensatzseite eines Projekts oder auf einer Seite, die alle Projekte auflistet.</li>
+                    <li><strong>Auf „Basisplan festlegen“ klicken.</strong> Die Rückfrage nennt, wie viele Aufgaben gespeichert werden.</li>
+                    <li><strong>Namen vergeben.</strong> Behalten Sie <em>Basisplan 28. Nov. 2026</em> oder geben Sie einen eigenen Namen ein, bis zu 80 Zeichen. Ein Plan hat nie zwei Basispläne mit demselben Namen.</li>
+                    <li><strong>Fertig.</strong> Jede Aufgabe im Diagramm ist im Basisplan enthalten, auch Meilensteine, und er steht sofort in der Liste „Vergleichen mit“. Ein Klick auf „Rückgängig“ nimmt ihn zurück.</li>
+                </ol>
+                <p>Sie nutzen schon <strong>Felder für geplante Termine</strong>? Dann erledigt „Basisplan festlegen“ beides auf einmal: Es füllt die Felder für geplanten Beginn und geplantes Ende wie gewohnt und speichert daneben den benannten Basisplan. Keine Felder für geplante Termine? „Basisplan festlegen“ funktioniert trotzdem und speichert den benannten Basisplan für sich, ein Aufgabenobjekt braucht also überhaupt keine neuen Felder.</p>
+
+                <h2 style="margin-top:44px;">Den Plan mit jedem Basisplan vergleichen</h2>
+                <p>Sobald ein Plan einen gespeicherten Basisplan hat, erscheint <strong>Vergleichen mit</strong> in der Gantt-Symbolleiste. Die Liste nennt zuerst <strong>Geplante Termine</strong>, wenn Felder für geplante Termine eingerichtet sind, dann jeden gespeicherten Basisplan, den neuesten zuerst, etwa <em>Ursprünglicher Plan (2. Nov.)</em>. „Geplante Termine“ bleibt der Standard, ein Diagramm sieht also genauso aus wie vorher, bis jemand einen Basisplan wählt.</p>
+                <figure class="sc-shot">
+                    <img src="/images/de/blog/salesforce-gantt-basisplan-vergleichen-mit.png" alt="Salesforce-Gantt-Diagramm mit geöffneter Liste „Vergleichen mit“: Geplante Termine, dann die gespeicherten Basispläne Nach Umfangsänderung und Ursprünglicher Plan, jeweils mit dem Tag der Speicherung" loading="lazy" width="1600" height="683" data-zoomable>
+                    <figcaption>„Vergleichen mit“ listet die geplanten Termine und jeden gespeicherten Basisplan auf, den neuesten zuerst.</figcaption>
+                </figure>
+                <p>Ihre Wahl gilt, solange Sie arbeiten, und nur für Sie: Die Wahl eines Basisplans ändert keinen Datensatz, eine Kollegin, die denselben Plan ansieht, sieht also weiterhin ihren eigenen Vergleich.</p>
+
+                <h2 style="margin-top:44px;">Was sich beim Wechseln ändert</h2>
+                <p>Alles, was den Plan misst, folgt der Auswahl:</p>
+                <ul>
+                    <li><strong>Planbalken.</strong> Mit <strong>Plan anzeigen</strong> zeigt der schmale Balken unter jeder Aufgabe ihre Termine in diesem Basisplan, mit <em>+2 Tage</em>, wo sie sich verschoben hat.</li>
+                    <li><strong>Projektzustand.</strong> Ein Projekt, das über das Ende des Basisplans hinausläuft, zeigt, wie weit: <em>3 Tage im Verzug</em>.</li>
+                    <li><strong>Die Karte Hinter dem Plan</strong> zählt ebenfalls gegen den gewählten Basisplan.</li>
+                    <li><strong>Planspalten.</strong> Fügen Sie <code>{PlannedStart}</code>, <code>{PlannedEnd}</code> und <code>{Variance}</code> zu den Gantt-Spalten hinzu, um die Termine des Basisplans und die Verschiebung jeder Aufgabe neben ihrem Namen aufzulisten.</li>
+                </ul>
+                <figure class="sc-shot">
+                    <img src="/images/de/blog/salesforce-gantt-mehrere-basisplaene-abweichung.png" alt="Salesforce-Gantt-Diagramm im Vergleich mit dem Basisplan Ursprünglicher Plan: ein Planbalken unter jeder Aufgabe der Filialeröffnung Plano, verschobene Tage, eine Spalte Abweichung und der Verzug am Projekt" loading="lazy" width="1600" height="932" data-zoomable>
+                    <figcaption>Im Vergleich mit Ursprünglicher Plan: Planbalken, die Spalte Abweichung und der Verzug messen alle am Kickoff.</figcaption>
+                </figure>
+                <p>Eine Aufgabe, die nach dem Speichern eines Basisplans hinzukam, hat darin keine Termine und zeigt in diesem Vergleich keinen Planbalken. Genau so soll es sein: Sie war nicht Teil dieses Plans.</p>
+
+                <h2 style="margin-top:44px;">Einen Basisplan umbenennen und löschen</h2>
+                <p>Ist ein gespeicherter Basisplan ausgewählt, stehen <strong>Basisplan umbenennen</strong> und <strong>Basisplan löschen</strong> neben der Liste. Löschen fragt vorher nach und sagt genau, was passiert: <em>Ihre Aufgaben behalten ihre Termine. Nur diese gespeicherte Kopie wird entfernt.</em> Keine der beiden ändert jemals eine Aufgabe.</p>
+                <p>Basispläne bleiben in Ihrer eigenen Org, als Datensätze des Objekts <strong>Gantt-Basisplan</strong> von MultiDatePick, einer pro Aufgabe und Basisplan, unter den Freigabeeinstellungen Ihrer Org. Wer die Aufgaben des Plans bearbeiten darf, speichert, benennt und löscht Basispläne; die Berechtigungssätze von MultiDatePick enthalten das Objekt. Wer den Plan nur lesen darf, kann trotzdem jeden Basisplan unter „Vergleichen mit“ wählen, bekommt aber die Schaltflächen nicht angeboten, die einen ändern. Besucher einer Experience Cloud-Site sehen nie Basispläne.</p>
+
+                <h2 style="margin-top:44px;">Wer mehrere Basispläne nutzt</h2>
+                <div class="tl-uses">
+                    <div class="tl-use" style="--c:#0176D3;"><div><strong>Kunden-Onboarding</strong><span>Die bei Vertragsabschluss zugesagten Termine neben der Neuplanung, nachdem der Kunde weitere Konten ergänzt hat.</span></div></div>
+                    <div class="tl-use" style="--c:#F97316;"><div><strong>Implementierungspartner</strong><span>Einen Basisplan pro Leistungsbeschreibung und einen pro Änderungsantrag speichern und jedem Kunden beide zeigen.</span></div></div>
+                    <div class="tl-use" style="--c:#16A34A;"><div><strong>Eröffnungen und Ausbauten</strong><span>Eine neue Filiale oder ein neues Büro: der ursprüngliche Plan, dann der Plan, nachdem die Genehmigung zu spät kam.</span></div></div>
+                    <div class="tl-use" style="--c:#9333EA;"><div><strong>Produkteinführungen</strong><span>Der Kickoff-Plan gegen den Plan nach dem Beta-Feedback, damit das Launch-Review beide Verschiebungen zeigt.</span></div></div>
+                    <div class="tl-use" style="--c:#DC2626;"><div><strong>Compliance und Audits</strong><span>Den Plan zu Beginn jeder Prüfung speichern und sehen, welche Testphase länger gedauert hat.</span></div></div>
+                    <div class="tl-use" style="--c:#0891B2;"><div><strong>Monatliche PMO-Reviews</strong><span>Am Ersten jedes Monats einen Basisplan speichern und diesen Monat mit jedem früheren vergleichen.</span></div></div>
+                </div>
+                <p>Sie führen Baustellen? <a href="/de/salesforce-kalender-konfigurationen.html#construction-change-order-plan">Laden Sie die Konfiguration „Bauzeitenplan mit Nachträgen“ aus der Config Library herunter</a>: Sie speichert den Vertragsterminplan und jeden genehmigten Nachtrag als benannte Basispläne auf der Datensatzseite der Baustelle.</p>
+
+                <h2 style="margin-top:44px;">Die Einstellungen dahinter</h2>
+                <p>Jede davon ist ein Feld im Gantt-Bereich des Einrichtungsassistenten:</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:28%;">Einstellung</th><th>Was sie für Basispläne bewirkt</th><th style="width:24%;">API-Name</th></tr></thead>
+                    <tbody>
+                    <tr><td>Benannte Basispläne</td><td>Standardmäßig an. „Basisplan festlegen“ fragt nach einem Namen und speichert darunter die Termine jeder Aufgabe, bis zu 20 pro Plan, und „Vergleichen mit“ wählt die geplanten Termine oder einen gespeicherten Basisplan. Aus: „Basisplan festlegen“ füllt nur die Felder für geplante Termine.</td><td><code>Gantt_Baselines__c</code></td></tr>
+                    <tr><td>Gantt Planned Start and End</td><td>Optional. Zwei Datumsfelder mit dem Plan: Sie werden zur Auswahl Geplante Termine und zum Standardvergleich des Diagramms.</td><td><code>ganttBaselineStartField</code>, <code>ganttBaselineEndField</code></td></tr>
+                    <tr><td>Gantt Columns</td><td>Fügen Sie <code>{PlannedStart}</code>, <code>{PlannedEnd}</code> und <code>{Variance}</code> für die Termine des verglichenen Plans und die Verschiebung jeder Aufgabe hinzu.</td><td><code>ganttColumns</code></td></tr>
+                    <tr><td>Gantt Skip Weekends</td><td>Standardmäßig an: Verschobene Tage zählen nur Arbeitstage.</td><td><code>ganttSkipWeekends</code></td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <div class="sc-note">
+                    <strong>Basispläne sind ein Teil des Plans.</strong> Dieselbe Gantt-Ansicht bietet Verknüpfungen zwischen Aufgaben mit Verzögerung, <a href="/de/blog/kritischer-pfad-salesforce-gantt-diagramm.html">den kritischen Pfad mit Puffer</a>, Projektzustand, direkt im Diagramm bearbeitete Werte und eine Ansicht „Arbeitslast“, die zeigt, wer überbucht ist. <a href="/de/salesforce-gantt-diagramm.html">Alle Gantt-Funktionen ansehen</a> oder den Vergleich im Artikel <a href="/de/blog/bestes-gantt-diagramm-fuer-salesforce.html">Das beste Gantt-Diagramm für Salesforce</a> lesen.</div>
+
+                <h2 style="margin-top:44px;">Häufige Fragen</h2>
+                <div class="tl-faq">
+                    <details><summary>Was ist ein Basisplan im Gantt-Diagramm?</summary><p>Ein Basisplan (englisch Baseline) ist eine gespeicherte Kopie der Termine eines Projekts zu einem bestimmten Zeitpunkt, meist dann, wenn der Plan abgestimmt ist. Das Gantt-Diagramm zeichnet den gespeicherten Plan unter die heutigen Balken. So sehen Sie, welche Aufgaben sich verschoben haben, um wie viele Arbeitstage und wie weit das Projekt hinter seinem geplanten Ende liegt.</p></details>
+                    <details><summary>Kann ein Salesforce-Gantt-Diagramm mehrere Basispläne haben?</summary><p>Ja. In MultiDatePick speichert jeder Klick auf „Basisplan festlegen“ die Termine aller Aufgaben unter einem Namen Ihrer Wahl, und ein Projektplan behält bis zu 20 benannte Basispläne. Über die Liste „Vergleichen mit“ in der Gantt-Symbolleiste wählen Sie, woran das Diagramm gemessen wird: an den geplanten Terminen oder an einem gespeicherten Basisplan, der neueste zuerst.</p></details>
+                    <details><summary>Wie lege ich in Salesforce einen Basisplan fest?</summary><p>Öffnen Sie den Projektplan in der Gantt-Ansicht von MultiDatePick und klicken Sie auf „Basisplan festlegen“. Geben Sie dem Basisplan einen Namen (Basisplan und das heutige Datum sind schon eingetragen), und die aktuellen Termine aller Aufgaben werden unter diesem Namen gespeichert. Sind Felder für geplante Termine eingerichtet, füllt „Basisplan festlegen“ sie wie bisher mit. Ein Klick auf „Rückgängig“ macht alles rückgängig.</p></details>
+                    <details><summary>Ändert der Vergleich mit einem Basisplan meine Aufgaben?</summary><p>Nein. „Vergleichen mit“ ändert nur, woran Planbalken, Projektzustand und die Planspalten gemessen werden, und das nur in Ihrer Sitzung. Kein Datensatz ändert sich. „Basisplan umbenennen“ und „Basisplan löschen“ ändern nur die gespeicherte Kopie, und eine Aufgabe behält immer ihre eigenen Termine.</p></details>
+                    <details><summary>Brauche ich Felder für geplante Termine, um Basispläne zu nutzen?</summary><p>Nein. Benannte Basispläne werden in einem eigenen Objekt von MultiDatePick gespeichert, daher funktioniert „Basisplan festlegen“ auch bei einem Aufgabenobjekt ganz ohne Felder für geplante Termine. Wenn Sie Felder für Gantt Planned Start und End zuordnen, bleibt „Geplante Termine“ der Standardvergleich des Diagramms, und jeder benannte Basisplan ist eine weitere Auswahl in „Vergleichen mit“.</p></details>
+                    <details><summary>Wer kann Basispläne speichern, umbenennen und löschen?</summary><p>Wer Aufgaben im Plan bearbeiten darf und Zugriff auf das Basisplan-Objekt von MultiDatePick hat, das in den Berechtigungssätzen von MultiDatePick enthalten ist. Wer den Plan nur lesen darf, kann trotzdem jeden Basisplan unter „Vergleichen mit“ auswählen, bekommt aber „Basisplan festlegen“, „Basisplan umbenennen“ und „Basisplan löschen“ nicht angeboten. Besucher einer Experience Cloud-Site sehen nie Basispläne.</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>Bewahren Sie jede Fassung des Plans.</h2>
+                    <p>Sehen Sie sich das Gantt-Diagramm in der Live-Demo an, oder lassen Sie sich benachrichtigen, sobald MultiDatePick auf der AppExchange ist.</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/de/projects?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-gantt-chart-baselines" class="btn btn-demo" target="_blank" rel="noopener">Live-Demo testen</a> <a href="/de/zum-start-benachrichtigen.html" class="btn btn-primary">Zum Start benachrichtigen</a> <a href="/de/salesforce-gantt-diagramm.html" class="btn btn-secondary">Salesforce-Gantt-Diagramm</a>
+                    </div>
+                    <ul class="check-list"><li>$25/Benutzer/Monat, alle Funktionen</li><li>30 Tage kostenlos, ohne Kreditkarte</li><li>Kein Code zu schreiben</li><li>Per Mausklick eingerichtet</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">Sie möchten wissen, wenn neue Funktionen erscheinen? <a href="#updates">Neuigkeiten per E-Mail erhalten</a>. Fünf im Jahr, sonst nichts.</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>Weiterführende Artikel</h3>
+                    <ul>
+                        <li><a href="/de/salesforce-gantt-diagramm.html">Das Salesforce-Gantt-Diagramm: alle Funktionen</a></li>
+                        <li><a href="/de/blog/kritischer-pfad-salesforce-gantt-diagramm.html">Der kritische Pfad in Salesforce, mit Puffer</a></li>
+                        <li><a href="/de/blog/bestes-gantt-diagramm-fuer-salesforce.html">Das beste Gantt-Diagramm für Salesforce im Vergleich</a></li>
+                        <li><a href="/de/blog/salesforce-kalenderansichten.html">Acht Kalenderansichten, darunter Gantt</a></li>
+                        <li><a href="/de/blog/no-code-salesforce-kalender.html">Der No-Code-Kalender für Salesforce</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">Neue Funktionen von MultiDatePick per E-Mail</h2>
+                <p>Fünf E-Mails im Jahr. Nur neue Funktionen, sonst nichts.</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/de/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="de" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>Bitte nicht ausfüllen<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">Ihre geschäftliche E-Mail-Adresse</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="name@firma.de"> <button type="submit" class="ub-btn">Anmelden</button>
+                </div>
+                <p class="ub-fine"><a href="/de/datenschutz.html#email-updates">Jederzeit abmelden</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/de/" class="logo">
+                        <img src="/images/logo.png" alt="MultiDatePick-Logo: Salesforce-Kalender für mehrere Termine und Ressourcenbuchung" width="180" height="45">
+                    </a>
+                    <p>Buchungen, Kalender und Gantt-Diagramme für jedes Salesforce-Objekt. Ohne Code.</p>
+                </div>
+                <div class="footer-links">
+                    <h2>Produkt</h2>
+                    <ul>
+                        <li><a href="/de/salesforce-buchungskalender.html">Räume und Personen buchen</a></li>
+                        <li><a href="/de/salesforce-mehrfach-datumsauswahl.html">Viele Termine wählen</a></li>
+                        <li><a href="/de/salesforce-datum-zeitfenster-auswahl.html">Termine und Uhrzeiten wählen</a></li>
+                        <li><a href="/de/salesforce-gantt-diagramm.html">Planen mit Gantt-Diagramm</a></li>
+                        <li><a href="/de/salesforce-kanban-board.html">Arbeit auf einem Kanban-Board verfolgen</a></li>
+                        <li><a href="/de/blog/salesforce-kalenderansichten.html">Acht Kalenderansichten</a></li>
+                        <li><a href="/de/salesforce-kalender-konfigurationen.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Lösungen</h2>
+                    <ul>
+                        <li><a href="/de/salesforce-kalender.html">Salesforce-Kalender</a></li>
+                        <li><a href="/de/salesforce-besprechungsraum-buchung.html">Besprechungsraum-Buchung</a></li>
+                        <li><a href="/de/salesforce-kalender-personaldienstleister-recruiting.html">Personaldienstleistung &amp; Recruiting</a></li>
+                        <li><a href="/de/salesforce-stundenzettel-kalender.html">Zeiterfassung</a></li>
+                        <li><a href="/de/blog/salesforce-kampagne-mehrere-termine.html">Kampagnenkalender</a></li>
+                        <li><a href="/de/blog/salesforce-barrierefreier-kalender-behoerden.html">Behörden / Section 508</a></li>
+                        <li><a href="/de/salesforce-kursplanung-schulungen.html">Kurs- &amp; Schulungsplanung</a></li>
+                        <li><a href="/de/salesforce-experience-cloud-buchungskalender.html">Buchung in Experience Cloud</a></li>
+                        <li><a href="/de/salesforce-lightning-scheduler-alternative.html">vs. Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Doku</h2>
+                    <ul>
+                        <li><a href="/de/erste-schritte.html">Erste Schritte</a></li>
+                        <li><a href="/de/benutzerhandbuch.html">Benutzerhandbuch</a></li>
+                        <li><a href="/de/salesforce-bildschirm-flow-leitfaden.html">Leitfaden Bildschirm-Flow</a></li>
+                        <li><a href="/de/app-start-experience-seiten.html">App-, Start- &amp; Experience-Seiten</a></li>
+                        <li><a href="/de/fehlerbehebung.html">Fehlerbehebung</a></li>
+                        <li><a href="/de/haeufige-fragen.html">FAQ</a></li>
+                    </ul>
+                    <h2>Für Entwickler</h2>
+                    <ul>
+                        <li><a href="/de/salesforce-kalender-entwickler-leitfaden.html">Entwicklerhandbuch</a></li>
+                        <li><a href="/de/flow-mit-vs-code-bereitstellen.html">Flow bereitstellen (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Unternehmen</h2>
+                    <ul>
+                        <li><a href="/de/preise.html">Preise</a></li>
+                        <li><a href="/de/blog/">Blog</a></li>
+                        <li><a href="/de/vertrauen-sicherheit.html">Vertrauen &amp; Sicherheit</a></li>
+                        <li><a href="/de/barrierefreiheit-vpat.html">Barrierefreiheit</a></li>
+                        <li><a href="/de/zum-start-benachrichtigen.html">Zum Start benachrichtigen</a></li>
+                        <li><a href="/de/kostenlose-salesforce-kalender-konfiguration.html">Kostenlose individuelle Konfiguration</a></li>
+                        <li><a href="/de/salesforce-partnerprogramm.html">Salesforce-Partner</a></li>
+                        <li><a href="mailto:support@multidatepick.com">Support</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. Alle Rechte vorbehalten.</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/de/datenschutz.html">Datenschutzerklärung</a><a href="/de/datenschutz.html#cookie-settings" data-mdp-consent="open">Cookie-Einstellungen</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+<!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="Sprache" translate="no"><ul><li><a href="/blog/salesforce-gantt-chart-baselines.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/basisplan-salesforce-gantt-diagramm.html" hreflang="de" lang="de" aria-current="page">Deutsch</a></li><li><a href="/es/blog/lineas-base-diagrama-de-gantt-salesforce.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/baseline-diagramme-gantt-salesforce.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/baseline-diagramma-gantt-salesforce.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/linha-de-base-salesforce-grafico-de-gantt.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-gantt-chart-baselines.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/salesforce-gantt-chart-baselines.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/salesforce-gantt-chart-baselines.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">Bild vergrößern</p><p data-k="expand-diagram">Diagramm vergrößern</p><p data-k="close">Schließen</p><p data-k="prev-image">Vorheriges Bild</p><p data-k="next-image">Nächstes Bild</p><p data-k="image-viewer">Bildansicht</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>

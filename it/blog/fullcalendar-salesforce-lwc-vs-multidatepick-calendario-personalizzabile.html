@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FullCalendar LWC vs MultiDatePick: calendario Salesforce</title>
+    <meta name="description" content="FullCalendar in Salesforce vs MultiDatePick: viste, drag and drop, colori per campo, filtri e regole di prenotazione a confronto, e perché vince MultiDatePick.">
+    <link rel="canonical" href="https://multidatepick.com/it/blog/fullcalendar-salesforce-lwc-vs-multidatepick-calendario-personalizzabile.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* FullCalendar comparison post: same look as the other posts. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .tl-wide { width: min(1080px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+        .tl-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 8px; }
+        .tl-feat { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); position: relative; } 
+        .tl-feat h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .tl-feat p { margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.55; }
+        .tl-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .tl-use { display: flex; gap: 12px; align-items: flex-start; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px 14px 20px; position: relative; } 
+        .tl-use strong { display: block; color: #0F2D52; margin-bottom: 2px; }
+        .tl-use span { color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .tl-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .tl-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .tl-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .cp-steps { counter-reset: cp; list-style: none; padding: 0; margin: 18px 0; }
+        .cp-steps li { counter-increment: cp; position: relative; padding: 2px 0 14px 46px; color: #374151; line-height: 1.6; }
+        .cp-steps li::before { content: counter(cp); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #F97316; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .cp-steps li strong { color: #0F2D52; }
+        @media (max-width: 860px) { .tl-feats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 600px) { .tl-feats, .tl-uses { grid-template-columns: 1fr; } }
+            /* Blog post kit (2026-10-21): short-rail headings, grid-line check tables, figure pairs, rail cards, FAQ, end CTA. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-no::before { content: "\2717"; color: #DC2626; font-weight: 700; margin-right: 7px; }
+        .bp-yes::before { content: "\2713"; color: #16A34A; font-weight: 700; margin-right: 7px; }
+        .bp-yes { color: #0F2D52 !important; font-weight: 500; }
+        /* Who wins: scorecard over the comparison table, winning cell per row. */
+        .bp-score { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin: 18px 0 4px; }
+        .bp-score-tile { border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; gap: 2px; }
+        .bp-score-tile.is-win { background: #0F2D52; border-color: #0F2D52; box-shadow: 0 10px 26px -12px rgba(15, 45, 82, 0.55); }
+        .bp-score-name { font-weight: 700; color: #0F2D52; font-size: 0.95rem; }
+        .bp-score-n { font-size: 2.2rem; font-weight: 800; line-height: 1.1; color: #94A3B8; }
+        .bp-score-l { font-size: 0.82rem; color: #64748B; }
+        .is-win .bp-score-name, .is-win .bp-score-n { color: #fff; }
+        .is-win .bp-score-l { color: #CBD5E1; }
+        .bp-pill { align-self: flex-start; background: #F97316; color: #fff; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; padding: 3px 9px; margin-bottom: 4px; white-space: nowrap; }
+        .bp-grid th.bp-best { background: #0F2D52; color: #fff; border-bottom-color: #F97316; }
+        .bp-grid th.bp-best .bp-pill { margin: 0 0 0 8px; vertical-align: 2px; }
+        .bp-grid td.bp-win, .bp-grid tr:hover td.bp-win { background: #F0FDF4; color: #0F2D52; font-weight: 600; }
+        .bp-grid td.bp-win::before { content: "\2713"; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #16A34A; color: #fff; font-size: 0.7rem; font-weight: 800; margin-right: 8px; vertical-align: 1px; }
+        .bp-grid td.bp-lose { color: #94A3B8; }
+        @media (max-width: 600px) { .bp-score { grid-template-columns: 1fr; } }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+        .bp-card { position: relative; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px 14px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        
+        .bp-card h3 { margin: 0 0 4px; font-size: 1.02rem; color: #0F2D52; }
+        .bp-card p { margin: 0; color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .bp-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .bp-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .bp-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .bp-list { list-style: none; padding: 0; margin: 16px 0; } .bp-list li { position: relative; padding: 7px 0 7px 26px; border-bottom: 1px solid #F1F5F9; color: #374151; } .bp-list li:last-child { border-bottom: none; } .bp-list li::before { content: "\2713"; position: absolute; left: 2px; color: #16A34A; font-weight: 700; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="FullCalendar in Salesforce vs MultiDatePick">
+    <meta property="og:description" content="FullCalendar in Salesforce vs MultiDatePick: viste, drag and drop, colori per campo, filtri e regole di prenotazione a confronto, e perché vince MultiDatePick.">
+    <meta property="og:image" content="https://multidatepick.com/images/it/multidatepick-og-image.png">
+    <meta property="og:url" content="https://multidatepick.com/it/blog/fullcalendar-salesforce-lwc-vs-multidatepick-calendario-personalizzabile.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="it_IT">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FullCalendar in Salesforce vs MultiDatePick">
+    <meta name="twitter:description" content="FullCalendar in Salesforce vs MultiDatePick: viste, drag and drop, colori per campo, filtri e regole di prenotazione a confronto, e perché vince MultiDatePick.">
+    <meta name="twitter:image" content="https://multidatepick.com/images/it/multidatepick-twitter-card.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/fullcalendar-salesforce-lwc-kalender-vergleich.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/fullcalendar-salesforce-lwc-comparativa-multidatepick.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/fullcalendar-salesforce-vs-multidatepick-comparatif.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/fullcalendar-salesforce-lwc-vs-multidatepick-calendario-personalizzabile.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/fullcalendar-salesforce-vs-multidatepick-calendario-lwc.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html">
+    <!-- /i18n:alternates -->
+</head>
+
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Preferenze cookie" hidden>
+        <p>Usiamo cookie statistici solo con il tuo consenso. <span class="mdp-cc-wide">Nulla viene venduto o usato per la pubblicità.</span> <a href="/it/informativa-privacy.html">Informativa sulla privacy</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">Personalizza</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">Rifiuta tutto</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">Accetta tutto</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Impostazioni cookie</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="Chiudi">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">Scegli cosa può salvare questo sito nel tuo browser. Puoi cambiare idea quando vuoi da Impostazioni cookie, in fondo a ogni pagina.</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">Necessari al funzionamento del sito</span> <span class="mdp-cc-desc">Ricordano solo la tua scelta sui cookie.</span> <span class="mdp-cc-always">Sempre attivi</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">Statistiche</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics conta le visite e le pagine viste per aiutarci a migliorare il sito.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">Da dove arrivi</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">Ricorda il link o la campagna che ti ha portato qui la prima volta e lo invia con i nostri moduli.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">Rifiuta tutto</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">Salva preferenze</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">Presto disponibile su Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="Chiudi banner" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/it/" class="logo"><img src="/images/logo.png" alt="Logo MultiDatePick: componente calendario a più date e prenotazione risorse per Salesforce" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="Apri/chiudi menu di navigazione"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Prodotto <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/calendario-prenotazioni-salesforce.html">Prenota sale e persone</a></li>
+                        <li><a href="/it/selettore-date-multiple-salesforce.html">Scegli più date</a></li>
+                        <li><a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">Scegli date e orari</a></li>
+                        <li><a href="/it/diagramma-gantt-salesforce.html">Pianifica con il diagramma di Gantt</a></li>
+                        <li><a href="/it/kanban-board-salesforce.html">Gestisci il lavoro su una bacheca Kanban</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Otto viste calendario</a></li>
+                        <li><a href="/it/configurazioni-calendario-salesforce.html">Config Library</a></li>
+                        <li><a href="/it/affidabilita-e-sicurezza.html">Affidabilità e sicurezza</a></li>
+                        <li><a href="/it/accessibilita-vpat.html">Accessibilità (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Soluzioni <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/calendario-salesforce.html">Calendario Salesforce</a></li>
+                        <li><a href="/it/prenotazione-sale-riunioni-salesforce.html">Prenotazione sale riunioni</a></li>
+                        <li><a href="/it/calendario-salesforce-staffing-recruiting.html">Staffing e recruiting</a></li>
+                        <li><a href="/it/calendario-timesheet-salesforce.html">Timesheet</a></li>
+                        <li><a href="/it/blog/date-multiple-campagne-salesforce.html">Calendario delle campagne</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">Pubblica amministrazione / Section 508</a></li>
+                        <li><a href="/it/pianificazione-corsi-salesforce.html">Pianificazione di lezioni e corsi</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce-experience-cloud.html">Prenotazioni su Experience Cloud</a></li>
+                        <li><a href="/it/alternativa-salesforce-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/it/prezzi.html">Prezzi</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Documentazione <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/blog/calendario-salesforce-no-code.html">Configurazione no-code</a></li>
+                        <li><a href="/it/per-iniziare.html">Per iniziare</a></li>
+                        <li><a href="/it/guida-utente.html">Guida utente</a></li>
+                        <li><a href="/it/guida-flussi-su-schermo-salesforce.html">Guida ai flussi su schermo</a></li>
+                        <li><a href="/it/pagine-app-home-experience.html">Pagine app, iniziali ed Experience</a></li>
+                        <li><a href="/it/risoluzione-problemi.html">Risoluzione dei problemi</a></li>
+                        <li><a href="/it/domande-frequenti.html">FAQ</a></li>
+                    </ul>
+                </li>
+                <li><a href="/it/blog/">Blog</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/it/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">Prova la demo live</a></li>
+                <li><a href="/it/avvisami-al-lancio.html" class="nav-cta">Avvisami al lancio</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/it/views/salesforce-timeline-delle-risorse.png",
+                "caption": "Calendario LWC Salesforce personalizzabile, Cronologia: Alex Chen, Priya Nair e Sam Okafor in righe, incarichi come Nakamura Trust in barre di stato",
+                "width": 2000,
+                "height": 1531,
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/it/views/salesforce-calendario-stili-di-stato.png",
+                "caption": "Colori di stato nel calendario LWC Salesforce senza codice: un mese in Barre in basso, Punti, Riempimento colorato e Numero nel cerchio, da un elenco",
+                "width": 2000,
+                "height": 2658,
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/it/views/salesforce-timeline-trascinare-per-ripianificare.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/it/views/salesforce-timeline-trascinare-per-ripianificare-poster.png",
+                "caption": "Trascinare per ripianificare in un calendario LWC Salesforce, animato: in Cronologia un incarico si allunga, un altro slitta di due giorni, salvati al rilascio",
+                "width": 1760,
+                "height": 1760,
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "Article",
+                "headline": "FullCalendar in Salesforce vs MultiDatePick: quale calendario LWC è più personalizzabile?",
+                "description": "FullCalendar in Salesforce vs MultiDatePick: viste, drag and drop, colori per campo, filtri e regole di prenotazione a confronto, e perché vince MultiDatePick.",
+                "datePublished": "2026-11-01",
+                "dateModified": "2026-11-10",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/it/blog/fullcalendar-salesforce-lwc-vs-multidatepick-calendario-personalizzabile.html",
+                "image": "https://multidatepick.com/images/it/views/salesforce-timeline-delle-risorse.png",
+                "inLanguage": "it"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "FullCalendar è gratuito in Salesforce?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "La libreria di base è open source. Le viste timeline e risorse sono funzionalità Premium che richiedono una licenza commerciale, e la parte Salesforce (caricamento dei record, salvataggio, sicurezza e test) è codice che scrivi e mantieni tu."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick richiede Apex o uno sviluppatore?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "No. Lo configuri nella configurazione guidata o in Lightning App Builder, su qualsiasi oggetto standard o personalizzato. I record si caricano e si salvano come l'utente che visualizza la pagina, con condivisione e protezione a livello di campo applicate."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick può mostrare attività, eventi e opportunità?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Sì. Funziona con qualsiasi oggetto, standard o personalizzato, che abbia un campo Data o Data/ora. Un Rollup Field (Mostra anche tramite un altro collegamento) aggiunge i record che puntano al record della pagina da più lontano, come le attività sui referenti di un account."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "MultiDatePick include una timeline delle risorse?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Sì. Le viste Cronologia, Settimana, la heatmap di Utilizzo e l'Agenda sono incluse nel calendario, senza licenze aggiuntive. Un solo piano con tutte le funzionalità."
+                        }
+                    }
+                ],
+                "inLanguage": "it"
+            }
+        ]
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>FullCalendar in Salesforce vs MultiDatePick: quale calendario LWC è più personalizzabile?</h1>
+                <p class="subtitle">Uno è un motore JavaScript su cui i tuoi sviluppatori devono costruire un calendario. L'altro è un calendario Salesforce finito che configuri in un pomeriggio. Per quasi ogni team Salesforce, MultiDatePick è la scelta migliore. Ecco la checklist, punto per punto.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">Pubblicato il 1 novembre 2026 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">Cerca "un calendario LWC super personalizzabile per Salesforce" e due nomi tornano sempre: FullCalendar, il calendario JavaScript open source che ora include un wrapper ufficiale Lightning Web Component, e MultiDatePick, una suite nativa di calendario e prenotazione. Entrambi si definiscono personalizzabili. Solo uno lavora sui tuoi record Salesforce dal giorno dell'installazione.</p>
+
+                <p><strong>FullCalendar</strong> si personalizza con il codice: passi un oggetto di opzioni, scrivi le callback e costruisci tu la parte Salesforce (l'Apex che carica i record, il salvataggio, i permessi). <strong>MultiDatePick</strong> si personalizza con le impostazioni: oltre 150, distribuite tra Prenota, Scegli e Pianifica, da impostare nella configurazione guidata o in Lightning App Builder, su qualsiasi oggetto standard o personalizzato. <strong>Nessun codice necessario.</strong></p>
+
+                <div class="sc-note">
+                    <strong>La risposta breve:</strong> scegli MultiDatePick se vuoi subito un calendario sui tuoi dati Salesforce, con regole di prenotazione, sicurezza e traduzioni già pronte e nessuna licenza Premium da acquistare. FullCalendar ha senso solo se stai costruendo un tuo prodotto di calendario e hai sviluppatori che lo seguano per anni.</div>
+
+                <figure class="sc-shot">
+                    <img src="/images/it/views/salesforce-timeline-delle-risorse.png" alt="Calendario LWC Salesforce personalizzabile, Cronologia: Alex Chen, Priya Nair e Sam Okafor in righe, incarichi come Nakamura Trust in barre di stato" loading="lazy" width="2000" height="1531" data-zoomable>
+                    <figcaption>Una timeline delle risorse, una delle otto viste di MultiDatePick, configurata senza codice. In FullCalendar la timeline fa parte dei plugin Premium a pagamento.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">La checklist, fianco a fianco</h2>
+                <p>Queste sono le funzionalità che si elencano quando si cerca un calendario Salesforce personalizzabile. "Integrato" significa che un amministratore lo attiva con pochi clic. "Da sviluppare" significa che uno sviluppatore scrive il codice.</p>
+                <div class="bp-score">
+                    <div class="bp-score-tile is-win"><span class="bp-pill">Scelta migliore</span><span class="bp-score-name">MultiDatePick</span><span class="bp-score-n">11</span><span class="bp-score-l">righe vinte</span></div>
+                    <div class="bp-score-tile"><span class="bp-score-name">FullCalendar LWC</span><span class="bp-score-n">0</span><span class="bp-score-l">righe vinte</span></div>
+                    <div class="bp-score-tile"><span class="bp-score-name">Pari</span><span class="bp-score-n">4</span><span class="bp-score-l">righe</span></div>
+                </div>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:26%;">Funzionalità</th><th class="bp-best" style="width:40%;">MultiDatePick<span class="bp-pill">Scelta migliore</span></th><th style="width:34%;">FullCalendar LWC</th></tr></thead>
+                    <tbody>
+                    <tr><td>Viste</td><td class="bp-win">Otto integrate: calendario mensile, timeline delle risorse, settimana per ore, heatmap di utilizzo, agenda in elenco, mappa, diagramma di Gantt e bacheca Kanban, scelte per ogni posizionamento</td><td class="bp-lose">Mese, settimana, giorno ed elenco; le viste timeline e risorse richiedono una licenza Premium</td></tr>
+                    <tr><td>Drag and drop</td><td class="bp-yes">Trascina una prenotazione sulla timeline per spostarla, trascinane il bordo per cambiarne la durata, con il mouse o con il tocco; trascina su più giorni per scegliere un intervallo</td><td class="bp-yes">Trascina, rilascia e ridimensiona, con callback che scrivi tu</td></tr>
+                    <tr><td>Colori dai campi Salesforce</td><td class="bp-win">Un colore per ogni valore di qualsiasi elenco di selezione, come barre, punti, riempimento o numero nel cerchio, con pillole di filtro</td><td class="bp-lose">Associ i valori dei campi ai colori in JavaScript</td></tr>
+                    <tr><td>Oggetti personalizzati come origine</td><td class="bp-win">Qualsiasi oggetto con un campo Data o Data/ora, standard o personalizzato, comprese Attività ed Eventi</td><td class="bp-lose">Scrivi tu l'Apex e il livello dati</td></tr>
+                    <tr><td>Filtri</td><td class="bp-win">Pillole di filtro per stato, un filtro sui record come <code>OwnerId=ME; Status__c=Confirmed</code>, filtri sulle risorse e stati nascosti</td><td class="bp-lose">Costruisci tu i filtri</td></tr>
+                    <tr><td>Dettagli degli eventi e link ai record</td><td class="bp-yes">Scheda al passaggio del mouse con qualsiasi campo (anche lookup), nomi nei giorni del mese, colonne extra nell'Agenda, un clic per aprire il record</td><td class="bp-yes">Pieno controllo del rendering degli eventi nel codice</td></tr>
+                    <tr><td>Etichette e pulsanti</td><td class="bp-yes">Etichette di pulsante, titolo, salvataggio e record, quali viste compaiono nel selettore, dimensioni da minuscola a larghezza piena</td><td class="bp-yes">Barra degli strumenti configurabile nel codice</td></tr>
+                    <tr><td>Salvataggio dei record</td><td class="bp-win">Scrive i tuoi record al salvataggio, uno per data, per intervallo, per blocco orario o per risorsa; oppure restituisce le date a un flusso su schermo (Screen Flow)</td><td class="bp-lose">Costruisci tu il salvataggio</td></tr>
+                    <tr><td>Regole di prenotazione</td><td class="bp-win">Capacità, controllo dei conflitti, preavviso minimo, finestra di prenotazione mobile, margini, orari lavorativi e giorni bloccati per risorsa, solo gli orari di inizio che indichi, un limite per cliente</td><td class="bp-lose">Le costruisci tu</td></tr>
+                    <tr><td>Annullare un trascinamento</td><td class="bp-win">Annulla ultima riporta indietro una barra spostata</td><td class="bp-lose">Chiami revert() nel tuo codice</td></tr>
+                    <tr><td>Piani di progetto</td><td class="bp-win">Una vista Gantt: collegamenti tra attività che spostano quelle in attesa, percorso critico, margine e date previste</td><td class="bp-lose">Nessuna vista Gantt; la timeline Premium mostra le risorse come righe</td></tr>
+                    <tr><td>Privacy</td><td class="bp-win">Prenotazioni degli altri mostrate come Occupato, con i nomi rimossi sul server</td><td class="bp-lose">Decidi tu in Apex cosa arriva al browser</td></tr>
+                    <tr><td>Lingue e fusi orari</td><td class="bp-yes">Nove lingue, date e orari secondo le impostazioni internazionali e il fuso orario Salesforce di ogni utente</td><td class="bp-yes">Ampie opzioni di localizzazione e fuso orario nel codice</td></tr>
+                    <tr><td>Sicurezza</td><td class="bp-win">I record vengono caricati e salvati come l'utente che visualizza la pagina, quindi si applicano condivisione e protezione a livello di campo. I controlli di capacità e conflitti contano ogni prenotazione, solo come numeri. Ha superato la Security Review di Salesforce</td><td class="bp-lose">Dipende dall'Apex che scrivi</td></tr>
+                    <tr><td>Manutenzione</td><td class="bp-win">Il fornitore rilascia gli aggiornamenti nel pacchetto</td><td class="bp-lose">Codice tuo da tenere aggiornato</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <h2 style="margin-top:44px;">I termini di FullCalendar e dove trovarli in MultiDatePick</h2>
+                <p>Se conosci FullCalendar, quasi tutto il suo vocabolario ha un equivalente diretto. La differenza è che ognuno è un'impostazione, non una funzione da scrivere:</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">FullCalendar</th><th>Impostazione MultiDatePick</th></tr></thead>
+                    <tbody>
+                    <tr><td><code>eventSources</code></td><td>Nome API oggetto figlio e Nome API campo data, più un Rollup Field (Mostra anche tramite un altro collegamento) che carica anche i record fino a cinque lookup di distanza</td></tr>
+                    <tr><td>Eventi di sfondo</td><td>Date bloccate: chiusure, festività e assenze da qualsiasi oggetto, giorni interi o parte di un giorno, con il motivo visibile</td></tr>
+                    <tr><td><code>businessHours</code></td><td>Orari lavorativi per risorsa, letti da due campi del record risorsa</td></tr>
+                    <tr><td><code>eventOverlap</code>, <code>selectOverlap</code></td><td>Conflict Behavior (Quando un orario è occupato: blocca, salta o consenti) e una capacità per risorsa</td></tr>
+                    <tr><td><code>validRange</code>, <code>selectConstraint</code></td><td>Data minima e massima, giorni di anticipo, preavviso minimo e un intervallo tra prenotazioni</td></tr>
+                    <tr><td><code>select</code>, <code>dateClick</code></td><td>Scegli più date, trascina un intervallo, aggiungi uno schema ricorrente, scegli le fasce orarie</td></tr>
+                    <tr><td><code>eventDrop</code>, <code>eventResize</code></td><td>Trascinamento sulla timeline per spostare o ridimensionare, salvato al rilascio dopo aver controllato giorni chiusi e conflitti</td></tr>
+                    <tr><td><code>eventClick</code></td><td>Apre il record, oppure la Modalità modifica per cambiare stato, data, orario o risorsa di più record insieme</td></tr>
+                    <tr><td><code>eventContent</code>, popover</td><td>Hover Popover Fields (Dettagli al passaggio del mouse), nomi nei giorni del mese e colonne dell'Agenda</td></tr>
+                    <tr><td><code>resources</code></td><td>Nome API oggetto risorsa: sale, attrezzature, veicoli o persone (qualsiasi oggetto, incluso User)</td></tr>
+                    <tr><td><code>slotDuration</code>, <code>slotMinTime</code></td><td>Intervallo di tempo (minuti) e ora minima e massima</td></tr>
+                    <tr><td><code>locale</code>, <code>timeZone</code></td><td>Automatico: lingua, impostazioni internazionali e fuso orario Salesforce di ogni utente</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <figure class="sc-shot">
+                    <img src="/images/it/views/salesforce-calendario-stili-di-stato.png" alt="Colori di stato nel calendario LWC Salesforce senza codice: un mese in Barre in basso, Punti, Riempimento colorato e Numero nel cerchio, da un elenco" loading="lazy" width="2000" height="2658" data-zoomable>
+                    <figcaption>Colori da un elenco di selezione, mostrati in quattro modi. In FullCalendar è codice da scrivere e mantenere.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Perché MultiDatePick vince per i team Salesforce</h2>
+                <p>Tutto quello che FullCalendar ti lascia da costruire, MultiDatePick lo include già, testato e mantenuto:</p>
+                <div class="tl-feats tl-wide">
+                    <div class="tl-feat"><h3>Scelta di più date</h3><p>Giorni sparsi, intervalli e schemi ricorrenti, salvati come record figli o passati a un flusso su schermo.</p></div>
+                    <div class="tl-feat"><h3>Prenotazioni con capacità</h3><p>Badge di capacità in tempo reale, controllo dei conflitti al salvataggio e più risorse in una sola prenotazione.</p></div>
+                    <div class="tl-feat"><h3>Regole che vengono rispettate</h3><p>Preavviso, finestra di prenotazione, margini, orari lavorativi e chiusure, applicati sia alla scelta sia al trascinamento.</p></div>
+                    <div class="tl-feat"><h3>Una configurazione guidata</h3><p>Tre domande sui tuoi record, poi tutte le impostazioni con un'anteprima dal vivo del calendario reale.</p></div>
+                    <div class="tl-feat"><h3>Flussi su schermo</h3><p>Date, intervalli e orari selezionati escono come variabili del Flow per i passaggi successivi.</p></div>
+                    <div class="tl-feat"><h3>Pagine di prenotazione pubbliche</h3><p>Siti Experience Cloud con utenti guest, lo stesso calendario e le stesse regole.</p></div>
+                </div>
+
+                <h2 style="margin-top:44px;">Quando FullCalendar ha ancora senso</h2>
+                <p>In un caso ristretto: stai costruendo un prodotto di calendario da zero, ti serve un tipo di vista che nessun calendario offre, oppure i tuoi eventi stanno fuori da Salesforce, e hai sviluppatori per costruirlo e mantenerlo. In tutti gli altri casi, scegliere FullCalendar significa ricostruire MultiDatePick da solo: l'Apex che carica i record, il salvataggio, i controlli di capacità e conflitti, i permessi, i test e le traduzioni, prima che i tuoi utenti vedano una sola prenotazione.</p>
+
+                <h2 style="margin-top:44px;">Non solo prenotazioni</h2>
+                <p>MultiDatePick è noto per le prenotazioni, ma è anche un calendario per i record che hai già. Mettilo in una pagina Account e mostra le attività dell'account, comprese quelle sui suoi referenti e opportunità. Mostra le date di chiusura delle opportunità, i giorni degli eventi di una campagna o le milestone di progetto su qualsiasi oggetto, oppure un intero piano di progetto nella <a href="/it/diagramma-gantt-salesforce.html">vista Gantt</a>. Attiva <strong>Show All Records</strong> con un filtro sui record come <code>OwnerId=ME</code> per un calendario personale, oppure usa le viste Agenda e Utilizzo in sola lettura per seguire la pianificazione senza modificarla.</p>
+                <figure class="sc-shot">
+                    <img src="/images/it/views/salesforce-timeline-trascinare-per-ripianificare-poster.png" data-gif="/images/it/views/salesforce-timeline-trascinare-per-ripianificare.webp" alt="Trascinare per ripianificare in un calendario LWC Salesforce, animato: in Cronologia un incarico si allunga, un altro slitta di due giorni, salvati al rilascio" loading="lazy" width="880" height="880" data-zoomable>
+                    <figcaption>Trascina per ripianificare sulla timeline. Controlla giorni chiusi e conflitti prima di salvare.</figcaption>
+                </figure>
+
+                <div class="sc-note">
+                    <strong>Guarda ogni vista.</strong> Gli stessi record come calendario, timeline, settimana, agenda in elenco o griglia di utilizzo, da un unico componente. <a href="/it/blog/viste-calendario-salesforce.html">Otto viste del calendario</a>.</div>
+
+                <h2 style="margin-top:44px;">Domande frequenti</h2>
+                <div class="tl-faq">
+                    <details><summary>FullCalendar è gratuito in Salesforce?</summary><p>La libreria di base è open source. Le viste timeline e risorse sono funzionalità Premium che richiedono una licenza commerciale, e la parte Salesforce (caricamento dei record, salvataggio, sicurezza e test) è codice che scrivi e mantieni tu.</p></details>
+                    <details><summary>MultiDatePick richiede Apex o uno sviluppatore?</summary><p>No. Lo configuri nella configurazione guidata o in Lightning App Builder, su qualsiasi oggetto standard o personalizzato. I record si caricano e si salvano come l'utente che visualizza la pagina, con condivisione e protezione a livello di campo applicate.</p></details>
+                    <details><summary>MultiDatePick può mostrare attività, eventi e opportunità?</summary><p>Sì. Funziona con qualsiasi oggetto, standard o personalizzato, che abbia un campo Data o Data/ora. Un Rollup Field (Mostra anche tramite un altro collegamento) aggiunge i record che puntano al record della pagina da più lontano, come le attività sui referenti di un account.</p></details>
+                    <details><summary>MultiDatePick include una timeline delle risorse?</summary><p>Sì. Le viste Cronologia, Settimana, la heatmap di Utilizzo e l'Agenda sono incluse nel calendario, senza licenze aggiuntive. Un solo piano con tutte le funzionalità.</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>Un calendario personalizzabile, senza svilupparlo.</h2>
+                    <p>Esplora la demo dal vivo, oppure parti da una configurazione pronta nella <a href="/it/configurazioni-calendario-salesforce.html">Config Library</a>.</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/it/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=fullcalendar-salesforce-lwc-vs-multidatepick" class="btn btn-demo" target="_blank" rel="noopener">Prova la demo live</a> <a href="/it/avvisami-al-lancio.html" class="btn btn-primary">Avvisami al lancio</a> <a href="/it/per-iniziare.html" class="btn btn-secondary">Per iniziare</a>
+                    </div>
+                    <ul class="check-list"><li>$25/utente/mese, tutte le funzionalità</li><li>Prova gratuita di 30 giorni, senza carta</li><li>100% nativo Salesforce</li><li>Nessun codice da scrivere</li><li>Ha superato la Security Review di Salesforce</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">Vuoi sapere quando arrivano nuove funzionalità? <a href="#updates">Ricevi le novità via email</a>. Cinque all'anno, nient'altro.</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>Letture correlate</h3>
+                    <ul>
+                        <li><a href="/it/blog/migliori-app-calendario-salesforce.html">Le migliori app calendario Salesforce e calendari LWC (2026)</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-no-code.html">Il calendario Salesforce no-code: 45 attività, zero codice</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-piu-personalizzabile.html">L'app calendario più personalizzabile per Salesforce</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Otto viste calendario, un solo componente Salesforce</a></li>
+                        <li><a href="/it/blog/calendario-account-salesforce-record-correlati.html">Record correlati nel calendario di un account Salesforce</a></li>
+                        <li><a href="/it/alternativa-salesforce-lightning-scheduler.html">MultiDatePick vs Salesforce Lightning Scheduler</a></li>
+                        <li><a href="/it/guida-utente.html">Guida utente di MultiDatePick</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">Ricevi le novità di MultiDatePick</h2>
+                <p>Cinque email all'anno. Solo le nuove funzionalità, nient'altro.</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/it/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="it" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>Non compilare questo campo<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">La tua email di lavoro</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="nome@azienda.it"> <button type="submit" class="ub-btn">Iscriviti</button>
+                </div>
+                <p class="ub-fine"><a href="/it/informativa-privacy.html#email-updates">Puoi annullare l'iscrizione quando vuoi</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/it/" class="logo">
+                        <img src="/images/logo.png" alt="Logo MultiDatePick: componente calendario a più date e prenotazione risorse per Salesforce" width="180" height="45">
+                    </a>
+                    <p>Prenotazioni, calendari e diagrammi di Gantt su qualsiasi oggetto Salesforce. Senza codice.</p>
+                </div>
+                <div class="footer-links">
+                    <h2>Prodotto</h2>
+                    <ul>
+                        <li><a href="/it/calendario-prenotazioni-salesforce.html">Prenota sale e persone</a></li>
+                        <li><a href="/it/selettore-date-multiple-salesforce.html">Scegli più date</a></li>
+                        <li><a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">Scegli date e orari</a></li>
+                        <li><a href="/it/diagramma-gantt-salesforce.html">Pianifica con il diagramma di Gantt</a></li>
+                        <li><a href="/it/kanban-board-salesforce.html">Gestisci il lavoro su una bacheca Kanban</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Otto viste calendario</a></li>
+                        <li><a href="/it/configurazioni-calendario-salesforce.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Soluzioni</h2>
+                    <ul>
+                        <li><a href="/it/calendario-salesforce.html">Calendario Salesforce</a></li>
+                        <li><a href="/it/prenotazione-sale-riunioni-salesforce.html">Prenotazione sale riunioni</a></li>
+                        <li><a href="/it/calendario-salesforce-staffing-recruiting.html">Staffing e recruiting</a></li>
+                        <li><a href="/it/calendario-timesheet-salesforce.html">Timesheet</a></li>
+                        <li><a href="/it/blog/date-multiple-campagne-salesforce.html">Calendario delle campagne</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">Pubblica amministrazione / Section 508</a></li>
+                        <li><a href="/it/pianificazione-corsi-salesforce.html">Pianificazione di lezioni e corsi</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce-experience-cloud.html">Prenotazioni su Experience Cloud</a></li>
+                        <li><a href="/it/alternativa-salesforce-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Documentazione</h2>
+                    <ul>
+                        <li><a href="/it/per-iniziare.html">Per iniziare</a></li>
+                        <li><a href="/it/guida-utente.html">Guida utente</a></li>
+                        <li><a href="/it/guida-flussi-su-schermo-salesforce.html">Guida ai flussi su schermo</a></li>
+                        <li><a href="/it/pagine-app-home-experience.html">Pagine app, iniziali ed Experience</a></li>
+                        <li><a href="/it/risoluzione-problemi.html">Risoluzione dei problemi</a></li>
+                        <li><a href="/it/domande-frequenti.html">FAQ</a></li>
+                    </ul>
+                    <h2>Per sviluppatori</h2>
+                    <ul>
+                        <li><a href="/it/guida-sviluppatori-calendario-salesforce.html">Guida per sviluppatori</a></li>
+                        <li><a href="/it/distribuire-flusso-vs-code.html">Distribuire un flusso (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Azienda</h2>
+                    <ul>
+                        <li><a href="/it/prezzi.html">Prezzi</a></li>
+                        <li><a href="/it/blog/">Blog</a></li>
+                        <li><a href="/it/affidabilita-e-sicurezza.html">Affidabilità e sicurezza</a></li>
+                        <li><a href="/it/accessibilita-vpat.html">Accessibilità</a></li>
+                        <li><a href="/it/avvisami-al-lancio.html">Avvisami al lancio</a></li>
+                        <li><a href="/it/configurazione-gratuita-calendario-salesforce.html">Configurazione gratuita su misura</a></li>
+                        <li><a href="/it/programma-partner-salesforce.html">Partner Salesforce</a></li>
+                        <li><a href="mailto:support@multidatepick.com">Supporto</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. Tutti i diritti riservati.</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/it/informativa-privacy.html">Informativa sulla privacy</a><a href="/it/informativa-privacy.html#cookie-settings" data-mdp-consent="open">Impostazioni cookie</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+<!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="Lingua" translate="no"><ul><li><a href="/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/fullcalendar-salesforce-lwc-kalender-vergleich.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/fullcalendar-salesforce-lwc-comparativa-multidatepick.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/fullcalendar-salesforce-vs-multidatepick-comparatif.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/fullcalendar-salesforce-lwc-vs-multidatepick-calendario-personalizzabile.html" hreflang="it" lang="it" aria-current="page">Italiano</a></li><li><a href="/pt-br/blog/fullcalendar-salesforce-vs-multidatepick-calendario-lwc.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/fullcalendar-salesforce-lwc-vs-multidatepick.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { img.src = img.getAttribute('data-gif'); img.removeAttribute('data-gif'); }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">Ingrandisci immagine</p><p data-k="expand-diagram">Ingrandisci diagramma</p><p data-k="close">Chiudi</p><p data-k="prev-image">Immagine precedente</p><p data-k="next-image">Immagine successiva</p><p data-k="image-viewer">Visualizzatore di immagini</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>

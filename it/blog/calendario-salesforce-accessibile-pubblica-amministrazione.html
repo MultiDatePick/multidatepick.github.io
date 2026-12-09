@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario Section 508 per la PA su Salesforce</title>
+    <meta name="description" content="Gli enti locali USA hanno tempo fino ad aprile 2027 per le WCAG 2.1 AA. Cosa cambia per le prenotazioni in Salesforce e il calendario accessibile.">
+    <link rel="canonical" href="https://multidatepick.com/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Blog post kit (2026-10-21): short-rail headings, grid-line check tables, figure pairs, rail cards, FAQ, end CTA. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #64748B; background: none; padding: 0; }
+        .bp-no::before { content: "\2717"; color: #DC2626; font-weight: 700; margin-right: 7px; }
+        .bp-yes::before { content: "\2713"; color: #16A34A; font-weight: 700; margin-right: 7px; }
+        .bp-yes { color: #0F2D52 !important; font-weight: 500; }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+        .bp-card { position: relative; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px 14px 20px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); }
+        
+        .bp-card h3 { margin: 0 0 4px; font-size: 1.02rem; color: #0F2D52; }
+        .bp-card p { margin: 0; color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .bp-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .bp-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .bp-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .bp-list { list-style: none; padding: 0; margin: 16px 0; } .bp-list li { position: relative; padding: 7px 0 7px 26px; border-bottom: 1px solid #F1F5F9; color: #374151; } .bp-list li:last-child { border-bottom: none; } .bp-list li::before { content: "\2713"; position: absolute; left: 2px; color: #16A34A; font-weight: 700; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="Un calendario Salesforce accessibile per la pubblica amministrazione">
+    <meta property="og:description" content="La norma web dell'ADA Title II slitta ad aprile 2027. Ecco cosa chiede al calendario dietro ogni ispezione, appuntamento e prenotazione di strutture in Salesforce.">
+    <meta property="og:image" content="https://multidatepick.com/images/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.png">
+    <meta property="og:url" content="https://multidatepick.com/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="it_IT">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Un calendario Salesforce accessibile per la pubblica amministrazione">
+    <meta name="twitter:description" content="La norma web dell'ADA Title II slitta ad aprile 2027. Ecco cosa chiede al calendario dietro ogni ispezione, appuntamento e prenotazione di strutture in Salesforce.">
+    <meta name="twitter:image" content="https://multidatepick.com/images/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/salesforce-section-508-government-calendar.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/salesforce-barrierefreier-kalender-behoerden.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/calendario-salesforce-accesible-sector-publico-section-508.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/calendrier-salesforce-section-508-secteur-public.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/calendario-salesforce-section-508-setor-publico.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/salesforce-section-508-government-calendar.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/salesforce-section-508-government-calendar.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/salesforce-section-508-government-calendar.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/salesforce-section-508-government-calendar.html">
+    <!-- /i18n:alternates -->
+</head>
+<body>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Preferenze cookie" hidden>
+        <p>Usiamo cookie statistici solo con il tuo consenso. <span class="mdp-cc-wide">Nulla viene venduto o usato per la pubblicità.</span> <a href="/it/informativa-privacy.html">Informativa sulla privacy</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">Personalizza</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">Rifiuta tutto</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">Accetta tutto</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Impostazioni cookie</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="Chiudi">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">Scegli cosa può salvare questo sito nel tuo browser. Puoi cambiare idea quando vuoi da Impostazioni cookie, in fondo a ogni pagina.</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">Necessari al funzionamento del sito</span> <span class="mdp-cc-desc">Ricordano solo la tua scelta sui cookie.</span> <span class="mdp-cc-always">Sempre attivi</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">Statistiche</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics conta le visite e le pagine viste per aiutarci a migliorare il sito.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">Da dove arrivi</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">Ricorda il link o la campagna che ti ha portato qui la prima volta e lo invia con i nostri moduli.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">Rifiuta tutto</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">Salva preferenze</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner">Presto disponibile su Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="Chiudi banner" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/it/" class="logo"><img src="/images/logo.png" alt="Logo MultiDatePick: componente calendario a più date e prenotazione risorse per Salesforce" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="Apri/chiudi menu di navigazione"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Prodotto <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/calendario-prenotazioni-salesforce.html">Prenota sale e persone</a></li>
+                        <li><a href="/it/selettore-date-multiple-salesforce.html">Scegli più date</a></li>
+                        <li><a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">Scegli date e orari</a></li>
+                        <li><a href="/it/diagramma-gantt-salesforce.html">Pianifica con il diagramma di Gantt</a></li>
+                        <li><a href="/it/kanban-board-salesforce.html">Gestisci il lavoro su una bacheca Kanban</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Otto viste calendario</a></li>
+                        <li><a href="/it/configurazioni-calendario-salesforce.html">Config Library</a></li>
+                        <li><a href="/it/affidabilita-e-sicurezza.html">Affidabilità e sicurezza</a></li>
+                        <li><a href="/it/accessibilita-vpat.html">Accessibilità (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle active" aria-expanded="false" aria-haspopup="true">Soluzioni <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/calendario-salesforce.html">Calendario Salesforce</a></li>
+                        <li><a href="/it/prenotazione-sale-riunioni-salesforce.html">Prenotazione sale riunioni</a></li>
+                        <li><a href="/it/calendario-salesforce-staffing-recruiting.html">Staffing e recruiting</a></li>
+                        <li><a href="/it/calendario-timesheet-salesforce.html">Timesheet</a></li>
+                        <li><a href="/it/blog/date-multiple-campagne-salesforce.html">Calendario delle campagne</a></li>
+                        <li><a href="/it/pianificazione-corsi-salesforce.html">Pianificazione di lezioni e corsi</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce-experience-cloud.html">Prenotazioni su Experience Cloud</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html" class="active">Pubblica amministrazione / Section 508</a></li>
+                        <li><a href="/it/alternativa-salesforce-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/it/prezzi.html">Prezzi</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Documentazione <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/it/blog/calendario-salesforce-no-code.html">Configurazione no-code</a></li>
+                        <li><a href="/it/per-iniziare.html">Per iniziare</a></li>
+                        <li><a href="/it/guida-utente.html">Guida utente</a></li>
+                        <li><a href="/it/guida-flussi-su-schermo-salesforce.html">Guida ai flussi su schermo</a></li>
+                        <li><a href="/it/pagine-app-home-experience.html">Pagine app, iniziali ed Experience</a></li>
+                        <li><a href="/it/risoluzione-problemi.html">Risoluzione dei problemi</a></li>
+                        <li><a href="/it/domande-frequenti.html">FAQ</a></li>
+                    </ul>
+                </li>
+                <li><a href="/it/blog/">Blog</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/it/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">Prova la demo live</a></li>
+                <li><a href="/it/avvisami-al-lancio.html" class="nav-cta">Avvisami al lancio</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Un calendario Salesforce accessibile per la pubblica amministrazione",
+        "description": "Gli enti locali USA hanno tempo fino ad aprile 2027 per le WCAG 2.1 AA. Cosa cambia per le prenotazioni in Salesforce e il calendario accessibile.",
+        "image": "https://multidatepick.com/images/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.png",
+        "datePublished": "2026-10-11",
+        "dateModified": "2026-10-26",
+        "author": {
+            "@type": "Organization",
+            "name": "MultiDatePick"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "MultiDatePick"
+        },
+        "mainEntityOfPage": "https://multidatepick.com/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html",
+        "keywords": "Section 508 Salesforce, calendario Salesforce per la pubblica amministrazione, ADA Title II WCAG 2.1 AA, pianificazione accessibile, Salesforce settore pubblico, VPAT",
+        "inLanguage": "it"
+    }
+    </script>
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "Entro quando gli enti statali e locali devono rispettare la norma sull'accessibilità web dell'ADA Title II?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Una norma transitoria (interim final rule) pubblicata il 20 aprile 2026 ha spostato le scadenze di un anno. Gli enti pubblici che servono 50.000 o più persone devono adeguarsi entro il 26 aprile 2027. Gli enti più piccoli e i distretti speciali entro il 26 aprile 2028. Lo standard tecnico resta WCAG 2.1 livello AA."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Un componente AppExchange deve essere accessibile se Salesforce lo è già?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Sì. La conformità di Salesforce copre le pagine di Salesforce. Un Lightning Web Component di terze parti genera il proprio markup, quindi la sua accessibilità dipende da come è stato costruito. Chiedi al fornitore un VPAT aggiornato."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "MultiDatePick è accessibile?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "MultiDatePick punta alle WCAG 2.1 AA e pubblica un rapporto VPAT 2.5 che copre WCAG 2.1 A e AA, Section 508 revisionata ed EN 301 549. Le scansioni automatiche con axe-core registrano zero violazioni su Prenota, Scegli e Pianifica e su tutte e otto le viste calendario, comprese la Vista Mappa (le sue tessere provengono dal servizio di mappe di Salesforce), la Vista Gantt e la Vista Kanban, e il rapporto indica due criteri come Partially Supports, spiegandone il motivo."
+                }
+            }
+        ],
+        "inLanguage": "it"
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Un calendario Salesforce accessibile per la pubblica amministrazione</h1>
+                <p class="subtitle">Gli enti pubblici su Salesforce prenotano ogni giorno ispezioni, appuntamenti, strutture e personale sul territorio. La scadenza federale per rendere accessibili quelle pagine è appena slittata ad aprile 2027. Ecco cosa chiede al calendario, e come risponde MultiDatePick.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">Pubblicato l'11 ottobre 2026 &middot; MultiDatePick</p>
+                <p class="sc-lead">Ad aprile 2024 il Dipartimento di Giustizia USA ha fissato uno standard tecnico preciso per i siti e le app degli enti statali e locali ai sensi dell'ADA Title II: WCAG 2.1 livello AA. Ad aprile 2026 ha concesso agli enti un anno in più. Quell'anno è il momento per sistemare le parti della tua organizzazione Salesforce su cui cittadini e personale fanno davvero clic, e il calendario di prenotazione è tra le prime della lista.</p>
+
+                <h2 style="margin-top:44px;">Le scadenze in vigore oggi</h2>
+                <p>Una <a href="https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web" target="_blank" rel="noopener">norma transitoria pubblicata il 20 aprile 2026</a> ha prorogato di un anno entrambe le scadenze. Lo standard in sé non è cambiato.</p>
+                <div style="overflow-x:auto;">
+                <table class="sc-table">
+                    <tr>
+                        <th style="width:40%;">Ente pubblico</th>
+                        <th style="width:30%;">Adeguarsi entro</th>
+                        <th style="width:30%;">Standard</th>
+                    </tr>
+                    <tr>
+                        <td>Che serve 50.000 o più persone</td>
+                        <td class="sc-new"><strong>26 aprile 2027</strong></td>
+                        <td>WCAG 2.1 AA</td>
+                    </tr>
+                    <tr>
+                        <td>Sotto le 50.000 persone, e distretti speciali</td>
+                        <td class="sc-new"><strong>26 aprile 2028</strong></td>
+                        <td>WCAG 2.1 AA</td>
+                    </tr>
+                </table>
+                </div>
+                <p>Due cose sfuggono facilmente. Primo, molti articoli citano ancora aprile 2026, che non è più valido. Secondo, il Dipartimento di Giustizia è esplicito: l'obbligo di rendere accessibili i servizi non è sospeso. Le date fissano quando diventa applicabile lo specifico standard tecnico, non quando l'accessibilità inizia a contare. Le agenzie federali non sono mai state soggette a questa scadenza: rispondono alla Section 508, che richiede già le WCAG 2.0 AA, e ognuno di quei criteri fa parte anche delle 2.1 AA.</p>
+
+                <h2 style="margin-top:44px;">Dove compare la pianificazione in un'organizzazione pubblica</h2>
+                <p>Quasi ogni servizio pubblico su Salesforce contiene un calendario.</p>
+                <div class="sc-cards">
+                    <div class="sc-card"><h3>Ispezioni</h3><p>I proprietari di casa scelgono il giorno per un sopralluogo edilizio o legato a un permesso.</p></div>
+                    <div class="sc-card"><h3>Appuntamenti</h3><p>I cittadini prenotano visite per licenze, sussidi e certificati.</p></div>
+                    <div class="sc-card"><h3>Noleggio di strutture</h3><p>Le famiglie prenotano padiglioni, campi sportivi e sale civiche.</p></div>
+                    <div class="sc-card"><h3>Ambulatori</h3><p>Fasce per le vaccinazioni con un numero fisso di posti all'ora.</p></div>
+                    <div class="sc-card"><h3>Personale sul territorio</h3><p>Ispettori, assistenti sociali e scrutatori pianificati su un mese.</p></div>
+                    <div class="sc-card"><h3>Chiusure</h3><p>Sale riunioni bloccate per festività e manutenzione.</p></div>
+                </div>
+                <div class="sc-note">
+                    <strong>Che Salesforce sia accessibile non copre il tuo calendario.</strong> Un componente di terze parti genera il proprio markup, quindi la sua accessibilità è compito del fornitore. Le pagine per i cittadini su Experience Cloud rientrano nel Title II, quelle per il personale nella Section 508, ed entrambe richiedono un calendario che chi usa la tastiera o uno screen reader possa completare. Non conosci i VPAT? Inizia da <a href="/it/blog/vpat-accessibilita-salesforce.html">VPAT Salesforce: cosa deve sapere un amministratore</a>.</div>
+
+                <h2 style="margin-top:44px;">Cosa fa MultiDatePick, criterio per criterio</h2>
+                <p>MultiDatePick è stato progettato fin dall'inizio con le WCAG 2.1 AA come obiettivo. Ecco cosa significa nel componente che cittadini e personale usano davvero:</p>
+                <div style="overflow-x:auto;">
+                <table class="sc-table">
+                    <tr>
+                        <th style="width:38%;">Cosa verifica un revisore</th>
+                        <th style="width:62%;">Cosa fa MultiDatePick</th>
+                    </tr>
+                    <tr>
+                        <td>Vera semantica di griglia</td>
+                        <td class="sc-new">Pattern ARIA grid: <code>grid</code>, <code>row</code>, <code>gridcell</code> e <code>columnheader</code>, con <code>aria-selected</code> su ogni cella giorno</td>
+                    </tr>
+                    <tr>
+                        <td>Uso con la sola tastiera</td>
+                        <td class="sc-new">I tasti freccia si spostano tra i giorni, Tab passa tra calendario, etichette di stato e griglia oraria, Invio o Spazio selezionano, Esc chiude. Nessuna trappola per la tastiera.</td>
+                    </tr>
+                    <tr>
+                        <td>Annunci per screen reader</td>
+                        <td class="sc-new">Ogni cella giorno, fascia oraria e pulsante a icona ha un nome accessibile. Errori e conferme vengono annunciati tramite <code>role="alert"</code> e <code>role="status"</code> senza spostare il focus.</td>
+                    </tr>
+                    <tr>
+                        <td>Test automatici</td>
+                        <td class="sc-new"><strong>Zero violazioni axe-core</strong> su Prenota, Scegli e Pianifica e in tutte e otto le viste calendario</td>
+                    </tr>
+                    <tr>
+                        <td>Accesso linguistico</td>
+                        <td class="sc-new">Traduzioni integrate in <strong>9 lingue</strong>: inglese, spagnolo, francese, tedesco, italiano, giapponese, hindi, portoghese brasiliano e cinese semplificato</td>
+                    </tr>
+                    <tr>
+                        <td>Documentazione</td>
+                        <td class="sc-new">Un <a href="/it/accessibilita-vpat.html">rapporto VPAT 2.5</a> pubblicato, che copre WCAG 2.1 A e AA, Section 508 revisionata ed EN 301 549</td>
+                    </tr>
+                </table>
+                </div>
+                <p>Il VPAT indica due criteri come Partially Supports e spiega esattamente perché. Contrasto: la palette predefinita raggiunge 4.5:1, ma gli amministratori possono scegliere i colori degli stati, e un fornitore non può garantire un colore che non ha scelto. Reflow: a 320 pixel di larghezza la griglia mensile mantiene le sue sette colonne e si restringe invece di impilarsi. I revisori di procurement si fidano più di un rapporto che spiega i suoi livelli parziali che di una distesa di Supports senza spiegazioni.</p>
+
+                <h2 style="margin-top:44px;">Il confronto</h2>
+                <p>Di solito gli enti valutano quattro modi per avere un calendario di prenotazione in Salesforce. Solo uno offre fin dal primo giorno prenotazione di più date e di risorse, documentazione di accessibilità pubblicata e dati dei cittadini che non lasciano mai la tua organizzazione.</p>
+                <div style="overflow-x:auto;">
+                <table class="sc-table">
+                    <tr>
+                        <th style="width:28%;"></th>
+                        <th style="width:18%;">Campo data standard</th>
+                        <th style="width:18%;">Strumento di prenotazione esterno</th>
+                        <th style="width:18%;">LWC sviluppato su misura</th>
+                        <th style="width:18%;">MultiDatePick</th>
+                    </tr>
+                    <tr>
+                        <td>I dati dei cittadini restano nella tua organizzazione Salesforce</td>
+                        <td class="sc-new">Sì</td>
+                        <td class="sc-old">Di solito no</td>
+                        <td class="sc-new">Sì</td>
+                        <td class="sc-new"><strong>Sì</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Più date, fasce orarie e risorse in un solo passaggio</td>
+                        <td class="sc-old">Una data per campo</td>
+                        <td class="sc-new">Sì</td>
+                        <td class="sc-old">Solo ciò che sviluppi</td>
+                        <td class="sc-new"><strong>Sì</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Controlli di conflitti e capacità</td>
+                        <td class="sc-old">No</td>
+                        <td class="sc-new">Sì</td>
+                        <td class="sc-old">Solo ciò che sviluppi</td>
+                        <td class="sc-new"><strong>Sì</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Documentazione di accessibilità per il procurement</td>
+                        <td class="sc-new">Coperta da Salesforce</td>
+                        <td class="sc-old">Dipende dal fornitore</td>
+                        <td class="sc-old">La scrivi e la testi tu</td>
+                        <td class="sc-new"><strong>VPAT 2.5 pubblicato</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Funziona in flussi, pagine record ed Experience Cloud</td>
+                        <td class="sc-new">Sì</td>
+                        <td class="sc-old">Incorporato o tramite link esterno</td>
+                        <td class="sc-old">Solo ciò che sviluppi</td>
+                        <td class="sc-new"><strong>In tutti</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Tempo per avere un calendario funzionante</td>
+                        <td class="sc-new">Immediato</td>
+                        <td class="sc-old">Progetto di integrazione</td>
+                        <td class="sc-old">Mesi</td>
+                        <td class="sc-new"><strong>Un pomeriggio, senza codice</strong></td>
+                    </tr>
+                </table>
+                </div>
+                <p>Il campo data standard è accessibile, ma contiene una sola data, quindi non può gestire una prenotazione. Uno strumento esterno può prenotare, ma nomi, indirizzi e storico degli appuntamenti dei cittadini finiscono nel sistema di qualcun altro: una seconda revisione di sicurezza e una seconda revisione di accessibilità. Uno sviluppo su misura tiene i dati in casa, ma da quel momento il tuo team si fa carico dei test WCAG, del VPAT e di ogni correzione, per sempre. MultiDatePick è l'unica opzione della lista che soddisfa ogni riga.</p>
+
+                <h2 style="margin-top:44px;">Pensato per come acquista la pubblica amministrazione</h2>
+                <ul>
+                    <li><strong>100% nativo Salesforce.</strong> Nessun server esterno, nessuna chiamata in uscita, nessun sub-responsabile del trattamento. I dati dei cittadini restano nella tua organizzazione, con la condivisione e la sicurezza a livello di campo che hai già configurato, quindi non c'è un nuovo responsabile del trattamento da approvare. Vedi <a href="/it/affidabilita-e-sicurezza.html">Affidabilità e sicurezza</a>.</li>
+                    <li><strong>Ha superato la security review di AppExchange.</strong> Il pacchetto gestito è passato dalla revisione di Salesforce prima della pubblicazione.</li>
+                    <li><strong>Self-service per i cittadini.</strong> Il calendario di prenotazione funziona sui siti Experience Cloud, così i cittadini possono scegliere una fascia per un'ispezione o prenotare una struttura sullo stesso calendario accessibile usato dal personale.</li>
+                    <li><strong>Nessun codice da mantenere.</strong> Una configurazione guidata scrive la configurazione, con un'anteprima dal vivo del componente reale, così un piccolo team IT non si impegna in uno sviluppo su misura da mantenere conforme.</li>
+                </ul>
+
+                <h2 style="margin-top:44px;">Prepararsi prima di aprile 2027</h2>
+                <ol>
+                    <li><strong>Censisci ogni selettore di date che il pubblico usa.</strong> Prima le pagine Experience Cloud, poi i flussi su schermo (Screen Flow) del personale. Annota quali sono campi standard e quali componenti di terze parti o personalizzati.</li>
+                    <li><strong>Richiedi un VPAT aggiornato per ogni componente di terze parti.</strong> Controlla la data del rapporto e che sia stato testato sulla versione pacchettizzata che installi davvero.</li>
+                    <li><strong>Prova il percorso di prenotazione con la sola tastiera.</strong> Scegli una data, un orario, salva. Se non riesci a finire senza mouse, non ci riuscirà nemmeno un cittadino che usa la tastiera o uno screen reader.</li>
+                </ol>
+
+                <div class="bp-end">
+                    <h2>Il calendario Salesforce accessibile, pronto prima della tua scadenza</h2>
+                    <p>Provalo con la tastiera nella demo live, oppure leggi il <a href="/it/accessibilita-vpat.html">rapporto di conformità VPAT 2.5</a> completo.</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/it/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=salesforce-section-508-government-calendar" class="btn btn-demo" target="_blank" rel="noopener">Prova la demo live</a> <a href="/it/avvisami-al-lancio.html" class="btn btn-primary">Avvisami al lancio</a> <a href="/it/per-iniziare.html" class="btn btn-secondary">Per iniziare</a>
+                    </div>
+                    <ul class="check-list"><li>$25/utente/mese, tutte le funzionalità</li><li>Prova gratuita di 30 giorni, senza carta</li><li>100% nativo Salesforce</li><li>Nessun codice da scrivere</li><li>Ha superato la Security Review di Salesforce</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">Vuoi sapere quando arrivano nuove funzionalità? <a href="#updates">Ricevi le novità via email</a>. Cinque all'anno, nient'altro.</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>Letture correlate</h3>
+                    <ul>
+                        <li><a href="/it/blog/vpat-accessibilita-salesforce.html">VPAT Salesforce: cosa deve sapere un amministratore</a></li>
+                        <li><a href="/it/accessibilita-vpat.html">Il rapporto di conformità VPAT 2.5 completo</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce-experience-cloud.html">Prenotazioni self-service per i cittadini su Experience Cloud</a></li>
+                        <li><a href="/it/blog/evitare-doppie-prenotazioni-salesforce.html">Evitare le doppie prenotazioni in Salesforce</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">Ricevi le novità di MultiDatePick</h2>
+                <p>Cinque email all'anno. Solo le nuove funzionalità, nient'altro.</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/it/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="it" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>Non compilare questo campo<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">La tua email di lavoro</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="nome@azienda.it"> <button type="submit" class="ub-btn">Iscriviti</button>
+                </div>
+                <p class="ub-fine"><a href="/it/informativa-privacy.html#email-updates">Puoi annullare l'iscrizione quando vuoi</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/it/" class="logo">
+                        <img src="/images/logo.png" alt="Logo MultiDatePick: componente calendario a più date e prenotazione risorse per Salesforce" width="180" height="45">
+                    </a>
+                    <p>Prenotazioni, calendari e diagrammi di Gantt su qualsiasi oggetto Salesforce. Senza codice.</p>
+                </div>
+                <div class="footer-links">
+                    <h2>Prodotto</h2>
+                    <ul>
+                        <li><a href="/it/calendario-prenotazioni-salesforce.html">Prenota sale e persone</a></li>
+                        <li><a href="/it/selettore-date-multiple-salesforce.html">Scegli più date</a></li>
+                        <li><a href="/it/selettore-data-ora-fasce-orarie-salesforce.html">Scegli date e orari</a></li>
+                        <li><a href="/it/diagramma-gantt-salesforce.html">Pianifica con il diagramma di Gantt</a></li>
+                        <li><a href="/it/kanban-board-salesforce.html">Gestisci il lavoro su una bacheca Kanban</a></li>
+                        <li><a href="/it/blog/viste-calendario-salesforce.html">Otto viste calendario</a></li>
+                        <li><a href="/it/configurazioni-calendario-salesforce.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Soluzioni</h2>
+                    <ul>
+                        <li><a href="/it/calendario-salesforce.html">Calendario Salesforce</a></li>
+                        <li><a href="/it/prenotazione-sale-riunioni-salesforce.html">Prenotazione sale riunioni</a></li>
+                        <li><a href="/it/calendario-salesforce-staffing-recruiting.html">Staffing e recruiting</a></li>
+                        <li><a href="/it/calendario-timesheet-salesforce.html">Timesheet</a></li>
+                        <li><a href="/it/blog/date-multiple-campagne-salesforce.html">Calendario delle campagne</a></li>
+                        <li><a href="/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html">Pubblica amministrazione / Section 508</a></li>
+                        <li><a href="/it/pianificazione-corsi-salesforce.html">Pianificazione di lezioni e corsi</a></li>
+                        <li><a href="/it/calendario-prenotazioni-salesforce-experience-cloud.html">Prenotazioni su Experience Cloud</a></li>
+                        <li><a href="/it/alternativa-salesforce-lightning-scheduler.html">vs Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Documentazione</h2>
+                    <ul>
+                        <li><a href="/it/per-iniziare.html">Per iniziare</a></li>
+                        <li><a href="/it/guida-utente.html">Guida utente</a></li>
+                        <li><a href="/it/guida-flussi-su-schermo-salesforce.html">Guida ai flussi su schermo</a></li>
+                        <li><a href="/it/pagine-app-home-experience.html">Pagine app, iniziali ed Experience</a></li>
+                        <li><a href="/it/risoluzione-problemi.html">Risoluzione dei problemi</a></li>
+                        <li><a href="/it/domande-frequenti.html">FAQ</a></li>
+                    </ul>
+                    <h2>Per sviluppatori</h2>
+                    <ul>
+                        <li><a href="/it/guida-sviluppatori-calendario-salesforce.html">Guida per sviluppatori</a></li>
+                        <li><a href="/it/distribuire-flusso-vs-code.html">Distribuire un flusso (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Azienda</h2>
+                    <ul>
+                        <li><a href="/it/prezzi.html">Prezzi</a></li>
+                        <li><a href="/it/blog/">Blog</a></li>
+                        <li><a href="/it/affidabilita-e-sicurezza.html">Affidabilità e sicurezza</a></li>
+                        <li><a href="/it/accessibilita-vpat.html">Accessibilità</a></li>
+                        <li><a href="/it/avvisami-al-lancio.html">Avvisami al lancio</a></li>
+                        <li><a href="/it/configurazione-gratuita-calendario-salesforce.html">Configurazione gratuita su misura</a></li>
+                        <li><a href="/it/programma-partner-salesforce.html">Partner Salesforce</a></li>
+                        <li><a href="mailto:support@multidatepick.com">Supporto</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. Tutti i diritti riservati.</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/it/informativa-privacy.html">Informativa sulla privacy</a><a href="/it/informativa-privacy.html#cookie-settings" data-mdp-consent="open">Impostazioni cookie</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+    <!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="Lingua" translate="no"><ul><li><a href="/blog/salesforce-section-508-government-calendar.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/salesforce-barrierefreier-kalender-behoerden.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/blog/calendario-salesforce-accesible-sector-publico-section-508.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/calendrier-salesforce-section-508-secteur-public.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/calendario-salesforce-accessibile-pubblica-amministrazione.html" hreflang="it" lang="it" aria-current="page">Italiano</a></li><li><a href="/pt-br/blog/calendario-salesforce-section-508-setor-publico.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/salesforce-section-508-government-calendar.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/salesforce-section-508-government-calendar.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/salesforce-section-508-government-calendar.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">Ingrandisci immagine</p><p data-k="expand-diagram">Ingrandisci diagramma</p><p data-k="close">Chiudi</p><p data-k="prev-image">Immagine precedente</p><p data-k="next-image">Immagine successiva</p><p data-k="image-viewer">Visualizzatore di immagini</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>
