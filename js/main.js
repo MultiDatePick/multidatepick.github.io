@@ -37,9 +37,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 nav.style.setProperty('--nav-top', Math.max(0, Math.round(header.getBoundingClientRect().bottom)) + 'px');
             }
         };
+        if (!nav.id) nav.id = 'site-nav';
+        toggle.setAttribute('aria-controls', nav.id);
+        toggle.setAttribute('aria-expanded', 'false');
         toggle.addEventListener('click', () => {
             nav.classList.toggle('open');
             toggle.classList.toggle('active');
+            toggle.setAttribute('aria-expanded', nav.classList.contains('open') ? 'true' : 'false');
             fitMenu();
         });
         window.addEventListener('scroll', fitMenu, { passive: true });
@@ -48,29 +52,90 @@ document.addEventListener('DOMContentLoaded', () => {
             link.addEventListener('click', () => {
                 nav.classList.remove('open');
                 toggle.classList.remove('active');
+                toggle.setAttribute('aria-expanded', 'false');
             });
+        });
+        // Escape closes the open phone menu and puts focus back on its button.
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape' || !nav.classList.contains('open') || document.querySelector('.nav-dropdown.is-open')) return;
+            nav.classList.remove('open');
+            toggle.classList.remove('active');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.focus();
         });
     }
 
-    /* ── Components dropdown (click to open) ── */
-    const closeDropdowns = () => {
+    /* ── Nav dropdowns (Product, Solutions, Docs) ──
+       A disclosure: the button shows or hides a list of links, and aria-expanded always says which.
+       Enter or Space toggles it and leaves focus on the button; ArrowDown (or ArrowUp) opens it on the first (or last)
+       link. Inside, the arrows, Home and End move between the links, Escape closes it and puts focus back on its
+       button, and Tab out of it closes it, so it never stays open behind the focus (fresh eyes F15). */
+    const closeDropdowns = (except) => {
         document.querySelectorAll('.nav-dropdown.is-open').forEach(dd => {
+            if (dd === except) return;
             dd.classList.remove('is-open');
             const t = dd.querySelector('.nav-dropdown-toggle');
             if (t) t.setAttribute('aria-expanded', 'false');
         });
     };
-    document.querySelectorAll('.nav-dropdown-toggle').forEach(tg => {
+    const ddLinks = (dd) => Array.from(dd.querySelectorAll('.nav-dropdown-menu a'));
+    const openDropdown = (dd) => {
+        closeDropdowns(dd);
+        dd.classList.add('is-open');
+        dd.querySelector('.nav-dropdown-toggle').setAttribute('aria-expanded', 'true');
+    };
+    document.querySelectorAll('.nav-dropdown-toggle').forEach((tg, i) => {
         const dd = tg.closest('.nav-dropdown');
+        const menu = dd.querySelector('.nav-dropdown-menu');
+        if (menu) {
+            if (!menu.id) menu.id = 'nav-menu-' + (i + 1);
+            tg.setAttribute('aria-controls', menu.id);
+        }
         tg.addEventListener('click', (e) => {
             e.stopPropagation();
-            const willOpen = !dd.classList.contains('is-open');
-            closeDropdowns();
-            if (willOpen) { dd.classList.add('is-open'); tg.setAttribute('aria-expanded', 'true'); }
+            if (dd.classList.contains('is-open')) closeDropdowns();
+            else openDropdown(dd);
+        });
+        tg.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            const links = ddLinks(dd);
+            if (!links.length) return;
+            e.preventDefault();
+            openDropdown(dd);
+            links[e.key === 'ArrowDown' ? 0 : links.length - 1].focus();
+        });
+        dd.addEventListener('keydown', (e) => {
+            if (e.target === tg) {
+                if (e.key === 'Escape' && dd.classList.contains('is-open')) { e.preventDefault(); e.stopPropagation(); closeDropdowns(); }
+                return;
+            }
+            const links = ddLinks(dd);
+            const at = links.indexOf(document.activeElement);
+            if (at < 0) return;
+            let to = null;
+            if (e.key === 'ArrowDown') to = (at + 1) % links.length;
+            else if (e.key === 'ArrowUp') to = (at - 1 + links.length) % links.length;
+            else if (e.key === 'Home') to = 0;
+            else if (e.key === 'End') to = links.length - 1;
+            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDropdowns(); tg.focus(); return; }
+            if (to !== null) { e.preventDefault(); links[to].focus(); }
+        });
+        // Focus leaving the dropdown (Tab, Shift+Tab, a click elsewhere) closes it.
+        dd.addEventListener('focusout', (e) => {
+            if (e.relatedTarget && dd.contains(e.relatedTarget)) return;
+            if (!e.relatedTarget) return;   // focus went nowhere (a click on blank page): the click handler decides
+            if (dd.classList.contains('is-open')) closeDropdowns();
         });
     });
-    document.addEventListener('click', closeDropdowns);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDropdowns(); });
+    document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('.nav-dropdown')) closeDropdowns(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const open = document.querySelector('.nav-dropdown.is-open');
+        if (!open) return;
+        const back = open.contains(document.activeElement) ? open.querySelector('.nav-dropdown-toggle') : null;
+        closeDropdowns();
+        if (back) back.focus();
+    });
 
     /* ── FAQ Accordion ── */
     document.querySelectorAll('.faq-question').forEach(btn => {
@@ -96,13 +161,20 @@ document.addEventListener('DOMContentLoaded', () => {
         fadeEls.forEach(el => observer.observe(el));
     }
 
-    /* ── Smooth scroll for anchor links ── */
+    /* ── Smooth scroll for anchor links ──
+       Focus moves with the scroll (the skip link, the step lists): otherwise the next Tab would start again from the
+       link, not from where the page now shows. A target that is not a control takes focus through tabindex="-1". */
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
-            const target = document.querySelector(this.getAttribute('href'));
+            const id = this.getAttribute('href').slice(1);
+            const target = id && document.getElementById(id);
             if (target) {
                 e.preventDefault();
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (!target.matches('a[href], button, input, select, textarea, summary, [tabindex]')) target.setAttribute('tabindex', '-1');
+                target.focus({ preventScroll: true });
+                if (history.replaceState && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+                if (target.tagName === 'DETAILS') target.open = true;
             }
         });
     });
@@ -173,6 +245,16 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.setAttribute('aria-label', mdpText('expand-image', 'Expand image'));
         btn.innerHTML = expandSvg;
         wrap.appendChild(btn);
+
+        // Many images share the name "Expand image", so each button is described by the caption a sighted user reads
+        // under its image (a figure's figcaption or a carousel slide's caption), and a screen reader tells them apart.
+        const slide = img.closest('.mdp-carousel__slide');
+        const fig = img.closest('figure');
+        const cap = slide ? slide.querySelector('.mdp-carousel__caption') : (fig ? fig.querySelector('figcaption') : null);
+        if (cap && cap.textContent.trim()) {
+            if (!cap.id) cap.id = 'zoom-cap-' + document.querySelectorAll('[id^="zoom-cap-"]').length;
+            btn.setAttribute('aria-describedby', cap.id);
+        }
 
         btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); lbOpen(img); });
         img.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); lbOpen(img); });
