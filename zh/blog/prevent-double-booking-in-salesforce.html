@@ -265,6 +265,40 @@
         ]
     }
     </script>
+        <!-- seo-1210b images -->
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/blog/salesforce-prevent-double-booking-conflict-message.png",
+                "caption": "Salesforce 拒绝重复预订：未保存任何记录，同事已占用 13:00 的最后一个名额，所选时间已满",
+                "width": 1528,
+                "height": 2464,
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/zh/blog/salesforce-prevent-double-booking-full-slot.png",
+                "caption": "防止 Salesforce 重复预订：Maple 培训室 9:00 的时间段显示 3/3，无法选择，悬停卡片列出三项预订",
+                "width": 1528,
+                "height": 2352,
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
         <section class="guide-hero">
             <div class="container">
                 <h1>在 Salesforce 中防止重复预订</h1>
@@ -290,6 +324,10 @@
                 </table>
                 </div>
                 <p>它们的模式都一样：在用户做出选择<em>之后</em>才拒绝。即使是正确的自定义方案，结果也是“该时间段已被占用，请重试”，这种体验远不如一开始就不提供这个时间段。</p>
+                <figure class="sc-shot" style="max-width:700px;margin:24px auto;">
+                    <img src="/images/zh/blog/salesforce-prevent-double-booking-full-slot.png" alt="防止 Salesforce 重复预订：Maple 培训室 9:00 的时间段显示 3/3，无法选择，悬停卡片列出三项预订" title="防止 Salesforce 重复预订：已满的时间段无法选择" loading="lazy" decoding="async" width="1528" height="2352" data-zoomable>
+                    <figcaption>已满的时间段显示 3/3，无法选择。指向该日期即可查看谁占用了会议室。</figcaption>
+                </figure>
 
                 <h2 style="margin-top:44px;">重叠不等于相等</h2>
                 <p>很多人会想到用重复规则，所以先把规则讲清楚。两个预订冲突的条件是：一个在另一个结束之前开始，并且在另一个开始之后结束。9:00 到 10:00 的预订和 9:30 到 10:30 的预订重叠了半小时，但没有任何一个字段值完全相同。任何基于值匹配的方法每次都会漏掉这种情况。</p>
@@ -320,6 +358,10 @@
 
                 <h2 style="margin-top:44px;">真正的解决办法在更早的环节</h2>
                 <p>上面所有机制都在保存时起作用。解决办法是把检查提前到<em>选择</em>的时候：日历加载时查询已有记录，把它们画到网格上，绝不提供已被占用的时间段。保存时的检查仍然保留，作为两个人同时看中同一空闲时间段这种真实竞争情况的兜底，但不再是第一道防线。</p>
+                <figure class="sc-shot" style="max-width:700px;margin:24px auto;">
+                    <img src="/images/zh/blog/salesforce-prevent-double-booking-conflict-message.png" alt="Salesforce 拒绝重复预订：未保存任何记录，同事已占用 13:00 的最后一个名额，所选时间已满" title="保存时被拒绝的 Salesforce 重复预订" loading="lazy" decoding="async" width="1528" height="2464" data-zoomable>
+                    <figcaption>在此表单打开期间，一位同事占用了三个名额中的最后一个。保存时会在服务器上检查，因此不会保存任何内容，该时间段现在显示 3/3。</figcaption>
+                </figure>
                 <div class="sc-note">
                     <strong>MultiDatePick 的做法。</strong>日历呈现时读取现有记录，把已占用的时间段显示为已占用，用实时的“已预订占容量”标记统计容量，并在保存时再次检查冲突。<strong>冲突行为</strong>可设为 block、skip 或 allow。在屏幕 Flow（Screen Flow）中，<strong>Conflict Dates</strong> 和 <strong>Successful Bookings Count</strong> 输出会准确告诉下一个屏幕发生了什么。</div>
 
