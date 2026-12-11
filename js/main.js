@@ -10,6 +10,24 @@ window.mdpText = function (key, fallback) {
     return el ? el.innerHTML.trim() : fallback;
 };
 
+// A dropped connection can fail an image outright and leave an empty box. Retry each failed
+// image twice, a little later each time. Images that failed before this script ran are
+// picked up once the page has loaded.
+(function () {
+    function retry(img) {
+        const n = +(img.getAttribute('data-retry') || 0);
+        const base = img.getAttribute('data-src0') || img.getAttribute('src');
+        if (n >= 2 || !base) return;
+        img.setAttribute('data-retry', n + 1);
+        img.setAttribute('data-src0', base);
+        setTimeout(() => { img.src = base + (base.indexOf('?') < 0 ? '?' : '&') + 'retry=' + (n + 1); }, 1500 * (n + 1));
+    }
+    document.addEventListener('error', (e) => { if (e.target && e.target.tagName === 'IMG') retry(e.target); }, true);
+    window.addEventListener('load', () => {
+        Array.prototype.forEach.call(document.images, (img) => { if (img.complete && img.naturalWidth === 0 && !/\.svg(\?|$)/i.test(img.getAttribute('src') || '')) retry(img); });
+    });
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
 
     /* ── Announcement Banner Dismiss ── */
