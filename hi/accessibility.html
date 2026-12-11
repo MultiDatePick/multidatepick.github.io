@@ -546,6 +546,23 @@
 <!-- /i18n:langnav -->
 </footer>
     <script src="/js/main.js"></script>
+    <script>
+    // Each animation ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every animation starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { var u = img.getAttribute('data-gif'); if (!u || img.mdpLoading) return; img.mdpLoading = 1; var pre = new Image(), tries = 0; pre.onload = function () { img.src = pre.src; img.removeAttribute('data-gif'); }; pre.onerror = function () { if (++tries > 2) { img.mdpLoading = 0; return; } setTimeout(function () { pre.src = u + (u.indexOf('?') < 0 ? '?' : '&') + 'retry=' + tries; }, 2000 * tries); }; pre.src = u; }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
 <!-- i18n:jsstrings -->
     <div class="mdp-strings" hidden><p data-k="expand-image">इमेज बड़ी करें</p><p data-k="expand-diagram">आरेख बड़ा करें</p><p data-k="close">बंद करें</p><p data-k="prev-image">पिछली इमेज</p><p data-k="next-image">अगली इमेज</p><p data-k="image-viewer">इमेज व्यूअर</p></div>
     <!-- /i18n:jsstrings -->
