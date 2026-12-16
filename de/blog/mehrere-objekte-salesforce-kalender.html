@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <!-- consent:head ft -->
+  <!-- Google tag (gtag.js) under Consent Mode v2: nothing is stored until the visitor agrees (js/consent.js, /privacy.html). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mdp_consent'));if(!c||c.v!==1||!(Date.now()-c.ts<31536000000))c=null;}catch(e){c=null;}window.mdpConsent=c;
+    if(c&&c.analytics)gtag('consent', 'update', { analytics_storage: 'granted' });
+    window.mdpFirstTouch=function(){try{var K='mdp_first_touch';if(localStorage.getItem(K))return;var p=new URLSearchParams(location.search);var d=new Date();localStorage.setItem(K,JSON.stringify({utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||'',referrer:document.referrer||'',landing:location.href||'',date:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}));}catch(e){}};if(c&&c.attribution)window.mdpFirstTouch();})();
+    gtag('js', new Date());
+    gtag('config', 'G-YE5L0ECBSY');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YE5L0ECBSY"></script>
+  <script defer src="/js/consent.js"></script>
+  <!-- /consent:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mehrere Objekte in einem Salesforce-Kalender, ohne Code</title>
+    <meta name="description" content="Ereignisse, Aufgaben, Opportunities und eigene Objekte in einem Salesforce-Kalender oder Gantt-Diagramm: bis zu 5 Objekte, je in eigener Farbe, ohne Code.">
+    <link rel="canonical" href="https://multidatepick.com/de/blog/mehrere-objekte-salesforce-kalender.html">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/solutions.css">
+    <style>
+        /* Multiple objects post: same look as the baselines, critical path, Timeline and Utilization posts. */
+        .section h2 { position: relative; padding-left: 16px; color: #0F2D52; }
+        .section h2::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 22px; border-radius: 0 3px 3px 0; background: #F97316; }
+        .tl-wide { width: min(1080px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
+        .tl-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 8px; }
+        .tl-feat { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 18px 16px; box-shadow: 0 3px 14px rgba(15, 45, 82, 0.05); position: relative; } 
+        .tl-feat h3 { margin: 0 0 6px; font-size: 1.05rem; color: #0F2D52; }
+        .tl-feat p { margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.55; }
+        .tl-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .tl-use { display: flex; gap: 12px; align-items: flex-start; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px 14px 20px; position: relative; } 
+        .tl-use strong { display: block; color: #0F2D52; margin-bottom: 2px; }
+        .tl-use span { color: #4B5563; font-size: 0.92rem; line-height: 1.5; }
+        .tl-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin: 10px 0; background: #fff; }
+        .tl-faq summary { font-weight: 700; color: #0F2D52; cursor: pointer; }
+        .tl-faq p { margin: 10px 0 0; color: #374151; line-height: 1.6; }
+        .cp-steps { counter-reset: cp; list-style: none; padding: 0; margin: 18px 0; }
+        .cp-steps li { counter-increment: cp; position: relative; padding: 2px 0 14px 46px; color: #374151; line-height: 1.6; }
+        .cp-steps li::before { content: counter(cp); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #C2410C; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .cp-steps li strong { color: #0F2D52; }
+        .bp-grid { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 0.93rem; }
+        .bp-grid th { text-align: left; padding: 10px 12px; color: #0F2D52; font-weight: 700; background: #F0F9FF; border-bottom: 2px solid #0176D3; }
+        .bp-grid td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; color: #374151; vertical-align: top; }
+        .bp-grid th + th, .bp-grid td + td { border-left: 1px solid #E2E8F0; }
+        .bp-grid td:first-child { color: #0F2D52; font-weight: 600; }
+        .bp-grid code { font-size: 0.8rem; color: #5B6B80; background: none; padding: 0; }
+        .bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 26px 0; }
+        .bp-pair .sc-shot { margin: 0; }
+        .bp-end { margin: 44px 0 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px 26px 22px; box-shadow: 0 4px 18px rgba(15, 45, 82, 0.06); }
+        .section .bp-end h2 { margin: 0 0 6px; font-size: 1.35rem; }
+        .bp-end p { margin: 0 0 16px; color: #374151; }
+        .bp-end-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        .sc-shot.ts-narrow { max-width: 720px; margin-left: auto; margin-right: auto; }
+        .tl-feats.cp-four { grid-template-columns: repeat(2, 1fr); }
+        .section ul li { margin: 6px 0; line-height: 1.6; color: #374151; }
+        @media (max-width: 860px) { .tl-feats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 640px) {
+            .tl-feats, .tl-uses, .bp-pair { grid-template-columns: 1fr; }
+            .bp-end { padding: 20px 18px; }
+            .bp-end-ctas .btn { flex: 1 1 100%; text-align: center; }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+    <meta property="og:title" content="Mehrere Objekte in einem Salesforce-Kalender, ohne Code">
+    <meta property="og:description" content="Ereignisse, Aufgaben, Opportunities und eigene Objekte in einem Salesforce-Kalender oder Gantt-Diagramm: bis zu 5 Objekte, je in eigener Farbe, ohne Code.">
+    <meta property="og:image" content="https://multidatepick.com/images/de/blog/mehrere-objekte-salesforce-kalender-cover.png">
+    <meta property="og:url" content="https://multidatepick.com/de/blog/mehrere-objekte-salesforce-kalender.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mehrere Objekte in einem Salesforce-Kalender, ohne Code">
+    <meta name="twitter:description" content="Ereignisse, Aufgaben, Opportunities und eigene Objekte in einem Salesforce-Kalender oder Gantt-Diagramm: bis zu 5 Objekte, je in eigener Farbe, ohne Code.">
+    <meta name="twitter:image" content="https://multidatepick.com/images/de/blog/mehrere-objekte-salesforce-kalender-cover.png">
+<!-- i18n:alternates -->
+    <link rel="alternate" hreflang="en" href="https://multidatepick.com/blog/multiple-objects-one-salesforce-calendar.html">
+    <link rel="alternate" hreflang="de" href="https://multidatepick.com/de/blog/mehrere-objekte-salesforce-kalender.html">
+    <link rel="alternate" hreflang="es" href="https://multidatepick.com/es/blog/varios-objetos-calendario-salesforce.html">
+    <link rel="alternate" hreflang="fr" href="https://multidatepick.com/fr/blog/plusieurs-objets-calendrier-salesforce.html">
+    <link rel="alternate" hreflang="it" href="https://multidatepick.com/it/blog/piu-oggetti-calendario-salesforce.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://multidatepick.com/pt-br/blog/varios-objetos-calendario-salesforce.html">
+    <link rel="alternate" hreflang="ja" href="https://multidatepick.com/ja/blog/multiple-objects-one-salesforce-calendar.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://multidatepick.com/zh/blog/multiple-objects-one-salesforce-calendar.html">
+    <link rel="alternate" hreflang="hi" href="https://multidatepick.com/hi/blog/multiple-objects-one-salesforce-calendar.html">
+    <link rel="alternate" hreflang="x-default" href="https://multidatepick.com/blog/multiple-objects-one-salesforce-calendar.html">
+    <!-- /i18n:alternates -->
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+    <!-- consent:ui -->
+    <div class="mdp-cc-bar" id="mdpConsentBar" role="region" aria-label="Cookie-Auswahl" hidden>
+        <p>Cookies für Statistik nur mit Ihrer Zustimmung. <span class="mdp-cc-wide">Kein Verkauf, keine Werbung.</span> <a href="/de/datenschutz.html">Datenschutzerklärung</a></p>
+        <div class="mdp-cc-btns">
+            <button type="button" class="mdp-cc-btn mdp-cc-btn--text" data-mdp-consent="settings">Einstellungen</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="reject">Alle ablehnen</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="accept">Alle akzeptieren</button>
+        </div>
+    </div>
+    <dialog class="mdp-cc-dialog" id="mdpConsentDialog" aria-labelledby="mdpConsentTitle" aria-describedby="mdpConsentIntro">
+        <div class="mdp-cc-in">
+            <h2 id="mdpConsentTitle">Cookie-Einstellungen</h2>
+            <button type="button" class="mdp-cc-x" data-mdp-consent="close" aria-label="Schließen">&times;</button>
+            <p class="mdp-cc-intro" id="mdpConsentIntro">Legen Sie fest, was diese Website in Ihrem Browser speichern darf. Sie können das jederzeit über Cookie-Einstellungen unten auf jeder Seite ändern.</p>
+            <div class="mdp-cc-opt">
+                <span class="mdp-cc-name">Technisch notwendig</span> <span class="mdp-cc-desc">Speichert nur Ihre Cookie-Auswahl.</span> <span class="mdp-cc-always">Immer aktiv</span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAnalytics">Statistik</label> <span class="mdp-cc-desc" id="mdpConsentAnalyticsDesc">Google Analytics zählt Besuche und Seitenaufrufe, damit wir die Website verbessern können.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAnalytics" aria-describedby="mdpConsentAnalyticsDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-opt">
+                <label for="mdpConsentAttribution">Woher Sie kommen</label> <span class="mdp-cc-desc" id="mdpConsentAttributionDesc">Merkt sich den Link oder die Kampagne, über die Sie zuerst zu uns gekommen sind, und sendet diese Angabe mit unseren Formularen.</span> <span class="mdp-cc-ctl"><input type="checkbox" role="switch" id="mdpConsentAttribution" aria-describedby="mdpConsentAttributionDesc"><span class="mdp-cc-sw" aria-hidden="true"></span></span>
+            </div>
+            <div class="mdp-cc-btns">
+                <button type="button" class="mdp-cc-btn mdp-cc-btn--line" data-mdp-consent="reject">Alle ablehnen</button> <button type="button" class="mdp-cc-btn" data-mdp-consent="save">Auswahl speichern</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- /consent:ui -->
+    <!-- ANNOUNCEMENT BANNER -->
+    <div class="announcement-banner" id="announcementBanner" role="region" aria-label="Ankündigung">Demnächst auf der Salesforce AppExchange <button class="banner-close" id="bannerClose" aria-label="Banner schließen" type="button">&times;</button>
+    </div>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/de/" class="logo"><img src="/images/logo.png" alt="MultiDatePick-Logo: Salesforce-Kalender für mehrere Termine und Ressourcenbuchung" width="180" height="45"></a>
+            <button class="nav-toggle" aria-label="Navigation ein-/ausblenden"><span></span><span></span><span></span></button>
+            <nav><ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false">Produkt <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/de/salesforce-buchungskalender.html">Räume und Personen buchen</a></li>
+                        <li><a href="/de/salesforce-mehrfach-datumsauswahl.html">Viele Termine wählen</a></li>
+                        <li><a href="/de/salesforce-datum-zeitfenster-auswahl.html">Termine und Uhrzeiten wählen</a></li>
+                        <li><a href="/de/salesforce-gantt-diagramm.html">Planen mit Gantt-Diagramm</a></li>
+                        <li><a href="/de/salesforce-kanban-board.html">Arbeit auf einem Kanban-Board verfolgen</a></li>
+                        <li><a href="/de/blog/salesforce-kalenderansichten.html">Acht Kalenderansichten</a></li>
+                        <li><a href="/de/salesforce-kalender-konfigurationen.html">Config Library</a></li>
+                        <li><a href="/de/vertrauen-sicherheit.html">Vertrauen &amp; Sicherheit</a></li>
+                        <li><a href="/de/barrierefreiheit-vpat.html">Barrierefreiheit (VPAT)</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false">Lösungen <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/de/salesforce-kalender.html">Salesforce-Kalender</a></li>
+                        <li><a href="/de/salesforce-besprechungsraum-buchung.html">Besprechungsraum-Buchung</a></li>
+                        <li><a href="/de/salesforce-kalender-personaldienstleister-recruiting.html">Personaldienstleistung &amp; Recruiting</a></li>
+                        <li><a href="/de/salesforce-stundenzettel-kalender.html">Zeiterfassung</a></li>
+                        <li><a href="/de/blog/salesforce-kampagne-mehrere-termine.html">Kampagnenkalender</a></li>
+                        <li><a href="/de/blog/salesforce-barrierefreier-kalender-behoerden.html">Behörden / Section 508</a></li>
+                        <li><a href="/de/salesforce-kursplanung-schulungen.html">Kurs- &amp; Schulungsplanung</a></li>
+                        <li><a href="/de/salesforce-experience-cloud-buchungskalender.html">Buchung in Experience Cloud</a></li>
+                        <li><a href="/de/salesforce-lightning-scheduler-alternative.html">vs. Lightning Scheduler</a></li>
+                    </ul>
+                </li>
+                <li><a href="/de/preise.html">Preise</a></li>
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false">Doku <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+                    <ul class="nav-dropdown-menu">
+                        <li><a href="/de/blog/no-code-salesforce-kalender.html">No-Code-Einrichtung</a></li>
+                        <li><a href="/de/erste-schritte.html">Erste Schritte</a></li>
+                        <li><a href="/de/benutzerhandbuch.html">Benutzerhandbuch</a></li>
+                        <li><a href="/de/salesforce-bildschirm-flow-leitfaden.html">Leitfaden Bildschirm-Flow</a></li>
+                        <li><a href="/de/app-start-experience-seiten.html">App-, Start- &amp; Experience-Seiten</a></li>
+                        <li><a href="/de/fehlerbehebung.html">Fehlerbehebung</a></li>
+                        <li><a href="/de/haeufige-fragen.html">FAQ</a></li>
+                    </ul>
+                </li>
+                <li><a href="/de/blog/">Blog</a></li>
+                <li><a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/de/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=nav" class="nav-cta nav-cta-ghost" target="_blank" rel="noopener">Live-Demo testen</a></li>
+                <li><a href="/de/zum-start-benachrichtigen.html" class="nav-cta">Zum Start benachrichtigen</a></li>
+                </ul></nav>
+        </div>
+    </header>
+    <main id="main" tabindex="-1" class="page-content">
+        <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BlogPosting",
+                "headline": "Mehrere Objekte in einem Salesforce-Kalender: Ereignisse, Aufgaben und eigene Objekte",
+                "description": "Ereignisse, Aufgaben, Opportunities und eigene Objekte in einem Salesforce-Kalender oder Gantt-Diagramm: bis zu 5 Objekte, je in eigener Farbe, ohne Code.",
+                "datePublished": "2026-12-16",
+                "dateModified": "2026-12-16",
+                "author": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "mainEntityOfPage": "https://multidatepick.com/de/blog/mehrere-objekte-salesforce-kalender.html",
+                "image": "https://multidatepick.com/images/de/blog/mehrere-objekte-salesforce-kalender-cover.png",
+                "keywords": "mehrere Objekte Salesforce-Kalender, Salesforce Kalender mehrere Objekte, Ereignisse und Aufgaben in einem Kalender Salesforce, Salesforce Kalender benutzerdefinierte Objekte und Ereignisse, Objekte in einem Salesforce-Kalender kombinieren, Salesforce Gantt-Diagramm mehrere Objekte",
+                "inLanguage": "de"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Kann ein Salesforce-Kalender mehrere Objekte anzeigen?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Ja. Ein MultiDatePick-Kalender hat ein Hauptobjekt und zeigt bis zu 4 weitere Objekte daneben, Standard- oder benutzerdefinierte Objekte: fünf Objekte in einem Kalender. Jedes hinzugefügte Objekt hat eigene Beginn- und Endfelder, einen Namen, eine Farbe, eine Hover-Karte und einen Filter und erscheint in den Ansichten Zeitachse, Gantt-Diagramm, Agenda, Kanban, Arbeitslast, Monat, Woche und Auslastung."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Wie zeige ich Ereignisse und Aufgaben im selben Kalender in Salesforce an?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Öffnen Sie den Einrichtungsassistenten von MultiDatePick, gehen Sie zum Schritt Was dieser Kalender anzeigt und klicken Sie auf Weiteres Objekt hinzufügen. Mit Ereignissen als Hauptobjekt fügen Sie Aufgabe hinzu und setzen Beginn auf Fälligkeitsdatum, Auf wessen Zeile es liegt auf Zugewiesen an und Name auf dem Balken auf Betreff. Termine und Aufgaben jeder Person liegen dann in derselben Zeile der Zeitachse, in zwei Farben."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Kann ich benutzerdefinierte und Standardobjekte in einem Kalender anzeigen?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Ja. Jedes Objekt mit einem Datums- oder Datum/Uhrzeit-Feld kann Hauptobjekt oder hinzugefügtes Objekt sein: Ereignis, Aufgabe, Opportunity, Kundenvorgang, Kampagne oder Ihre eigenen benutzerdefinierten Objekte, in jeder Kombination. Nichts wird kopiert: Jeder Datensatz bleibt in seinem eigenen Objekt, und eine Änderung im Kalender wird in genau diesem Datensatz gespeichert."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Kann ein Salesforce-Gantt-Diagramm mehr als ein Objekt verwenden?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Ja. In MultiDatePick können ein Projekt, seine Meilensteine, seine Aufgaben und deren Teilaufgaben jeweils ein eigenes Objekt in einem Gantt-Diagramm sein. Untergeordnet zu (Gantt) baut daraus eine gemeinsame Gliederung, und Verknüpfungen, Verschiebungen, der kritische Pfad, Basispläne, Planversionen, Plan kopieren und Alle abgleichen gelten für jedes Objekt."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Blockieren Datensätze eines anderen Objekts Buchungen?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Nur wenn Sie für dieses Objekt Als belegt zählen aktivieren. Dann zählen seine Datensätze wie die eigenen Buchungen des Kalenders bei jeder Prüfung von Konflikten, Kapazität, Geschäftszeiten, Schließtagen und Tageslimits, auf dem Bildschirm und auf dem Server. Bleibt es aus, werden die Datensätze nur angezeigt und blockieren nie eine Buchung."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Können Benutzer Datensätze der hinzugefügten Objekte verschieben?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Ja, wenn Sie Lassen sich verschieben aktivieren. Ein Ziehen verschiebt Beginn und Ende des Datensatzes in seinem eigenen Objekt, und der Zugriff der Person sowie die Schließtage des Kalenders werden auf dem Server geprüft, wie bei jeder Verschiebung. Der Bearbeitungsmodus verschiebt, weist neu zu, setzt den Status oder löscht eine gemischte Auswahl, und ein Rückgängig stellt jeden Datensatz wieder her."
+                        }
+                    }
+                ],
+                "inLanguage": "de"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/de/blog/salesforce-kalender-mehrere-objekte-demo.webp",
+                "thumbnailUrl": "https://multidatepick.com/images/de/blog/salesforce-kalender-mehrere-objekte-demo-poster.png",
+                "caption": "Salesforce-Kalender mit mehreren Objekten, animiert: Ereignisse nach Termintyp, Aufgaben und Abschlussdaten von Opportunities auf einer Zeitachse, Aufgaben aus- und eingeblendet, eine Hover-Karte, dann die Agenda",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/de/blog/salesforce-kalender-ereignisse-aufgaben-zeitachse.png",
+                "caption": "Salesforce-Kalender mit Ereignissen und Aufgaben auf einer Zeitachse: Termine, Aufgaben und Abschlussdaten jeder Person in eigenen Farben, Schalter Aufgaben 11 und Opportunities 3",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/de/blog/salesforce-gantt-diagramm-mehrere-objekte.png",
+                "caption": "Salesforce-Gantt-Diagramm über mehrere Objekte: zwei Projekte mit Meilensteinen, Projektaufgaben und Teilaufgaben aus vier Objekten, Spalte Objekt und Verknüpfungen",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/de/blog/salesforce-kalender-agenda-mehrere-objekte.png",
+                "caption": "Salesforce-Kalender, Agenda mit mehreren Objekten: Aufgaben, Ereignisse und eine Opportunity in einer Liste nach Beginn, jeweils mit eigenen Feldern",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            },
+            {
+                "@type": "ImageObject",
+                "contentUrl": "https://multidatepick.com/images/de/blog/salesforce-kalender-einrichtungsassistent-objekte-hinzufuegen.png",
+                "caption": "Einrichtungsassistent des Salesforce-Kalenders, Schritt Was dieser Kalender anzeigt: Projekt als Hauptobjekt, dazu Meilenstein, Projektaufgabe und Teilaufgabe",
+                "creditText": "MultiDatePick",
+                "creator": {
+                    "@type": "Organization",
+                    "name": "MultiDatePick"
+                },
+                "copyrightNotice": "© 2026 MultiDatePick"
+            }
+        ]
+    }
+    </script>
+        <section class="guide-hero">
+            <div class="container">
+                <h1>Mehrere Objekte in einem Salesforce-Kalender: Ereignisse, Aufgaben und eigene Objekte</h1>
+                <p class="subtitle">Termine, Aufgaben, Abschlussdaten und eigene Projektdatensätze in einem Salesforce-Kalender oder Gantt-Diagramm, jedes in eigener Farbe, ohne Code.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container" style="max-width:820px;">
+                <p class="sc-meta">Veröffentlicht am 16. Dezember 2026 &middot; MultiDatePick</p>
+
+                <p class="sc-lead">„Kann ein Salesforce-Kalender mehr als ein Objekt anzeigen?“ „Wie sehe ich Ereignisse und Aufgaben im selben Kalender?“ „Unsere Projekte, Meilensteine und Aufgaben sind drei benutzerdefinierte Objekte. Passen sie in ein Gantt-Diagramm?“ Die Arbeit in Salesforce verteilt sich auf viele Objekte: Besprechungen in Ereignissen, To-dos in Aufgaben, Deals in Opportunities, Projektarbeit in eigenen Objekten. Ein Kalender, der nur eines davon liest, zeigt nur einen Ausschnitt der Woche.</p>
+
+                <p>MultiDatePick bringt <strong>Kalender, Buchungen und Gantt-Diagramme auf jedes Salesforce-Objekt, ohne Code</strong>. Jetzt zeigt ein Kalender <strong>bis zu 4 weitere Objekte neben seinem Hauptobjekt</strong>: fünf Objekte auf einem Bildschirm, jedes mit eigenen Daten, eigener Farbe, Hover-Karte und eigenem Filter. Blenden Sie ein Objekt mit einem Klick auf seinen Schalter aus, zählen Sie es als belegt, wenn es Zeit blockieren soll, und verschieben Sie seine Datensätze, wenn Sie es erlauben. <strong>Nichts wird kopiert:</strong> Jeder Datensatz bleibt in seinem eigenen Objekt.</p>
+
+                <figure class="sc-shot">
+                    <img src="/images/de/blog/salesforce-kalender-mehrere-objekte-demo-poster.png" data-gif="/images/de/blog/salesforce-kalender-mehrere-objekte-demo.webp" alt="Salesforce-Kalender mit mehreren Objekten, animiert: Ereignisse nach Termintyp, Aufgaben und Abschlussdaten von Opportunities auf einer Zeitachse, Aufgaben aus- und eingeblendet, eine Hover-Karte, dann die Agenda" loading="lazy" decoding="async" width="1409" height="1165" data-zoomable>
+                    <figcaption>Ein Kalender, drei Objekte: Aufgaben mit einem Klick ausblenden, die Karte einer Aufgabe öffnen und dann alles in einer Agenda sehen.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Was ein Kalender mit mehreren Objekten kann</h2>
+                <div class="tl-feats">
+                    <div class="tl-feat"><h3>Bis zu 5 Objekte</h3><p>Ein Hauptobjekt plus bis zu 4 weitere, Standard oder benutzerdefiniert, in jeder Kombination: Ereignis, Aufgabe, Opportunity, Kundenvorgang oder Ihre eigenen.</p></div>
+                    <div class="tl-feat"><h3>Eigene Farbe</h3><p>Jedes Objekt hat seine eigene Farbe, und eine Auswahlliste wie Typ kann sie je Wert abstufen.</p></div>
+                    <div class="tl-feat"><h3>Anzeigen-Schalter</h3><p><em>Anzeigen: Aufgaben 11, Opportunities 3.</em> Ein Klick blendet ein Objekt aus oder ein. Die Zahlen bleiben gleich.</p></div>
+                    <div class="tl-feat"><h3>Jede Ansicht</h3><p>Zeitachse, Gantt-Diagramm, Agenda, Kanban, Arbeitslast, Monat, Woche und Auslastung zeigen die hinzugefügten Objekte.</p></div>
+                    <div class="tl-feat"><h3>Bearbeitung im eigenen Datensatz</h3><p>Aktivieren Sie Lassen sich verschieben, und Ziehen, Bearbeitungsmodus oder die Aktionen der Karte speichern im eigenen Objekt des Datensatzes.</p></div>
+                    <div class="tl-feat"><h3>Belegt, wenn es zählt</h3><p>Aktivieren Sie Als belegt zählen, und eine Besprechung blockiert einen Raum oder die Zeit einer Person wie eine Buchung.</p></div>
+                </div>
+
+                <h2 style="margin-top:44px;">Ereignisse und Aufgaben in einem Salesforce-Kalender</h2>
+                <p>Die häufigste Frage ist zugleich die einfachste: <strong>Kann ich meine Termine und meine Aufgaben zusammen sehen?</strong> Auf einer Zeitachse nach Person: ja. Ereignisse und Aufgaben jeder Person liegen in derselben Zeile: eine Besprechung zu ihrer echten Uhrzeit und Dauer, eine Aufgabe an ihrem Fälligkeitsdatum, eine erledigte Aufgabe heller als eine offene. Fügen Sie Opportunities hinzu, und ihre Abschlussdaten erscheinen ebenfalls in der Zeile des Inhabers.</p>
+                <figure class="sc-shot">
+                    <img src="/images/de/blog/salesforce-kalender-ereignisse-aufgaben-zeitachse.png" alt="Salesforce-Kalender mit Ereignissen und Aufgaben auf einer Zeitachse: Termine, Aufgaben und Abschlussdaten jeder Person in eigenen Farben, Schalter Aufgaben 11 und Opportunities 3" loading="lazy" width="2000" height="1654" data-zoomable>
+                    <figcaption>Ereignisse, Aufgaben und Abschlussdaten jeder Person in einer Zeile, gefärbt nach Objekt und Termintyp.</figcaption>
+                </figure>
+                <p>Die Zeile ergibt sich aus <strong>Auf wessen Zeile es liegt</strong>: Zugewiesen an, der Inhaber, ein Nachschlagefeld auf eine Person oder auf das Ressourcenobjekt des Kalenders. Ein Datensatz ohne Person liegt in der Zeile <em>Niemand</em>, damit nichts verloren geht.</p>
+
+                <h2 style="margin-top:44px;">Ein Gantt-Diagramm über benutzerdefinierte Objekte</h2>
+                <p>Projektdaten liegen selten in einem einzigen Objekt. Ein Projekt, seine Meilensteine, seine Aufgaben und deren Teilaufgaben sind oft vier Objekte mit Nachschlagefeldern untereinander. Im <a href="/de/salesforce-gantt-diagramm.html">Gantt-Diagramm für Salesforce</a> von MultiDatePick werden sie zu einem Plan:</p>
+                <ul>
+                    <li><strong>Eine Gliederung.</strong> <em>Untergeordnet zu (Gantt)</em> ordnet jeden Datensatz unter sein Projekt oder seine Aufgabe ein, ein Meilenstein also unter sein Projekt und eine Teilaufgabe unter ihre Aufgabe.</li>
+                    <li><strong>Ein Meilenstein-Objekt.</strong> Markieren Sie jeden Datensatz eines Objekts als Meilenstein, und jeder wird als Raute gezeichnet.</li>
+                    <li><strong>Verknüpfungen über Objekte hinweg.</strong> Eine Aufgabe kann auf einen Meilenstein warten. Ein Ziehen verschiebt die wartende Arbeit, egal aus welchem Objekt, und <a href="/de/blog/kritischer-pfad-salesforce-gantt-diagramm.html">der kritische Pfad und der Puffer</a> laufen durch den ganzen Plan.</li>
+                    <li><strong>Der ganze Werkzeugkasten.</strong> <a href="/de/blog/basisplan-salesforce-gantt-diagramm.html">Basispläne</a>, Planversionen, Plan kopieren, Alle abgleichen und der Projektzustand gelten für jedes Objekt im Diagramm.</li>
+                </ul>
+                <figure class="sc-shot">
+                    <img src="/images/de/blog/salesforce-gantt-diagramm-mehrere-objekte.png" alt="Salesforce-Gantt-Diagramm über mehrere Objekte: zwei Projekte mit Meilensteinen, Projektaufgaben und Teilaufgaben aus vier Objekten, Spalte Objekt und Verknüpfungen" loading="lazy" width="2000" height="1542" data-zoomable>
+                    <figcaption>Vier Objekte, ein Plan: Die Spalte Objekt nennt das Objekt jeder Zeile, und Verknüpfungen laufen zwischen Datensätzen verschiedener Objekte.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Jede Ansicht, jedes Objekt</h2>
+                <p>Die hinzugefügten Objekte sind kein Trick der Zeitachse. Jede Ansicht zeigt sie so, wie diese Ansicht arbeitet:</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:24%;">Ansicht (View)</th><th>Was die hinzugefügten Objekte dort tun</th></tr></thead>
+                    <tbody>
+                    <tr><td>Zeitachse</td><td>In der passenden Personen- oder Ressourcenzeile, in der Farbe des Objekts.</td></tr>
+                    <tr><td>Gantt-Diagramm</td><td>Ein Baum über alle Objekte, mit Verknüpfungen, Verschiebungen, kritischem Pfad, Basisplänen und Versionen.</td></tr>
+                    <tr><td>Agenda</td><td>Eine Liste nach Beginn, jedes Objekt mit seinen eigenen Feldern. Die Schalter filtern die Liste.</td></tr>
+                    <tr><td>Kanban</td><td>Karten aller Objekte auf einem Board, jede in der Spalte ihres eigenen Status.</td></tr>
+                    <tr><td>Arbeitslast</td><td>Stunden aus jedem Objekt werden pro Person addiert, damit eine volle Woche als eine sichtbar wird.</td></tr>
+                    <tr><td>Monat und Woche</td><td>Namen in den Tagen des Monats; Datensätze mit Uhrzeit als Blöcke in der Woche, der Rest in der Ganztagesleiste.</td></tr>
+                    <tr><td>Auslastung</td><td>Die Objekte, die als belegt zählen, gemessen an der Kapazität.</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <figure class="sc-shot">
+                    <img src="/images/de/blog/salesforce-kalender-agenda-mehrere-objekte.png" alt="Salesforce-Kalender, Agenda mit mehreren Objekten: Aufgaben, Ereignisse und eine Opportunity in einer Liste nach Beginn, jeweils mit eigenen Feldern" loading="lazy" width="2000" height="1869" data-zoomable>
+                    <figcaption>Eine Agenda, drei Objekte nach Beginn, jedes mit seinen eigenen Feldern.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Anzeigen oder als belegt zählen</h2>
+                <p>Manche Objekte sind zum Ansehen da. Andere sollen Zeit belegen. Jedes hinzugefügte Objekt entscheidet für sich:</p>
+                <ul>
+                    <li><strong>Nur angezeigt</strong> (Standard). Das Abschlussdatum einer Opportunity oder eine Erinnerungsaufgabe steht als Kontext im Kalender und blockiert nie eine Buchung.</li>
+                    <li><strong>Als belegt zählen.</strong> Ein Ereignis um 10:00 Uhr belegt diese Stunde wie eine Buchung: bei jeder Prüfung von Konflikten, Kapazität, Geschäftszeiten, Schließtagen und Tageslimits, auf dem Bildschirm und auf dem Server geprüft.</li>
+                </ul>
+                <p>Belegte Datensätze zählen auch dann, wenn die Freigabe sie vor der buchenden Person verbirgt, nur als Zahl, nie mit Namen. Jedes Lesen und jede Änderung läuft mit dem eigenen Objekt- und Feldzugriff der jeweiligen Person, und welche Objekte und Felder ein Kalender ändern darf, legt seine gespeicherte Konfiguration fest. Mehr zu Konflikten unter <a href="/de/blog/salesforce-doppelbuchungen-verhindern.html">Doppelbuchungen in Salesforce verhindern</a>.</p>
+
+                <h2 style="margin-top:44px;">Objekte im Einrichtungsassistenten in einem Kalender kombinieren</h2>
+                <p>Kein Code, keine Formelfelder, keine kopierten Datensätze. Der <a href="/de/blog/salesforce-kalender-ohne-code-konfigurieren.html">Einrichtungsassistent</a> hat dafür einen eigenen Schritt:</p>
+                <ol class="cp-steps">
+                    <li><strong>Öffnen Sie Was dieser Kalender anzeigt.</strong> Das Hauptobjekt steht an erster Stelle, mit <em>volle Bearbeitung</em>.</li>
+                    <li><strong>Klicken Sie auf Weiteres Objekt hinzufügen</strong> und wählen Sie eines: Aufgabe, Ereignis, Opportunity oder ein benutzerdefiniertes Objekt.</li>
+                    <li><strong>Legen Sie fest, wie es erscheint.</strong> Beginn, Ende, Auf wessen Zeile es liegt und Name auf dem Balken. Jedes Feld listet nur die passenden Felder auf.</li>
+                    <li><strong>Wählen Sie eine Farbe und die Extras.</strong> Felder der Hover-Karte, Agenda-Felder, einen Filter, Verschieben und Belegt. Prüfen kontrolliert alles, bevor Sie speichern.</li>
+                </ol>
+                <figure class="sc-shot">
+                    <img src="/images/de/blog/salesforce-kalender-einrichtungsassistent-objekte-hinzufuegen.png" alt="Einrichtungsassistent des Salesforce-Kalenders, Schritt Was dieser Kalender anzeigt: Projekt als Hauptobjekt, dazu Meilenstein, Projektaufgabe und Teilaufgabe" loading="lazy" width="2000" height="1665" data-zoomable>
+                    <figcaption>Der Schritt Was dieser Kalender anzeigt: ein Objekt hinzufügen, dann festlegen, wie es erscheint.</figcaption>
+                </figure>
+
+                <h2 style="margin-top:44px;">Wer mehrere Objekte in einem Kalender zeigt</h2>
+                <div class="tl-uses">
+                    <div class="tl-use" style="--c:#0176D3;"><div><strong>Vertriebsteams</strong><span>Besprechungen, Folgeaufgaben und die Abschlussdaten dieser Woche in der Zeile jedes Vertriebsmitarbeiters.</span></div></div>
+                    <div class="tl-use" style="--c:#F97316;"><div><strong>Projektteams</strong><span>Projekte, Meilensteine, Aufgaben und Teilaufgaben aus eigenen Objekten in einem Gantt-Diagramm.</span></div></div>
+                    <div class="tl-use" style="--c:#16A34A;"><div><strong>Außendienst</strong><span>Arbeitsaufträge neben den Ereignissen jedes Technikers, die Ereignisse als belegt gezählt.</span></div></div>
+                    <div class="tl-use" style="--c:#9333EA;"><div><strong>Marketing</strong><span>Kampagnendaten neben den Ereignissen und Aufgaben, die sie umsetzen.</span></div></div>
+                    <div class="tl-use" style="--c:#DC2626;"><div><strong>Account Manager</strong><span>Verlängerungen, Onboarding-Schritte und Check-in-Anrufe der Woche in einer Agenda.</span></div></div>
+                    <div class="tl-use" style="--c:#0891B2;"><div><strong>Support-Teams</strong><span>Nachfasstermine von Kundenvorgängen neben den Besprechungen und Aufgaben jedes Agenten.</span></div></div>
+                </div>
+
+                <h2 style="margin-top:44px;">Die Einstellungen für jedes hinzugefügte Objekt</h2>
+                <p>Jede ist ein Feld im Schritt Was dieser Kalender anzeigt und wird mit der Konfiguration des Kalenders gespeichert:</p>
+                <div style="overflow-x:auto;">
+                <table class="property-table bp-grid">
+                    <thead><tr><th style="width:30%;">Einstellung</th><th>Funktion</th></tr></thead>
+                    <tbody>
+                    <tr><td>Beginn und Ende</td><td>Wo der Balken beginnt und endet: ein Datum oder Datum und Uhrzeit. Ende leer: nur der Starttag.</td></tr>
+                    <tr><td>Auf wessen Zeile es liegt</td><td>Die Personen- oder Ressourcenzeile auf der Zeitachse und in der Arbeitslast.</td></tr>
+                    <tr><td>Untergeordnet zu (Gantt)</td><td>Das Projekt oder die Aufgabe, zu der der Datensatz im Gantt-Diagramm gehört.</td></tr>
+                    <tr><td>Name auf dem Balken</td><td>Erscheint auf dem Balken, der Hover-Karte und in der Agenda.</td></tr>
+                    <tr><td>Farbe und Farben aus</td><td>Die Farbe des Objekts und optional eine Auswahlliste, die sie je Wert abstuft.</td></tr>
+                    <tr><td>Felder der Hover-Karte und Agenda-Felder</td><td>Bis zu 6 Felder auf der Hover-Karte, auch Felder über ein Nachschlagefeld, und die Felder unter dem Namen in der Agenda.</td></tr>
+                    <tr><td>Welche angezeigt werden</td><td>Ein Filter: Nur passende Datensätze erscheinen, etwa Typ ist Besprechung oder Anruf.</td></tr>
+                    <tr><td>Lassen sich verschieben</td><td>Aus, bis Sie es aktivieren. An: Ein Ziehen verschiebt Beginn und Ende im Datensatz selbst.</td></tr>
+                    <tr><td>Als belegt zählen</td><td>Aus, bis Sie es aktivieren. An: Die Datensätze belegen Zeit bei jeder Konflikt- und Kapazitätsprüfung.</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <div class="sc-note">
+                    <strong>Verwandt, aber anders:</strong> Um Datensätze eines Objekts aus den Kontakten und Opportunities eines Accounts gesammelt auf der Seite dieses Accounts zu zeigen, lesen Sie <a href="/de/blog/salesforce-account-kalender-verknuepfte-datensaetze.html">Verknüpfte Datensätze im Salesforce-Kalender</a>. Einen Vergleich der Ansichten selbst finden Sie unter <a href="/de/blog/salesforce-kalenderansichten.html">Acht Kalenderansichten in einer Komponente</a>.</div>
+
+                <h2 style="margin-top:44px;">Häufige Fragen</h2>
+                <div class="tl-faq">
+                    <details><summary>Kann ein Salesforce-Kalender mehrere Objekte anzeigen?</summary><p>Ja. Ein MultiDatePick-Kalender hat ein Hauptobjekt und zeigt bis zu 4 weitere Objekte daneben, Standard- oder benutzerdefinierte Objekte: fünf Objekte in einem Kalender. Jedes hinzugefügte Objekt hat eigene Beginn- und Endfelder, einen Namen, eine Farbe, eine Hover-Karte und einen Filter und erscheint in den Ansichten Zeitachse, Gantt-Diagramm, Agenda, Kanban, Arbeitslast, Monat, Woche und Auslastung.</p></details>
+                    <details><summary>Wie zeige ich Ereignisse und Aufgaben im selben Kalender in Salesforce an?</summary><p>Öffnen Sie den Einrichtungsassistenten von MultiDatePick, gehen Sie zum Schritt Was dieser Kalender anzeigt und klicken Sie auf Weiteres Objekt hinzufügen. Mit Ereignissen als Hauptobjekt fügen Sie Aufgabe hinzu und setzen Beginn auf Fälligkeitsdatum, Auf wessen Zeile es liegt auf Zugewiesen an und Name auf dem Balken auf Betreff. Termine und Aufgaben jeder Person liegen dann in derselben Zeile der Zeitachse, in zwei Farben.</p></details>
+                    <details><summary>Kann ich benutzerdefinierte und Standardobjekte in einem Kalender anzeigen?</summary><p>Ja. Jedes Objekt mit einem Datums- oder Datum/Uhrzeit-Feld kann Hauptobjekt oder hinzugefügtes Objekt sein: Ereignis, Aufgabe, Opportunity, Kundenvorgang, Kampagne oder Ihre eigenen benutzerdefinierten Objekte, in jeder Kombination. Nichts wird kopiert: Jeder Datensatz bleibt in seinem eigenen Objekt, und eine Änderung im Kalender wird in genau diesem Datensatz gespeichert.</p></details>
+                    <details><summary>Kann ein Salesforce-Gantt-Diagramm mehr als ein Objekt verwenden?</summary><p>Ja. In MultiDatePick können ein Projekt, seine Meilensteine, seine Aufgaben und deren Teilaufgaben jeweils ein eigenes Objekt in einem Gantt-Diagramm sein. Untergeordnet zu (Gantt) baut daraus eine gemeinsame Gliederung, und Verknüpfungen, Verschiebungen, der kritische Pfad, Basispläne, Planversionen, Plan kopieren und Alle abgleichen gelten für jedes Objekt.</p></details>
+                    <details><summary>Blockieren Datensätze eines anderen Objekts Buchungen?</summary><p>Nur wenn Sie für dieses Objekt Als belegt zählen aktivieren. Dann zählen seine Datensätze wie die eigenen Buchungen des Kalenders bei jeder Prüfung von Konflikten, Kapazität, Geschäftszeiten, Schließtagen und Tageslimits, auf dem Bildschirm und auf dem Server. Bleibt es aus, werden die Datensätze nur angezeigt und blockieren nie eine Buchung.</p></details>
+                    <details><summary>Können Benutzer Datensätze der hinzugefügten Objekte verschieben?</summary><p>Ja, wenn Sie Lassen sich verschieben aktivieren. Ein Ziehen verschiebt Beginn und Ende des Datensatzes in seinem eigenen Objekt, und der Zugriff der Person sowie die Schließtage des Kalenders werden auf dem Server geprüft, wie bei jeder Verschiebung. Der Bearbeitungsmodus verschiebt, weist neu zu, setzt den Status oder löscht eine gemischte Auswahl, und ein Rückgängig stellt jeden Datensatz wieder her.</p></details>
+                </div>
+
+                <div class="bp-end">
+                    <h2>Jedes Objekt, mit dem Ihr Team arbeitet, in einem Kalender.</h2>
+                    <p>Testen Sie MultiDatePick in der Live-Demo, oder lassen Sie sich benachrichtigen, sobald es auf AppExchange verfügbar ist.</p>
+                    <div class="bp-end-ctas">
+                        <a href="https://orgfarm-71fc21cee4-dev-ed.develop.my.site.com/acmefinancial/de/?utm_source=multidatepick&amp;utm_medium=cta&amp;utm_campaign=live_demo&amp;utm_content=multiple-objects-one-salesforce-calendar" class="btn btn-demo" target="_blank" rel="noopener">Live-Demo testen</a> <a href="/de/zum-start-benachrichtigen.html" class="btn btn-primary">Zum Start benachrichtigen</a> <a href="/de/salesforce-gantt-diagramm.html" class="btn btn-secondary">Salesforce-Gantt-Diagramm</a>
+                    </div>
+                    <ul class="check-list"><li>$25/Benutzer/Monat, alle Funktionen</li><li>30 Tage kostenlos, ohne Kreditkarte</li><li>Kein Code zu schreiben</li><li>Per Mausklick eingerichtet</li></ul>
+                </div>
+
+                <!-- updates:line -->
+                <p class="bp-updates">Sie möchten wissen, wenn neue Funktionen erscheinen? <a href="#updates">Neuigkeiten per E-Mail erhalten</a>. Fünf im Jahr, sonst nichts.</p>
+                <!-- /updates:line -->
+                <div class="sc-related">
+                    <h3>Weiterführende Artikel</h3>
+                    <ul>
+                        <li><a href="/de/blog/salesforce-zeitachse-ressourcen.html">Der Salesforce-Ressourcenkalender: jede Person auf einer Zeitachse</a></li>
+                        <li><a href="/de/salesforce-gantt-diagramm.html">Das Salesforce-Gantt-Diagramm: alle Funktionen</a></li>
+                        <li><a href="/de/blog/salesforce-mehrere-aufgaben-im-kalender-erstellen.html">Salesforce-Aufgaben aus einem Kalender erstellen</a></li>
+                        <li><a href="/de/blog/salesforce-account-kalender-verknuepfte-datensaetze.html">Verknüpfte Datensätze im Salesforce-Kalender</a></li>
+                        <li><a href="/de/blog/salesforce-kalenderansichten.html">Acht Kalenderansichten, eine Komponente</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- updates:band -->
+    <section class="updates-band" id="updates" aria-labelledby="updates-title">
+        <div class="ub-wrap">
+            <div class="ub-text">
+                <h2 id="updates-title">Neue Funktionen von MultiDatePick per E-Mail</h2>
+                <p>Fünf E-Mails im Jahr. Nur neue Funktionen, sonst nichts.</p>
+            </div>
+            <form class="ub-form" action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&amp;orgId=00Dam00001blWEj" method="POST">
+                <input type="hidden" name="oid" value="00Dam00001blWEj">
+                <input type="hidden" name="retURL" value="https://multidatepick.com/de/thank-you-updates.html">
+                <input type="hidden" name="Campaign_ID" value="701am00002LG1SrAAL">
+                <input type="hidden" name="member_status" value="Pending">
+                <input type="hidden" name="last_name" value="Subscriber">
+                <input type="hidden" name="00Nam00001AJ6l3" value="de" data-page-lang>
+                <div class="ub-hp" aria-hidden="true"><label>Bitte nicht ausfüllen<input name="00Nam00001AJ6l4" type="text" tabindex="-1" autocomplete="off" data-hp></label></div>
+                <label class="ub-label" for="ub-email">Ihre geschäftliche E-Mail-Adresse</label>
+                <div class="ub-row">
+                    <input id="ub-email" name="email" type="email" maxlength="80" autocomplete="email" required placeholder="name@firma.de"> <button type="submit" class="ub-btn">Anmelden</button>
+                </div>
+                <p class="ub-fine"><a href="/de/datenschutz.html#email-updates">Jederzeit abmelden</a></p>
+            </form>
+        </div>
+    </section>
+    <!-- /updates:band -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <a href="/de/" class="logo">
+                        <img src="/images/logo.png" alt="MultiDatePick-Logo: Salesforce-Kalender für mehrere Termine und Ressourcenbuchung" width="180" height="45">
+                    </a>
+                    <p>Buchungen, Kalender und Gantt-Diagramme für jedes Salesforce-Objekt. Ohne Code.</p>
+                </div>
+                <div class="footer-links">
+                    <h2>Produkt</h2>
+                    <ul>
+                        <li><a href="/de/salesforce-buchungskalender.html">Räume und Personen buchen</a></li>
+                        <li><a href="/de/salesforce-mehrfach-datumsauswahl.html">Viele Termine wählen</a></li>
+                        <li><a href="/de/salesforce-datum-zeitfenster-auswahl.html">Termine und Uhrzeiten wählen</a></li>
+                        <li><a href="/de/salesforce-gantt-diagramm.html">Planen mit Gantt-Diagramm</a></li>
+                        <li><a href="/de/salesforce-kanban-board.html">Arbeit auf einem Kanban-Board verfolgen</a></li>
+                        <li><a href="/de/blog/salesforce-kalenderansichten.html">Acht Kalenderansichten</a></li>
+                        <li><a href="/de/salesforce-kalender-konfigurationen.html">Config Library</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Lösungen</h2>
+                    <ul>
+                        <li><a href="/de/salesforce-kalender.html">Salesforce-Kalender</a></li>
+                        <li><a href="/de/salesforce-besprechungsraum-buchung.html">Besprechungsraum-Buchung</a></li>
+                        <li><a href="/de/salesforce-kalender-personaldienstleister-recruiting.html">Personaldienstleistung &amp; Recruiting</a></li>
+                        <li><a href="/de/salesforce-stundenzettel-kalender.html">Zeiterfassung</a></li>
+                        <li><a href="/de/blog/salesforce-kampagne-mehrere-termine.html">Kampagnenkalender</a></li>
+                        <li><a href="/de/blog/salesforce-barrierefreier-kalender-behoerden.html">Behörden / Section 508</a></li>
+                        <li><a href="/de/salesforce-kursplanung-schulungen.html">Kurs- &amp; Schulungsplanung</a></li>
+                        <li><a href="/de/salesforce-experience-cloud-buchungskalender.html">Buchung in Experience Cloud</a></li>
+                        <li><a href="/de/salesforce-lightning-scheduler-alternative.html">vs. Lightning Scheduler</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Doku</h2>
+                    <ul>
+                        <li><a href="/de/erste-schritte.html">Erste Schritte</a></li>
+                        <li><a href="/de/benutzerhandbuch.html">Benutzerhandbuch</a></li>
+                        <li><a href="/de/salesforce-bildschirm-flow-leitfaden.html">Leitfaden Bildschirm-Flow</a></li>
+                        <li><a href="/de/app-start-experience-seiten.html">App-, Start- &amp; Experience-Seiten</a></li>
+                        <li><a href="/de/fehlerbehebung.html">Fehlerbehebung</a></li>
+                        <li><a href="/de/haeufige-fragen.html">FAQ</a></li>
+                    </ul>
+                    <h2>Für Entwickler</h2>
+                    <ul>
+                        <li><a href="/de/salesforce-kalender-entwickler-leitfaden.html">Entwicklerhandbuch</a></li>
+                        <li><a href="/de/flow-mit-vs-code-bereitstellen.html">Flow bereitstellen (VS Code)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h2>Unternehmen</h2>
+                    <ul>
+                        <li><a href="/de/preise.html">Preise</a></li>
+                        <li><a href="/de/blog/">Blog</a></li>
+                        <li><a href="/de/vertrauen-sicherheit.html">Vertrauen &amp; Sicherheit</a></li>
+                        <li><a href="/de/barrierefreiheit-vpat.html">Barrierefreiheit</a></li>
+                        <li><a href="/de/zum-start-benachrichtigen.html">Zum Start benachrichtigen</a></li>
+                        <li><a href="/de/kostenlose-salesforce-kalender-konfiguration.html">Kostenlose individuelle Konfiguration</a></li>
+                        <li><a href="/de/salesforce-partnerprogramm.html">Salesforce-Partner</a></li>
+                        <li><a href="mailto:support@multidatepick.com">Support</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 MultiDatePick LLC. Alle Rechte vorbehalten.</span>
+                <!-- consent:footer --><div class="footer-social footer-legal"><a href="/de/datenschutz.html">Datenschutzerklärung</a><a href="/de/datenschutz.html#cookie-settings" data-mdp-consent="open">Cookie-Einstellungen</a></div><!-- /consent:footer -->
+                <div class="footer-social">
+                    <a href="https://x.com/MultiDatePick" target="_blank" rel="noopener noreferrer">X/Twitter</a> <a href="https://www.linkedin.com/company/multidatepick" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://www.youtube.com/@MultiDatePick" target="_blank" rel="noopener noreferrer">YouTube</a>
+                </div>
+            </div>
+        </div>
+<!-- i18n:langnav -->
+<nav class="lang-nav" aria-label="Sprache" translate="no"><ul><li><a href="/blog/multiple-objects-one-salesforce-calendar.html" hreflang="en" lang="en">English</a></li><li><a href="/de/blog/mehrere-objekte-salesforce-kalender.html" hreflang="de" lang="de" aria-current="page">Deutsch</a></li><li><a href="/es/blog/varios-objetos-calendario-salesforce.html" hreflang="es" lang="es">Español</a></li><li><a href="/fr/blog/plusieurs-objets-calendrier-salesforce.html" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/blog/piu-oggetti-calendario-salesforce.html" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt-br/blog/varios-objetos-calendario-salesforce.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ja/blog/multiple-objects-one-salesforce-calendar.html" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/blog/multiple-objects-one-salesforce-calendar.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="/hi/blog/multiple-objects-one-salesforce-calendar.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></nav>
+<!-- /i18n:langnav -->
+</footer>
+    <script src="/js/main.js"></script>
+    <script>
+    // Each GIF ships as a first-frame poster and swaps to the animation only when it
+    // nears the viewport, so the page loads light and every GIF starts from frame one.
+    (function () {
+        var imgs = document.querySelectorAll('main img[data-gif]');
+        function play(img) { var u = img.getAttribute('data-gif'); if (!u || img.mdpLoading) return; img.mdpLoading = 1; var pre = new Image(), tries = 0; pre.onload = function () { img.src = pre.src; img.removeAttribute('data-gif'); }; pre.onerror = function () { if (++tries > 2) { img.mdpLoading = 0; return; } setTimeout(function () { pre.src = u + (u.indexOf('?') < 0 ? '?' : '&') + 'retry=' + tries; }, 2000 * tries); }; pre.src = u; }
+        if (!('IntersectionObserver' in window)) { imgs.forEach(play); return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                io.unobserve(e.target);
+                play(e.target);
+            });
+        }, { rootMargin: '150px 0px' });
+        imgs.forEach(function (img) { io.observe(img); });
+    })();
+    </script>
+<!-- i18n:jsstrings -->
+    <div class="mdp-strings" hidden><p data-k="expand-image">Bild vergrößern</p><p data-k="expand-diagram">Diagramm vergrößern</p><p data-k="close">Schließen</p><p data-k="prev-image">Vorheriges Bild</p><p data-k="next-image">Nächstes Bild</p><p data-k="image-viewer">Bildansicht</p></div>
+    <!-- /i18n:jsstrings -->
+</body>
+</html>
